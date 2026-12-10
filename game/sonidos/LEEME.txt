@@ -1,0 +1,7 @@
+Bocinas reales (opcional). transito.js busca estos archivos; si alguno falta usa la bocina procedural de ese tipo.
+  bocina_auto.mp3     autos, taxis, colectivos
+  bocina_furgon.mp3   furgones, Porter, camionetas, SAMU
+  bocina_bus.mp3      micros e interurbanos (bocina de aire)
+  bocina_camion.mp3   camiones (bomberos, basurero, aljibe)
+También sirven .ogg o .wav con el mismo nombre. Un toque continuo de 1-2 s es lo ideal: el juego lo corta en
+toques cortos, ráfagas o bocinazo largo y le cambia un poco el tono a cada vehículo.
