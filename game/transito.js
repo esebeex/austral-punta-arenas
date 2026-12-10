@@ -108,7 +108,7 @@
     return c.curao ? "curao" : "normal";
   }
   const nombre = (pf) => ({ paco: "Carabinero", chofer: "Chofer", flaite: "Flaite", curao: "Curaito", normal: "Conductor" })[pf];
-  const golpe = (c, n) => { const t = performance.now(); if (t - (c.golpeT || 0) > 25000) c.golpes = 0; c.golpes = (c.golpes || 0) + n; c.golpeT = t; return c.golpes; };
+  const golpe = (c, n) => { const t = performance.now(); if (t - (c.golpeT || 0) > 25000) c.nGolpes = 0; c.nGolpes = (c.nGolpes || 0) + n; c.golpeT = t; return c.nGolpes; };
 
   // ---------------------------------------------------------------- choque leve (roce)
   function roce(o, v) {
@@ -125,7 +125,7 @@
   const choqueOriginal = (o, v) => { const e = window.EVENTO; window.EVENTO = null; try { choqueBase(o, v); } finally { window.EVENTO = e; } }; // el aviso a los curiosos ya lo dio el envoltorio
   function fuerte(o, v, reiterado = false) {
     if (o.dead || o.reclamo) return;
-    const pf = perfil(o), n = reiterado ? o.golpes : golpe(o, 2);
+    const pf = perfil(o), n = reiterado ? o.nGolpes : golpe(o, 2);
     if (pf === "paco" || pf === "chofer") { if (pf === "chofer") { bocina(o, "largo"); decir(o, "chofer", "Chofer", true); } return choqueOriginal(o, Math.max(v, 6)); }
     if (pf === "flaite" || pf === "curao") { // se baja a encararte; después de gritar, pelea (pelea.js)
       choqueOriginal(o, Math.max(v, 6)); const p = o.reclamo; if (!p) return;

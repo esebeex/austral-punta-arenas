@@ -2928,7 +2928,7 @@ function render(dt) {
       if (insideBuilding(px, pz, H(px, pz) + hgt)) { dd = Math.max(1.5, d - 1); break; }
     }
     const tx = f.x - fx * dd, tz = f.y - fz * dd, gh = Math.max(H(f.x, f.y), H(tx, tz));
-    const k = Math.min(1, dt * (player.car ? 5 : 10));
+    const k = Math.min(1, dt * (player.car ? 7.5 : 10));
     camPos.x += (tx - camPos.x) * k; camPos.z += (tz - camPos.z) * k; camPos.y += (gh + hgt + look.pitch * -2 - camPos.y) * k;
     if (camPos.distanceTo(_p3.set(f.x, gh, f.y)) > 60) camPos.set(tx, gh + hgt, tz);
     camera.position.copy(camPos);

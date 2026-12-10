@@ -466,3 +466,9 @@ Pedido: autos más realistas y manejo realista primero; muchos autos estacionado
 - Corregido: los autos se inclinaban al revés en cerros, frenadas y curvas.
 - Rendimiento en MEDIA: 28-31 fps en la plaza con 190 estacionados y 70 en tráfico (antes ~29 sin estacionados).
 Falta: micro, furgones de reparto, Porter y ambulancia siguen con el modelo antiguo y sin puerta; los espejos no reflejan de verdad; con mando, forzar la chapa avanza solo (no probado).
+
+### 2026-12-10 (tarde) · Manejo más liviano, estacionados y "taco"
+- `fisica.js`: constante `VIVO` (motor 1.42, agarre 1.1, volante 1.75) = cuánto más despierto que el auto real. Es la perilla para ajustar si se siente pesado o nervioso.
+- `estacionados.js`: en calles chicas quedan con más de medio auto sobre la vereda; nadie se estaciona a menos de 16 m de una avenida; Costanera y Bulnes vacías; España y Colón de repente (`densidad(r)`).
+- `taco.js` (nuevo): si tapas la pista, bocinas → reclamos → puteadas → te adelantan o se bajan. Con Carabineros a la vista: dos avisos y detención por obstruir. Si no hay patrulla, alguien llama. No molesta en luz roja, con autos detenidos delante, en un control ni orillado. También vale para el auto botado en la pista y para ti a pie.
+- Corregido: `transito.js` usaba `c.golpes` como contador y chocaba con la lista de abolladuras (ahora `nGolpes`). Autos en sentido contrario ya no se quedan trabados frente a uno detenido.

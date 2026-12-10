@@ -3,22 +3,25 @@
 // Son autos de verdad de `cars` (parked + estac): se chocan, se abollan, tienen alarma y se roban (robo.js).
 (() => {
   const RADIO = 185, FUERA = 225, MAXE = 190, LARGO = 6.1;
-  const DENS = { residential: 0.46, living_street: 0.34, tertiary: 0.44, secondary: 0.3, unclassified: 0.2 };
+  const DENS = { residential: 0.46, living_street: 0.34, tertiary: 0.34, secondary: 0.1, unclassified: 0.16 }, AVEN = /^(avenida|costanera|caletera|rotonda|ruta)/i;
+  // avenidas: en la Costanera y las grandes no se estaciona nadie; en España y Colón, de repente
+  const densidad = (r) => { const n = r.n || ""; if (/costanera|rotonda|caletera/i.test(n) || /primary|trunk|link/.test(r.k)) return 0; if (/^Avenida (España|Cristóbal Colón)/i.test(n)) return 0.13; if (AVEN.test(n)) return r.k === "secondary" ? 0.04 : 0.12; return DENS[r.k] || 0; };
+  const avenida = (r) => /primary|secondary|trunk/.test(r.k) || AVEN.test(r.n || "");
   const azar = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
   const tmp = [], cache = new Map(), vivos = new Map(); // cupo → auto
   // ¿la posición pisa otra calle o queda muy cerca de una esquina?
   function despejado(x, y, propia, margen) {
-    gQuery(roadGrid, roadSt, x - 14, y - 14, x + 14, y + 14, tmp);
-    for (const j of tmp) { const r = roads[j]; if (r === propia || /footway|steps|path|pier/.test(r.k)) continue; const mg = r.d ? margen : 1.2;
+    gQuery(roadGrid, roadSt, x - 24, y - 24, x + 24, y + 24, tmp);
+    for (const j of tmp) { const r = roads[j]; if (r === propia || /footway|steps|path|pier/.test(r.k)) continue; const mg = !r.d ? 1.2 : r.n && r.n === propia.n ? 0.4 : avenida(r) ? 16 : avenida(propia) ? 13 : margen; // cerca de una avenida, la esquina queda libre
       for (let k = 1; k < r.p.length; k++) { const q = nearestOnSeg(x, y, r.p[k - 1][0], r.p[k - 1][1], r.p[k][0], r.p[k][1]); if (Math.hypot(x - q[0], y - q[1]) < r.w / 2 + mg) return false; } }
     return true; }
   function cupos(i) {
-    let L = cache.get(i); if (L) return L; L = []; cache.set(i, L); const r = roads[i], d0 = DENS[r.k]; if (!r.d || !d0) return L;
+    let L = cache.get(i); if (L) return L; L = []; cache.set(i, L); const r = roads[i], d0 = densidad(r), av = avenida(r); if (!r.d || !d0) return L;
     // medio subido a la vereda cuando la calle es angosta y de doble sentido (si no, taparía la pista)
-    const uni = !!r.o, pista = uni ? 0.95 : 2.75, orilla = r.w / 2 - 0.98, lat = Math.max(orilla, pista + 0.98), sube = lat - orilla > 0.3;
+    const uni = !!r.o, pista = uni ? 0.95 : 2.75, orilla = r.w / 2 - 0.98, chica = /residential|living|unclass/.test(r.k), lat = chica ? Math.max(r.w / 2 + 0.3, pista + 1.28) : Math.max(orilla, pista + 0.98), sube = lat - orilla > 0.3; // en calles chicas, más de medio auto arriba de la vereda
     let s = 0, n = 0; for (let k = 1; k < r.p.length; k++) { const [ax, ay] = r.p[k - 1], [bx, by] = r.p[k], l = Math.hypot(bx - ax, by - ay); if (l < 5) { s += l; continue; } const ux = (bx - ax) / l, uy = (by - ay) / l;
-      for (let t = LARGO * 0.6; t < l - LARGO * 0.5; t += LARGO) { n++; const mx = ax + ux * t, my = ay + uy * t, dc = Math.hypot(mx, my), centro = dc < 750 ? 0.34 : dc < 1500 ? 0.14 : 0;
-        for (const sd of [1, -1]) { const h = azar(i, n, sd); if (h > d0 + centro) continue; const x = mx - uy * lat * sd, y = my + ux * lat * sd; // sd 1 = lado derecho según el sentido de la calle
+      for (let t = LARGO * 0.6; t < l - LARGO * 0.5; t += LARGO) { n++; const mx = ax + ux * t, my = ay + uy * t, dc = Math.hypot(mx, my), centro = av ? 0 : dc < 750 ? 0.34 : dc < 1500 ? 0.14 : 0;
+        for (const sd of av && uni ? [1] : [1, -1]) { const h = azar(i, n, sd); if (h > d0 + centro) continue; const x = mx - uy * lat * sd, y = my + ux * lat * sd; // sd 1 = lado derecho según el sentido de la calle
           if (!despejado(x, y, r, 5.5) || alAgua(x, y) || enRio(x, y)) continue; const fx = ux * 1.6, fy = uy * 1.6; if (collideWorld(x + fx, y + fy, 1.15) || collideWorld(x - fx, y - fy, 1.15)) continue;
           if (sube && window.POSTES && POSTES.cerca(x, y).some((p) => !p.caido && Math.abs((p.x - x) * ux + (p.y - y) * uy) < 2.6 && Math.abs(-(p.x - x) * uy + (p.y - y) * ux) < 1.15)) continue;
           const alrev = !uni && sd < 0, a = Math.atan2(uy, ux) + (alrev ? Math.PI : 0) + (azar(n, i, 5) - 0.5) * 0.05, ladoV = alrev ? 1 : sd; // la vereda queda a la derecha del auto, salvo al lado izquierdo de una de un sentido
@@ -27,7 +30,7 @@
   function modelo(h) { return h < 0.22 ? "suv" : h < 0.4 ? "sedan" : h < 0.54 ? "hatch" : h < 0.68 ? "dcab" : h < 0.78 ? "pickup" : h < 0.88 ? "chico" : h < 0.94 ? "station" : h < 0.975 ? "van" : "coupe"; }
   function crear(q) {
     const c = newCar(q.x, q.y, q.a, CAR_COLS[(q.h2 * CAR_COLS.length) | 0]); Object.assign(c, { tipo: modelo(q.h), parked: true, estac: true, cerrado: q.h2 * 7 % 1 > 0.16, conAlarma: q.h * 13 % 1 < 0.55, cupo: q });
-    if (c.tipo === "dcab" || c.tipo === "pickup") c.L = 5.3; if (q.sube) { c.alza = 0.055; c.ladeo = -q.sube * 0.07; } // ruedas de un lado sobre la solera
+    if (c.tipo === "dcab" || c.tipo === "pickup") c.L = 5.3; if (q.sube) { c.alza = 0.075; c.ladeo = -q.sube * 0.09; } // ruedas de un lado sobre la solera
     cars.push(c); vivos.set(q, c); }
   let T = 0; const rs = [];
   function actualizar(dt, f, ya) {

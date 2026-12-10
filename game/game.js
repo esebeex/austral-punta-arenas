@@ -382,7 +382,7 @@ function updateNPC(c, dt, focus) {
   };
   let cede = false;
   if (c.noCede === undefined) c.noCede = c.flaite ? Math.random() < 0.5 : Math.random() < 0.06; // algunos no respetan (y chocan)
-  for (const o of cars) if (o !== c && !o.dead && !o.parked) { const ali = Math.abs(Math.cos(o.a - c.a)); check(o.x, o.y, Math.max(0, o.L / 2 - 2.2) * ali + Math.max(0, c.L / 2 - 2.2)); } // los estacionados no bloquean el tráfico
+  for (const o of cars) if (o !== c && !o.dead && (!o.parked || o.tapa) && !(c.pasaT > 0 && o === c.pasaA)) { const ali = Math.abs(Math.cos(o.a - c.a)); if (ali > 0.85 && Math.abs(-(o.x - c.x) * fy + (o.y - c.y) * fx) > 2.5) continue; check(o.x, o.y, Math.max(0, o.L / 2 - 2.2) * ali + Math.max(0, c.L / 2 - 2.2)); } // los estacionados no bloquean el tráfico
   const sg = nodeSig.get(c.to);
   if (sg) {
     const A = GN[c.from], B = GN[c.to], dist = Math.hypot(B[0] - A[0], B[1] - A[1]) - c.t;
@@ -404,6 +404,8 @@ function updateNPC(c, dt, focus) {
   c.frenando = want < c.cur - 0.5;
   c.cur += Math.max(-12 * dt, Math.min(4 * dt, want - c.cur));
   c.t += c.cur * dt;
+  if (c.pasaT > 0) { // adelantando a un auto parado (taco.js): sale de la pista, pasa y vuelve
+    c.pasaT -= dt; want = 6.5; const o = c.pasaA; if (c.pasaT <= 0 || !o || (c.x - o.x) * fx + (c.y - o.y) * fy > 6.5) { c.pasaT = 0; c.latD = 0; c.pasaA = null; } }
   let [tx, ty, ta, L] = lanePos(c);
   while (c.t >= L) {
     c.t -= L;
@@ -412,6 +414,7 @@ function updateNPC(c, dt, focus) {
     c.from = c.to; c.to = nxt;
     [tx, ty, ta, L] = lanePos(c);
   }
+  if (c.latD || c.latO) { const dl = Math.max(-2.4 * dt, Math.min(2.4 * dt, ((c.latD || 0) - (c.latO || 0)) * 3 * dt)) * Math.min(1, c.cur / 2); c.latO = (c.latO || 0) + dl; if (!c.latD && Math.abs(c.latO) < 0.03) c.latO = 0; tx -= Math.sin(ta) * c.latO; ty += Math.cos(ta) * c.latO; ta += Math.atan2(dl / Math.max(dt, 1e-3), Math.max(3, c.cur)); }
   const k = Math.min(1, dt * 6);
   c.x += (tx - c.x) * k; c.y += (ty - c.y) * k;
   let da = ta - c.a; da = Math.atan2(Math.sin(da), Math.cos(da)); c.a += da * Math.min(1, dt * 7);

@@ -16,26 +16,28 @@
     coupe: { m: 1210, T: 205, R: 7000, k: "corta", tr: "t", mu: 1.04, bl: 2.58, pd: 0.54, h: 0.48, rr: 0.315, cx: 0.62 },
     kaze: { m: 1330, T: 355, R: 7600, k: "normal", tr: "t", mu: 1.12, bl: 2.6, pd: 0.54, h: 0.45, rr: 0.315, cx: 0.6 },
     potro: { m: 1720, T: 540, R: 6800, k: "normal", tr: "t", mu: 1.08, bl: 2.72, pd: 0.54, h: 0.49, rr: 0.35, cx: 0.72 },
-    pickup: { m: 1760, T: 330, R: 4600, k: "fuerza", tr: "t", mu: 0.88, bl: 3.2, pd: 0.58, h: 0.7, rr: 0.385, cx: 1.1 },
-    dcab: { m: 2020, T: 420, R: 4500, k: "fuerza", tr: "4", mu: 0.88, bl: 3.2, pd: 0.56, h: 0.72, rr: 0.385, cx: 1.12 },
+    pickup: { m: 1760, T: 270, R: 4600, k: "fuerza", tr: "t", mu: 0.88, bl: 3.2, pd: 0.58, h: 0.7, rr: 0.385, cx: 1.1 },
+    dcab: { m: 2020, T: 330, R: 4500, k: "fuerza", tr: "4", mu: 0.88, bl: 3.2, pd: 0.56, h: 0.72, rr: 0.385, cx: 1.12 },
     van: { m: 1520, T: 180, R: 5600, k: "normal", tr: "d", mu: 0.9, bl: 3.0, pd: 0.56, h: 0.74, rr: 0.335, cx: 1.1 },
     flatbed: { m: 1900, T: 270, R: 4400, k: "fuerza", tr: "t", mu: 0.84, bl: 2.7, pd: 0.5, h: 0.72, rr: 0.34, cx: 1.3 },
     sprinter: { m: 2750, T: 380, R: 4500, k: "fuerza", tr: "t", mu: 0.86, bl: 3.6, pd: 0.5, h: 0.95, rr: 0.36, cx: 1.7 },
     bus: { m: 11500, T: 1250, R: 2600, k: "bus", tr: "t", mu: 0.74, bl: 5.4, pd: 0.38, h: 1.15, rr: 0.48, cx: 4.2 },
     camion: { m: 14500, T: 1650, R: 2500, k: "bus", tr: "t", mu: 0.74, bl: 4.4, pd: 0.42, h: 1.3, rr: 0.52, cx: 5 } };
   F.porterDC = F.flatbed; F.coach = F.bus;
+  // VIVO: cuánto más despierto que un auto real (1 = real). Se siente liviano en ciudad sin perder el peso en frenadas y derrapes.
+  const VIVO = { motor: 1.42, agarre: 1.1, volante: 1.75 };
   const ficha = (c) => (c.camion ? F.camion : F[c.tipo]) || F.sedan;
   const lim = (x, a, b) => Math.max(a, Math.min(b, x));
   const torque = (x) => (x > 1 ? Math.max(0, 1 - (x - 1) * 12) : 0.62 + 0.38 * Math.sin(Math.min(1, x / 0.62) * Math.PI / 2) - Math.max(0, x - 0.72) * 0.75); // curva del motor según rpm/corte
   const pac = (al, B) => Math.sin(1.45 * Math.atan(B * al)); // curva del neumático: sube, llega al tope cerca de 8° y cae un poco al patinar
 
   function mover(c, o, dt) {
-    const f = ficha(c), md = c.mod || {}, caja = CAJA[f.k], bl = f.bl, a = bl * (1 - f.pd), b = bl * f.pd, m = f.m * (1 + 0.05 * (md.blindaje || 0)), Iz = m * a * b * 1.12, mu = f.mu * o.agarre * (md.paraD === 1 ? 1.02 : 1) * (md.aleron ? 1.03 : 1);
+    const f = ficha(c), md = c.mod || {}, caja = CAJA[f.k], bl = f.bl, a = bl * (1 - f.pd), b = bl * f.pd, m = f.m * (1 + 0.05 * (md.blindaje || 0)), Iz = m * a * b * 0.92, mu = f.mu * VIVO.agarre * o.agarre * (md.paraD === 1 ? 1.02 : 1) * (md.aleron ? 1.03 : 1);
     const ca = Math.cos(c.a), sa = Math.sin(c.a); let u = c.vx * ca + c.vy * sa, w = -c.vx * sa + c.vy * ca, r = c.av || 0;
     // pedales y volante con recorrido (con teclado no son instantáneos)
-    const rp = o.teclado ? 4.5 : 12; c.pAcel = (c.pAcel || 0) + lim(o.acel - (c.pAcel || 0), -8 * dt, rp * dt); c.pFreno = (c.pFreno || 0) + lim(o.freno - (c.pFreno || 0), -10 * dt, 6 * dt);
+    const rp = o.teclado ? 9 : 16; c.pAcel = (c.pAcel || 0) + lim(o.acel - (c.pAcel || 0), -8 * dt, rp * dt); c.pFreno = (c.pFreno || 0) + lim(o.freno - (c.pFreno || 0), -14 * dt, 9 * dt);
     const vel = Math.hypot(u, w), beta = vel > 2 ? Math.atan2(w, Math.abs(u)) : 0;
-    const tope = Math.min(0.6, Math.atan((bl * mu * G * 0.95) / Math.max(4, u * u)) + 0.075), busca = o.volante * tope, rv = (o.volante ? 2.6 : 3.6) * (1 - 0.45 * Math.min(1, Math.abs(u) / 35)); // a más velocidad, menos recorrido útil
+    const tope = Math.min(0.6, Math.atan((bl * mu * G * 0.95) / Math.max(4, u * u)) + 0.075), busca = o.volante * tope, rv = (o.volante ? 2.6 : 3.6) * VIVO.volante * (1 - 0.4 * Math.min(1, Math.abs(u) / 35)); // a más velocidad, menos recorrido útil
     c.dir = (c.dir || 0) + lim(busca - (c.dir || 0), -rv * dt, rv * dt) * (f.k === "bus" ? 0.55 : 1);
     let de = c.dir; if (u > 4 && Math.abs(beta) > 0.05) de = lim(de + beta * (o.volante && Math.sign(o.volante) !== Math.sign(beta) ? 0.15 : 0.6), -0.62, 0.62); // las ruedas tienden a seguir el movimiento: ayuda a contravolantear
     c.steerVis = lim(de / 0.45, -1, 1);
@@ -46,13 +48,13 @@
     // caja automática
     const salud = 0.45 + 0.55 * Math.max(0, c.hp) / 100, R = f.R; if (c.marchaN === undefined) c.marchaN = 1; c.camT = Math.max(0, (c.camT || 0) - dt);
     let g = rev ? caja[0] : caja[c.marchaN - 1], rpm = Math.abs(u) / f.rr * g * 9.549; const emb = Math.max(850, 900 + gas * (R * 0.3)); // embrague/convertidor al partir
-    if (!rev && c.camT <= 0) { if (rpm > R * (0.5 + 0.42 * gas) && c.marchaN < caja.length && !c.patina) { c.marchaN++; c.camT = 0.22; } else if (c.marchaN > 1 && rpm < R * (0.24 + 0.24 * gas) && Math.abs(u) / f.rr * caja[c.marchaN - 2] * 9.549 < R * 0.86) { c.marchaN--; c.camT = 0.12; } }
+    if (!rev && c.camT <= 0) { if (rpm > R * (0.5 + 0.42 * gas) && c.marchaN < caja.length && !c.patina) { c.marchaN++; c.camT = 0.1; } else if (c.marchaN > 1 && rpm < R * (0.24 + 0.24 * gas) && Math.abs(u) / f.rr * caja[c.marchaN - 2] * 9.549 < R * 0.86) { c.marchaN--; c.camT = 0.06; } }
     if (u < 2) c.marchaN = 1; c.reversa = rev; const rpmT = Math.max(emb * (Math.abs(u) < 4 ? 1 : 0.6), Math.min(R * 1.02, rpm)) + (c.patina ? R * 0.18 * gas : 0); c.rpm = (c.rpm || 900) + (Math.max(gas > 0.05 ? rpmT : Math.max(850, rpm), 850) - (c.rpm || 900)) * Math.min(1, dt * 9); c.rpmMax = R;
     const n = Math.max(1, Math.ceil(dt / 0.005)), h = dt / n, pend = c.slope || 0; let ax = c.axF || 0, ay = 0, patina = false, sT = 0;
     const peso = m * G;
     for (let i = 0; i < n; i++) {
       const tr = lim((m * ax * f.h) / bl, -peso * 0.3, peso * 0.3), Nd = peso * f.pd - tr, Nt = peso * (1 - f.pd) + tr; // al frenar carga adelante; al acelerar, atrás
-      let Fm = 0; if (gas > 0.01 && (c.camT <= 0 || rev)) Fm = gas * f.T * torque(Math.max(rpm, emb) / R) * salud * (1 + 0.24 * (md.motor || 0)) * g * 0.88 / f.rr * (rev ? -0.8 : 1); else if (gas <= 0.01 && Math.abs(u) > 1.5) Fm = -Math.sign(u) * f.T * 0.16 * Math.min(1, rpm / (R * 0.5)) * g / f.rr; // freno motor
+      let Fm = 0; if (gas > 0.01 && (c.camT <= 0 || rev)) Fm = gas * f.T * VIVO.motor * torque(Math.max(rpm, emb) / R) * salud * (1 + 0.24 * (md.motor || 0)) * g * 0.88 / f.rr * (rev ? -0.8 : 1); else if (gas <= 0.01 && Math.abs(u) > 1.5) Fm = -Math.sign(u) * f.T * 0.11 * Math.min(1, rpm / (R * 0.5)) * g / f.rr; // freno motor
       if (rev && u < -9) Fm = 0;
       if (o.nitro) Fm += m * 5.5;
       let Xd = 0, Xt = 0; if (f.tr === "d") Xd = Fm; else if (f.tr === "t") Xt = Fm; else { Xd = Fm * 0.42; Xt = Fm * 0.58; }
