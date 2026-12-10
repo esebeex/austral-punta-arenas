@@ -87,4 +87,5 @@ nunca en el navegador ni en el repo.
   mobiliario, monumentos geométricos, máquinas. No sirve para personas, árboles ni terreno.
 - Fuentes en `tools/sculta/X.sculta`; compilar con `sculta eval --strict --scene --out X.glb --render X.png X.sculta` y MIRAR el PNG antes de usarlo.
 - Z hacia arriba, metros, frente hacia +X. Las listas solo aceptan `range()`; para posiciones sueltas usar `at=[(x,y,z), ...]`.
-- En el juego se cargan con GLTFLoader (ver `personajes.js`) y conviene fusionar por material. `bomberos` es el primero, aún sin integrar.
+- Integración: copiar el .glb a `game/modelos/vehiculos/` y agregarlo a `CAMION` en `vista3d.js`. Se fusiona por NOMBRE de material (`pintura`, `vidrio`, `negro`, `cromo`, `foco`, `tras`, `balA`, `balB`, `aluminio`...); las piezas con material `goma` son solo de la vista previa (las ruedas las pone el juego).
+- Ojo con 0.4.6: no existe `%` ni `rings=` en `torus`, aunque la skill los mencione.

@@ -15,7 +15,7 @@
     if (mx < 60) return "negra"; if (mn > 200) return "blanca"; if (mx - mn < 30) return mx > 150 ? "gris clara" : "gris";
     if (r === mx && g > 150 && b < 100) return "amarilla"; if (r === mx && g < 120 && b < 120) return r > 150 ? "roja" : "burdeo"; if (r === mx && g >= 120) return "café";
     if (g === mx) return b > 120 ? "turquesa" : "verde"; if (b === mx && r > 110) return "morada"; return "azul"; };
-  const AUTO_N = { sedan: "sedán", hatch: "hatchback", van: "furgón", flatbed: "camión", pickup: "camioneta", suv: "SUV", chico: "auto chico", coupe: "coupé", station: "station wagon", bus: "micro" };
+  const AUTO_N = { sedan: "sedán", hatch: "hatchback", van: "furgón", flatbed: "camión", pickup: "camioneta", suv: "SUV", chico: "auto chico", coupe: "coupé", station: "station wagon", bus: "micro", kaze: "deportivo", potro: "deportivo" };
   const descTxt = (d) => !d ? "" : d.auto ? `${AUTO_N[d.auto.tipo] || "auto"} ${NOMBRE_COLOR(d.auto.col).replace(/a$/, "o")}${d.auto.patente ? " patente " + d.auto.patente : ""}` : `parka ${NOMBRE_COLOR(d.jacket)}${d.cara ? ", cara tapada" : ""}`;
 
   const T = window.TESTIGOS = { pend: null };

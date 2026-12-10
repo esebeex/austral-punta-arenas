@@ -444,3 +444,13 @@ Cada iteración: 1 lugar real investigado con fotos/Street View + mejoras de rea
 - Prueba en la torre, sin errores: plaza, Dreams, Costanera en auto, Lomas del Estrecho, celular, pelea, patrullas, /tele.
 - FPS en la torre (plaza): BAJOS 60 · MEDIOS 33 · ALTOS 33. Costanera en MEDIOS: 24. PENDIENTE: optimizar MEDIOS (el salto está entre calidad 0 y 1: GTAO + bloom + resolución).
 - Encargo para AI Studio con las 8 notas del editor abiertas: `investigacion/07_notas_editor_PROMPT.md`.
+
+### 10-12-2026 · Camiones de servicio (Sculta) y mejora de vehículos
+- `camiones.js` + `vista3d.js` (`CAMION`, `camGeo`, `camionMesh`) + `game/modelos/vehiculos/*.glb` (fuentes en `tools/sculta/`), según fichas de `investigacion/03`:
+  - BOMBEROS: un auto destruido arde 75 s (antes 6); a los ~4 s parte un carro con sirena por `rutaPoli` (`c.rutaN` en updateNPC), los autos le abren paso, bajan 2 bomberos, apagan y se van. Manejándolo: Q sirena, R agua; apagar paga $12.000.
+  - BASURERO: 6 m/s, para 4,6 s cada 60 m; 2 recolectores (estado de peatón `servicio`, altura `p.alt`) bajan y vuelven colgados. ALJIBE: circula.
+- 3D: `updateFuego` (llamas, humo con viento, agua de `CAMIONES.agua`, 1 luz puntual). Antes el fuego no se veía en 3D.
+- Autos: perfiles `CAR_TYPES` rehechos (el bisel suma 0,14 m: los puntos van por dentro de la medida real), techos curvos, ancho por tipo, caja de pick-up visible, lente trasero rojo, altura +0,075 por el asfalto. Nuevos `kaze` ("KAZE GT") y `potro` ("POTRO 5.0") con `PERFIL_AUTO` propio.
+- Choques y distancia de seguimiento según el largo (`sepAutos`, `extL`); cámara más atrás en vehículos largos.
+- Pasto: todas las matas se revisan contra la calzada (+0,6 s de carga); antes solo el 15 %.
+- PENDIENTE: fps en MEDIOS (plaza 29); modelar con Sculta micro, furgón, Porter y ambulancia al nivel de los camiones; incendios como evento al azar.

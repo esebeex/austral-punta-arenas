@@ -14,7 +14,7 @@
 
   function choque(o, v) {
     if (window.EVENTO && v > 7) EVENTO("choque", o.x, o.y);
-    if (o.reclamo || o.dead || o.serv === "micro" || o.serv === "samu" || o.serv === "interurbano" || v < 6) return;
+    if (o.reclamo || o.dead || o.serv === "micro" || o.serv === "samu" || o.serv === "interurbano" || o.camion || v < 6) return;
     if (o.serv === "carab") { if (typeof buscado !== "undefined" && buscado < 5) { try { buscado = Math.min(5, buscado + 1); } catch (e) {} } sub("<b>Carabinero</b>: ¡Alto ahí! ¡Detenga el vehículo!", 3); return; }
     if (Math.random() < 0.15) { sub("<b>Conductor</b>: *toca la bocina como loco*", 2.5); return; }
     // se baja por la puerta del conductor (lado izquierdo)

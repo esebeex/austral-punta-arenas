@@ -341,7 +341,8 @@ function spawnNPC(near) {
       else if (r < 0.09) { c.serv = "pdi"; c.L = 4.7; c.col = "#f4f5f6"; }
       else if (r < 0.103) { c.serv = "samu"; c.L = 5.9; c.W = 2.0; c.col = "#d4e21a"; }
       else if (r < 0.115) { c.serv = "segciu"; c.L = 5.3; c.col = "#f3f4f4"; c.spd = 8 + Math.random() * 3; } // Seguridad Ciudadana (municipal)
-      else if (r < 0.15) { c.serv = "taxi"; c.col = "#121214"; } }
+      else if (r < 0.15) { c.serv = "taxi"; c.col = "#121214"; }
+      else if (window.CAMIONES && r < 0.18) CAMIONES.armar(c, r < 0.155 ? "bomberos" : r < 0.17 ? "basurero" : "aljibe"); } // camiones (camiones.js)
     if (!c.serv && Math.random() < 0.14) { c.colectivo = String([1, 2, 3, 4, 5, 6, 8, 10, 11, 14, 15, 17, 20][Math.random() * 13 | 0]); c.col = "#121214"; }
     c.a = Math.atan2(GN[j][1] - GN[i][1], GN[j][0] - GN[i][0]);
     cars.push(c); return;
@@ -374,14 +375,14 @@ function updateNPC(c, dt, focus) {
   // ¿algo adelante?
   let want = c.spd;
   const fx = Math.cos(c.a), fy = Math.sin(c.a);
-  const check = (ox, oy) => {
-    const dx = ox - c.x, dy = oy - c.y, d = Math.hypot(dx, dy);
-    if (d < 12 && d > 0.1) { const f = (dx * fx + dy * fy) / d; if (f > 0.8) want = Math.min(want, Math.max(0, (d - (c.flaite ? 3.6 : 6)) * (c.flaite ? 2.4 : 1.5))); // el flaite va pegado al de adelante
+  const check = (ox, oy, ex = 0) => { // ex: largo extra (buses y camiones), para no parar encima
+    const dx = ox - c.x, dy = oy - c.y, d0 = Math.hypot(dx, dy), d = Math.max(0.11, d0 - ex);
+    if (d < 12 && d0 > 0.1) { const f = (dx * fx + dy * fy) / d0; if (f > 0.8) want = Math.min(want, Math.max(0, (d - (c.flaite ? 3.6 : 6)) * (c.flaite ? 2.4 : 1.5))); // el flaite va pegado al de adelante
       else if (f > 0.35 && d < 9 && !c.noCede && (c.cedeT || 0) < 4) { want = Math.min(want, Math.max(0, (d - 5) * 1.2)); cede = true; } } // otro auto cruzándose: frena
   };
   let cede = false;
   if (c.noCede === undefined) c.noCede = c.flaite ? Math.random() < 0.5 : Math.random() < 0.06; // algunos no respetan (y chocan)
-  for (const o of cars) if (o !== c && !o.dead && !o.parked) check(o.x, o.y); // los estacionados no bloquean el tráfico
+  for (const o of cars) if (o !== c && !o.dead && !o.parked) { const ali = Math.abs(Math.cos(o.a - c.a)); check(o.x, o.y, Math.max(0, o.L / 2 - 2.2) * ali + Math.max(0, c.L / 2 - 2.2)); } // los estacionados no bloquean el tráfico
   const sg = nodeSig.get(c.to);
   if (sg) {
     const A = GN[c.from], B = GN[c.to], dist = Math.hypot(B[0] - A[0], B[1] - A[1]) - c.t;
@@ -407,7 +408,7 @@ function updateNPC(c, dt, focus) {
   while (c.t >= L) {
     c.t -= L;
     const opts = OUT[c.to].filter(n => n !== c.from);
-    const nxt = opts.length ? opts[Math.random() * opts.length | 0] : (OUT[c.to].length ? OUT[c.to][0] : c.from);
+    const nxt = c.rutaN && c.rutaN.length ? c.rutaN.shift() : opts.length ? opts[Math.random() * opts.length | 0] : (OUT[c.to].length ? OUT[c.to][0] : c.from); // rutaN: bomberos en camino
     c.from = c.to; c.to = nxt;
     [tx, ty, ta, L] = lanePos(c);
   }
@@ -553,10 +554,13 @@ const PERFIL_AUTO = {
   medio: { masa: 1.8, acel: 0.68, freno: 0.75, agarre: 0.86, giro: 0.8, vmax: 0.88, balanceo: 1.35, cabeceo: 1.25 }, // SAMU, Porter, furgón, camioneta
   suv: { masa: 1.35, acel: 0.9, freno: 0.92, agarre: 0.95, giro: 0.92, vmax: 0.96, balanceo: 1.15, cabeceo: 1.05 },
   normal: { masa: 1, acel: 1, freno: 1, agarre: 1, giro: 1, vmax: 1, balanceo: 1, cabeceo: 1 },
+  deportivo: { masa: 1.1, acel: 1.4, freno: 1.15, agarre: 0.98, giro: 1, vmax: 1.22, balanceo: 0.8, cabeceo: 1.15 }, // POTRO 5.0
+  agil: { masa: 0.92, acel: 1.2, freno: 1.15, agarre: 1.1, giro: 1.12, vmax: 1.1, balanceo: 0.7, cabeceo: 0.8 }, // KAZE GT
   chico: { masa: 0.8, acel: 1.05, freno: 1.05, agarre: 1.02, giro: 1.1, vmax: 0.94, balanceo: 0.9, cabeceo: 0.9 } };
 function perfilAuto(c) {
   const t = c.tipo || "", s = c.serv || "";
-  if (t === "bus" || t === "coach" || s === "micro" || s === "interurbano") return PERFIL_AUTO.pesado;
+  if (t === "bus" || t === "coach" || s === "micro" || s === "interurbano" || c.camion) return PERFIL_AUTO.pesado;
+  if (t === "potro") return PERFIL_AUTO.deportivo; if (t === "kaze") return PERFIL_AUTO.agil;
   if (/sprinter|van|porter|flatbed|pickup|dcab/.test(t) || s === "samu") return PERFIL_AUTO.medio;
   if (t === "suv") return PERFIL_AUTO.suv; if (t === "chico" || t === "hatch") return PERFIL_AUTO.chico; return PERFIL_AUTO.normal; }
 // SUPERFICIE: agarre (× el del clima), rodadura (frena sola), freno, bache (amplitud de calamina/baches) y polvo.
@@ -636,9 +640,18 @@ function suspension(c, aLong, aLat, vel, SU, PF, dt) {
     else if (Math.abs(along) > L.w / 2 + 1) c.enLomo = false; }
   const kz = 140 / PF.masa; c.susV = (c.susV || 0) + (golpe * 60 - (c.suspY || 0) * kz - (c.susV || 0) * 2 * Math.sqrt(kz) * 0.35) * dt; c.suspY = Math.max(-0.12, Math.min(0.2, (c.suspY || 0) + c.susV * dt));
 }
+// separación entre dos vehículos según su largo: los buses y camiones son tres círculos a lo largo de su eje, no uno solo
+const extL = (c) => c.L > 6 ? c.L / 2 - 1.7 : 0;
+const _sep = [0, 0];
+function sepAutos(a, b) {
+  const ea = extL(a), eb = extL(b); _sep[0] = a.x - b.x; _sep[1] = a.y - b.y; if (!ea && !eb) return _sep;
+  let md = 1e9; const ax = Math.cos(a.a), ay = Math.sin(a.a), bx = Math.cos(b.a), by = Math.sin(b.a), dx0 = _sep[0], dy0 = _sep[1];
+  for (let i = ea ? -2 : 0; i <= (ea ? 2 : 0); i++) for (let j = eb ? -2 : 0; j <= (eb ? 2 : 0); j++) { const x = dx0 + ax * ea * i / 2 - bx * eb * j / 2, y = dy0 + ay * ea * i / 2 - by * eb * j / 2, d = x * x + y * y; if (d < md) { md = d; _sep[0] = x; _sep[1] = y; } }
+  return _sep;
+}
 function carCollide(c) {
-  const fx = Math.cos(c.a), fy = Math.sin(c.a);
-  for (const o of [-1.35, 0, 1.35]) {
+  const fx = Math.cos(c.a), fy = Math.sin(c.a), eL = c.L > 6 ? c.L / 2 - 1.1 : 1.35;
+  for (const o of c.L > 6 ? [-eL, -eL / 2, 0, eL / 2, eL] : [-1.35, 0, 1.35]) {
     const px = c.x + fx * o, py = c.y + fy * o;
     const h = collideWorld(px, py, 1.0);
     if (!h) continue;
@@ -653,14 +666,15 @@ function carCollide(c) {
   if (window.POSTES && (c === player.car || c.stun > 0 || !c.npc)) chocarPostes(c);
   for (const o of cars) {
     if (o === c || o.sunk) continue;
-    const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy);
-    if (d < 3.4 && d > 0.01) {
-      const nx = dx / d, ny = dy / d, pen = 3.4 - d;
-      c.x += nx * pen * 0.6; c.y += ny * pen * 0.6;
-      o.x -= nx * pen * 0.4; o.y -= ny * pen * 0.4;
+    if (Math.abs(c.x - o.x) > 14 || Math.abs(c.y - o.y) > 14) continue;
+    const [dx, dy] = sepAutos(c, o), d = Math.hypot(dx, dy), Rm = c.L > 6 || o.L > 6 ? 2.5 : 3.4; // con camión: ancho real
+    if (d < Rm && d > 0.01) {
+      const nx = dx / d, ny = dy / d, pen = Rm - d, kc = o.L > 6 && c.L <= 6 ? 0.95 : c.L > 6 && o.L <= 6 ? 0.1 : 0.6; // el pesado casi no se mueve
+      c.x += nx * pen * kc; c.y += ny * pen * kc;
+      o.x -= nx * pen * (1 - kc); o.y -= ny * pen * (1 - kc);
       const rv = (c.vx - o.vx) * nx + (c.vy - o.vy) * ny;
       if (rv < 0) {
-        c.vx -= nx * rv * 0.8; c.vy -= ny * rv * 0.8;
+        const kv = c.L > 6 && o.L <= 6 ? 0.22 : 0.8; c.vx -= nx * rv * kv; c.vy -= ny * rv * kv; // el camión conserva casi toda su velocidad
         if (!o.npc) { o.vx += nx * rv * 0.6; o.vy += ny * rv * 0.6; }
         else { o.vx += nx * rv * 0.75; o.vy += ny * rv * 0.75; o.av = (o.av || 0) + (Math.random() - 0.5) * Math.min(3, -rv * 0.25); o.stun = Math.max(o.stun || 0, 0.9); } // el NPC sale empujado y queda deslizándose
         if (-rv > 5) { damage(c, -rv * 1.5); damage(o, -rv * 2.5); if (o.npc) o.stun = 3; if (c.npc) c.stun = Math.max(c.stun || 0, 3);
@@ -697,9 +711,9 @@ function npcChoques(focus) {
   const L = [];
   for (const c of cars) if (c.npc && !c.dead && Math.abs(c.x - focus.x) < 260 && Math.abs(c.y - focus.y) < 260) L.push(c);
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-    const a = L[i], b = L[j], dx = a.x - b.x, dy = a.y - b.y;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) continue;
-    const d = Math.hypot(dx, dy), R = Math.min(3.2, (a.L + b.L) * 0.36 + 0.2);
+    const a = L[i], b = L[j], lg = extL(a) + extL(b);
+    if (Math.abs(a.x - b.x) > 4 + lg || Math.abs(a.y - b.y) > 4 + lg) continue;
+    const [dx, dy] = sepAutos(a, b), d = Math.hypot(dx, dy), R = lg ? 2.2 : Math.min(3.2, (a.L + b.L) * 0.36 + 0.2);
     if (d >= R || d < 0.01) continue;
     const nx = dx / d, ny = dy / d;
     const rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
@@ -719,7 +733,8 @@ function damage(c, n) {
   c.hp -= n;
   for (let i = 0; i < 4; i++) parts.push({ x: c.x, y: c.y, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life: 0.4, kind: "chispa" });
   if (c.hp <= 0 && !c.dead) {
-    c.dead = true; c.burn = 6; c.vx = c.vy = 0;
+    c.dead = true; c.burn = 75; // arde hasta que lo apagan los bomberos (camiones.js) o se consume
+    c.vx = c.vy = 0;
     c.npc = false; c.persigue = false; c.sirena = false; c.cur = 0; // un auto destruido ya no maneja (el tráfico repone otro)
     if (player.car === c) { player.car = null; player.x = c.x + 3; player.y = c.y; flash("¡AUTO DESTRUIDO!"); }
   }
@@ -867,6 +882,14 @@ function drawCar(c) {
     if (vivo) { ctx.fillStyle = "#1f4fb0"; ctx.fillRect(-L / 2 + 0.3, -W / 2, L - 0.6, 0.14); ctx.fillRect(-L / 2 + 0.3, W / 2 - 0.14, L - 0.6, 0.14); }
     ctx.fillStyle = vidrio; ctx.fillRect(0.35, -W / 2 + 0.22, 0.75, W - 0.44);
     baliza(-0.2, "#ff8a00", "#ffb000"); luces();
+  } else if (c.camion) { // bomberos, basurero y aljibe (camiones.js)
+    const b = c.serv === "bomberos", v = c.serv === "basurero", xc = L / 2 - 2.1;
+    ctx.fillStyle = !vivo ? "#2a2724" : b ? "#d8201c" : v ? "#18a849" : "#e9e9e4"; roundRect(-L / 2, -W / 2, L - 2.2, W, 0.25); ctx.fill();
+    ctx.fillStyle = !vivo ? "#2a2724" : b ? "#45494f" : "#f2f2ef"; roundRect(xc, -W / 2, 2.1, W, 0.35); ctx.fill();
+    if (vivo && b) { ctx.fillStyle = "#cfd3d7"; ctx.fillRect(-L / 2 + 0.6, 0.35, L - 4, 0.12); ctx.fillRect(-L / 2 + 0.6, 0.85, L - 4, 0.12); for (let k = 0; k < 9; k++) ctx.fillRect(-L / 2 + 0.8 + k * 0.6, 0.35, 0.1, 0.6); }
+    if (vivo && !b && !v) { ctx.fillStyle = "#b9bdc1"; ctx.fillRect(-L / 2 + 0.6, -0.25, L - 3.6, 0.5); }
+    ctx.fillStyle = vidrio; ctx.fillRect(L / 2 - 0.75, -W / 2 + 0.2, 0.45, W - 0.4);
+    baliza(xc + 0.7, b ? "#e02020" : "#ffa01a", b ? "#f2f2f2" : "#ffa01a"); luces();
   } else if (c.serv === "samu") { // ambulancia SAMU: furgón amarillo con chevrones azules y cruz
     ctx.fillStyle = vivo ? "#f5e400" : "#2a2724"; roundRect(-L / 2, -W / 2, L, W, 0.4); ctx.fill();
     if (vivo) { ctx.fillStyle = "#1f4fa8"; for (let k = 0; k < 3; k++) ctx.fillRect(-L / 2 + 0.2 + k * 0.42, -W / 2 + 0.15, 0.2, W - 0.3);

@@ -102,7 +102,7 @@
   const noche = () => (window.CLIMA ? CLIMA.noche : 0) > 0.5;
   function perfil(c) {
     if (c.serv === "carab" || c.serv === "pdi") return "paco";
-    if (c.serv === "micro" || c.serv === "interurbano" || c.serv === "samu") return "chofer";
+    if (c.serv === "micro" || c.serv === "interurbano" || c.serv === "samu" || c.camion) return "chofer";
     if (c.flaite) return "flaite";
     if (c.curao === undefined) c.curao = noche() && Math.random() < 0.22; // de noche hay curaitos al volante
     return c.curao ? "curao" : "normal";

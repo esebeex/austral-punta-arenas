@@ -182,6 +182,7 @@ function updateGente(dt) {
     if (p.estado === "reclama") { if (window.CHOQUES) CHOQUES.peaton(p, dt); else quitarPeaton(p); continue; } // conductor chocado (choques.js)
     if (p.estado === "paradero") { // esperando la micro: de pie, mirando hacia la calle y de vez en cuando hacia donde viene
       p.walk = 0; p.mira = (p.mira || 0) + dt; p.a = p.ba + Math.sin(p.mira * 0.35 + p.spd * 9) * 0.9; continue; }
+    if (p.estado === "servicio") continue; // bomberos y recolectores: los mueve camiones.js
     if (p.estado === "sentado" || p.estado === "control") { p.walk = 0; continue; } // control: fiscalizador de pie (fiscaliza.js)
     if (p.estado === "espera" || p.estado === "subiendo" || p.estado === "saluda") {
       if (p.estado === "subiendo" && viaje && viaje.auto) { // camina hacia el auto

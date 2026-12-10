@@ -10,7 +10,7 @@
 
   // ---------------------------------------------------------------- autos flaites en el tráfico
   function flaitear(c) {
-    c.tipo = pick(["coupe", "coupe", "hatch", "sedan", "chico"]);
+    c.tipo = pick(["coupe", "kaze", "kaze", "hatch", "sedan", "chico"]);
     c.col = pick(["#0b0b0d", "#f2f2f0", "#c8102e", "#1846c8", "#6a1fb5", "#7cdc1f", "#2b2f36"]);
     c.mod = { polar: 1, neon: pick(NEON), aleron: Math.random() < 0.6 ? 2 : 1, llanta: pick(LLANTAS), bajado: 1, led: 1,
       franja: Math.random() < 0.35 ? pick(["#ffffff", "#0b0b0d", "#e8c400"]) : null, parlante: 1, mate: Math.random() < 0.2 };
