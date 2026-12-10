@@ -339,3 +339,108 @@ Cada iteración: 1 lugar real investigado con fotos/Street View + mejoras de rea
   cruzando la calzada (estado "cruza"); 25 % se devuelve. Los autos NPC frenan ante el que cruza (game.js check).
 - OJO: la pestaña del usuario seguía con la versión vieja (sin recargar): varias quejas (farol en la calle, autos
   viejos) ya estaban corregidas → pedir Ctrl+F5.
+
+### Iteración 10-12-2026 (pedidos del usuario: choques, postes, bencineras, interiores, autos, gráficos)
+- BUG auto robado "pegado" en 3D: el conductor que arranca (peds) usaba makeHuman/Quaternius sin userData.lejos → error en
+  cada frame y la cámara congelada. Arreglado (vista3d, peds). Estrellas: ya no quedan en negativo (vida.js).
+- Choques: NPC aturdido = cuerpo físico (sale empujado, choca con otros, vuelve a la calle más cercana); NPC ceden el paso en
+  cruces (6 % no respeta, flaites 50 %) y chocan entre ellos (npcChoques). POSTES (window.POSTES, vista3d): 14 mil postes,
+  faroles, semáforos (un grupo por poste), PARE y basureros se botan a > 16 km/h y caen girando; se reponen a > 450 m.
+- Bencineras (bencineras.js): 13 estaciones reales de OSM con marca parodia (Pecoc, Shelo, Marcoa, Brasopetro, Gascomatic):
+  losa, marquesina con cenefa de la marca, islas con surtidores, tienda (se entra) y tótem de precios. E en auto junto al
+  surtidor = lavado/revisión $4.000 (+30 % del auto). game.js agregarSolido(p, h, extra) para sólidos nuevos.
+- Interiores procedurales (interiores.js + interiores3d.js): E frente al muro de cualquier edificio. Tipo por POI (hospital,
+  tienda, restorán, iglesia, colegio, hotel, oficina, museo) o casa/departamento/galpón; semilla = índice del edificio
+  (misma casa = mismo interior). BSP de piezas con puertas, muebles por pieza (estufa a leña en el living), gente, menús
+  (caja, barra, admisión, recepción), refri = comer, cama = dormir. Casas ajenas: los dueños llaman a Carabineros a los 14 s.
+- Taller: 1 mejora GRATIS (primera vez), blindaje 1-3 (−23 % daño por nivel, defensa/placas/rejas), nitro (Shift izq.,
+  barra en el HUD, llama azul), motor hasta nivel 5.
+- Autos (fotos en Descargas/imagenes referencia): carrocerías moldeadas (costados curvos, techo angosto, nariz/cola afinadas,
+  factorAncho/moldear), Porter doble cabina, ambulancia SAMU tipo Sprinter, Carabineros sedán/SUV verde con puertas blancas,
+  PDI SUV blanca con franjas azules, bus interurbano morado "Buses Hernández".
+- Gráficos: veredas elevadas 15 cm con solera y rampas en los cruces; asfalto gastado en avenidas (líneas de borde),
+  adoquines en el casco histórico, pavimento mojado que brilla; suelo con manchas de pasto seco; 110 mil matas de pasto
+  con viento; árboles inclinados por el viento del oeste; sol más bajo (sombras largas); postproceso: etalonaje frío +
+  viñeta, y en ALTOS oclusión ambiental GTAO + sombras 4096. F2 cambia gráficos (bajos/medios/altos). Medido: medios 65 fps,
+  altos 44 fps (con otra pestaña del juego abierta).
+- PENDIENTE de la especificación visual: playa de arena oscura/rocas en la Costanera, señalética (Ceda el Paso, nombres de
+  calles), más paraderos techados, bandejones con solerillas propias, oleaje más dinámico; crash en peleas (no reproducido).
+
+### Iteración 09-12-2026 (b): tele con señal abierta + Hotel y Casino Dreams por fuera
+- tele.js: en casas/deptos, frente a la tele (living y dormitorio) E = prender. 10 canales (TVN, 24 Horas, Mega,
+  Meganoticias, Chilevisión, CHV Noticias, Canal 13, T13 En Vivo, CNN Chile, TV+) con sus transmisiones oficiales de
+  YouTube. ← → / ruedita / 1-0 cambian canal, E/Esc apaga; estática al cambiar, OSD con el número y la pantalla 3D
+  parpadea. tools/servidor_juego.py tiene /tele?c=<canal> que averigua la transmisión en vivo del momento (caché
+  2 min); si el canal no está en vivo sale la carta de ajuste "SIN SEÑAL". Sin el servidor usa live_stream?channel=.
+- dreams.js: reemplaza el modelo antiguo (emblematicos en vista3d; ahora se salta si el edificio está __borrado).
+  Torre elíptica de vidrio azul con losas blancas y la aleta blanca, podio vidriado sobre la huella OSM con franjas
+  LED celestes, templo del casino (8 columnas, frontón con logo dorado, escalinata, puertas automáticas), marquesina
+  "HOTEL DREAMS DEL ESTRECHO", barandas azules, jardineras, faroles y tótem. De noche: ventanas encendidas, baños de
+  luz en las columnas, corona morada. La entrada de casino.js se movió al pie de la escalinata.
+- PENDIENTE (pedido del usuario): Errázuriz de noche (bares, letreros, grupos, riñas), combate cuerpo a cuerpo con
+  esquive/bloqueo/combos y armas contundentes/blancas, armas de fuego como escalada excepcional, eventos nocturnos,
+  respuesta policial gradual, baches y pavimento que afecten la conducción.
+
+### Iteración 10-12-2026 · Vehículos con más detalle (vista3d.js)
+- Carrocería: tapabarros ensanchados sobre cada rueda, normales analíticas en los costados (pintura lisa, sin triángulos), forro oscuro dentro de los pasos de rueda.
+- Ruedas: neumático torneado con perfil (40 segmentos), llanta de aleación de 5 rayos con pernos, disco y caliper; llanta de acero en furgones, Porter, SAMU y micros. Radio por tipo (`T.rr`: micro 0,5, interurbano 0,52…).
+- Detalles: marcos de goma en las ventanas, moldura cromada de cintura, espejos con brazo y luna, limpiaparabrisas, manillas embutidas, parachoques con volumen + faldón rugoso + toma de aire, parrilla hundida con lamas, focos con carcasa/reflector/ampolletas/mica e intermitente, focos traseros con retroceso.
+- Ópticas y balizas calculadas desde el perfil real (`perfilY`/`perfilX`); barras de luces con domo transparente y destelladores en la parrilla (Carabineros, PDI) y en las esquinas del cajón (SAMU).
+- Arreglado: barras de luces, techo de taxi, letrero de colectivo, techo blanco de la SUV de Carabineros y franjas de tuning quedaban enterrados en el techo (bisel de 14 cm).
+- Materiales PBR: `rugosoMat` (plástico con grano), `reflMat`, `micaMat`, `ambarMat`, `rejillaMat`, `pasoMat`; todo se fusiona por material (clave `v2|…`).
+- Respaldo de la versión anterior: scratchpad `vista3d.antes_autos.js`.
+- Dreams/Sueños: en pausa por pedido de Sebastián (el logo lo ve Gemini). Errázuriz de noche + peleas: siguiente.
+
+### Iteración 10-12-2026 (b) · Logos de radio + investigación tanda 3
+- radio.js: al cambiar de emisora aparece un cuadradito de 64 px con el logo (URLs buscadas por Gemini, verificadas: las 13 cargan; la 2ª URL es respaldo). Sin internet: cuadro del color de la marca con las iniciales. Precarga a los 4 s.
+- Gemini analizó 25 fotos nuevas → `investigacion/03_fotos_25_vehiculos_lugares.md` (bomberos, basurero, aljibe, "KAZE GT", "POTRO 5.0", Goleta Ancud real, Mirador Cerro de la Cruz, playa y mobiliario de la Costanera, ciclovía de Av. España, embotelladora "KOLA AUSTRAL" en Zenteno 730).
+
+### Iteración 10-12-2026 (c) · Reacciones de tránsito (transito.js)
+- Roce (1,2–5 m/s): el NPC frena 1–2 s, bocina (toque/ráfaga/enojado según genio) y reclama sin pelear. Al 4º roce en 25 s escala.
+- Contra el tránsito: autos que vienen de frente en su pista (4–42 m, ±2,4 m) hacen cambio de luces (`c.destelloT` → `destelloMat` en vista3d.js), frenan (`c.frenaT`) y tocan bocina; frase "contra" con enfriamiento de 5 s.
+- Choque fuerte/reiterado según perfil (`TRANSITO.perfil`): normal → se baja a reclamar / reclama desde el auto / arranca (`c.arrancaT`) / alerta a Carabineros (sube `buscado` y pasa por los testigos de policia.js); flaite o "curaito" (de noche, 22 %) → se baja a encararte por la ventana hasta 25 s y si te bajas pelea (pelea.js); chofer de micro/SAMU → bocinazo largo; Carabineros → choques.js.
+- Diálogos por contexto (leve, contra, noche, alerta, huye, chofer, paco): mazo barajado sin repetir, nunca la misma frase seguida en el mismo auto, enfriamiento global 2,2 s, globo sobre el auto en 3D + subtítulo.
+- Bocinas: `game/sonidos/bocina_{auto,furgon,bus,camion}.mp3|ogg|wav` si existen (ver LEEME.txt); si no, procedural de dos tonos con timbre por tipo (bus/camión: bocina de aire), tono propio por vehículo, volumen y paneo por distancia/lado, máx. 3 por segundo y 2,5–4 s por auto. `SND.bocina(c, patron)`.
+- game.js: `esperaT`/`frenaT`/`arrancaT` en updateNPC; llamada a `CHOQUES.roce` en carCollide.
+- ARREGLO (10-12-2026): juego pegado por `puntoVereda` (vida.js) con peatón sin vereda (`p.r` undefined): el conductor que se bajó a pelear pasaba a "huye" y el caminante genérico reventaba en cada cuadro. Ahora se ancla a la vereda más cercana o se retira.
+
+### Iteración 10-12-2026 (d) · Lista de Gemini (tanda 3), prioridad 1
+- [x] Goleta Ancud (ciudad_extra.js, etapa `goleta_ancud`) rehecha según foto 25: plaza gris enterrada, 3 peldaños circulares, pileta r 9 m con bordillo de 52 bloques y agua oscura (mesh propio), basamento crema, bloque de popa con juntas, cuña de proa en piedra con la proa hacia tierra, bauprés de bronce, 7 tripulantes en cubierta + 4 en la popa con bandera + 4 trepando por los costados, Pincoya y Millalobo en bronce verdoso sobre rocas en el agua, fila de 5 mástiles blancos (8,7 m) hacia el mar. Respaldo: scratchpad `ciudad_extra.antes_goleta.js`.
+- [ ] Mirador Cerro de la Cruz · [ ] Costanera (playa oscura, bancas, cortavientos, faroles, sector puerto) · [ ] Av. España ciclovía · [ ] Embotelladora Zenteno 730 · [ ] Vehículos: bomberos, basurero, aljibe, KAZE GT, POTRO 5.0
+
+### Iteración 10-12-2026 (e) · Fiscalizaciones, Seguridad Ciudadana, mando PS4 y mapa con pestañas
+- [x] `game/fiscaliza.js`: "¡Vai rajao!" / "¡Ohh, medio corte!" (flaites) con bocinas y cambio de luces, con enfriamiento · Carabineros advierten por altoparlante y a la 2ª falta te siguen (faltas graves: al tiro) · más de 3 Carabineros distintos en 28 s = se activa o sube la búsqueda (un control cuenta como 1; las alertas de Seguridad Ciudadana cuentan doble) · controles en 18 puntos de Costanera, Bulnes, España, Frei, Colón y Allende + controles al azar adelante tuyo: conos, patrulla con balizas, fiscalizadores con chaleco, a veces SAMU y Seguridad Ciudadana; detenerse 3 s = aprobado, pasar de largo/arrancar/botar conos = búsqueda (2★ si pasas a más de 97 km/h) · Seguridad Ciudadana: camioneta doble cabina o van blanca con franja azul y baliza ámbar (nuevo tipo `dcab`), inspectores a pie con chaleco; llaman la atención y denuncian en 2,5 s sin que se pueda impedir. Ajustes en `FISCALIZA.CFG`.
+- [x] Chaleco reflectante (`ropa.chaleco`) en los dos modelos de persona · conos instanciados (`window.CONOS`) · estado de peatón `control`.
+- [x] `game/mando.js`: Gamepad API (DS4/DualSense/DSX), símbolos PS4 en la ayuda y en los avisos, ejes analógicos (acelerador/freno R2/L2, dirección con curva, caminar relativo a la cámara, cámara con el stick derecho), reasignar botones y probar en mapa → MANDO, vibración configurable (choques, baches, nitro, búsqueda, control), barra de luz por WebHID (DS4 por USB; con DSX se elige en DSX).
+- [x] `game/mapa.js`: pestañas MAPA / CAPAS / MANDO (R1/L1 o 1/2/3), capas (bencineras, talleres, Casino Dreams y Plaza Muñoz Gamero, corredor Errázuriz, fiscalizaciones, barrios), cursor del mando con nombre de lo que hay debajo, ✕ marcar/quitar destino, △ centrar en mí/destino, ○ volver/cerrar, L2/R2 zoom, flecha al destino fuera de pantalla. Con el mapa abierto el personaje no recibe órdenes.
+
+### Iteración 10-12-2026 (f) · Mirador Cerro de la Cruz + Costanera / Río de las Minas (tanda 4 de Gemini)
+- [x] Mirador (etapa `cerro_de_la_cruz`): plataforma de hormigón, murete curvo h 0,55 con candados, baranda verde #1f4d3b con marcos cuadrados, rosa de los vientos de bronce con N/S/E/O en el piso, 4 faroles negros, casona amarilla "Hostal de la Cruz" (solo si hay espacio libre: en el mapa actual no cupo). La cruz blanca (vista3d.js) se corrió 14 m detrás de la plataforma.
+- [x] Etapa `costanera_rio_minas`: pasarela "canoa" con cercha y madera · Parque Dinosaurio (caseta grafiteada con terraza y bandera roja, 2 torres naranjas con puente colgante, dinosaurio verde con tobogán, pterodáctilo morado, cúpula de cuerdas, pérgola, bancas, reja negra con portones, letrero) · estacionamiento con 25 cajones a 60° · 5 tableros de básquetbol + bancas en zigzag · 6 tótems con luz · skatepark (quarters, wallride, funbox, rieles, ledges, murales, focos).
+- [x] `game/costanera_noche.js`: junta tuning de noche (6–12 autos con neón, grupos conversando con diálogos, música de bombo según distancia, trompos con marcas cada 45–90 s, se van si llega Carabineros) + 3 carritos de comida visibles solo de noche, E/○ para comprar.
+- Investigación: `investigacion/04_costanera_rio_minas_skatepark_dinosaurios.md`.
+- [x] Arreglo 10-12-2026: con DSX el navegador ve 2 mandos (DualSense físico con valores pegados + DS4 virtual); mando.js ahora usa el que cambia de estado y el teclado tiene prioridad sobre el stick (game.js).
+- [ ] Tanda 5 (investigacion/05_costanera_centro_edificios.md): Hotel "Don Diego", Mercado Municipal, Armada, entrada Parque María Behety, reloj + puerto, murales, pontón, bencinera, cauce del río.
+- [x] 10-12-2026 (g) Tanda 5 modelada en vista3d.js (`emblematicosCostanera`): Hotel "Don Diego" (lámina de 8 pisos, bóveda verde, tímpanos terracota con rosetón, marquesina, ventanas encendidas de noche) + lomo de toro con bolardos en la Costanera; Mercado Municipal (12 vanos en arco de ladrillo, muro cortina con arco rebajado, montantes y ventilas, bóveda de zinc, alero del portal). Reloj de la Costanera rehecho (3 peldaños, columna acanalada, cúpula). Pendiente: los dos edificios amarillos junto al reloj, Armada, pórtico del Parque María Behety, murales, pontón, bencinera antigua, ala de ladrillo del Mercado (OSM no la trae en el mismo polígono).
+- [x] Calles: veredas del bandejón de doble vía que se pisaban (parpadeo en la Costanera) se omiten (`enCalzadaParalela`, vida.js); jerarquía de alturas: áreas 0,03/0,05 < senderos 0,055 < servicio 0,065 < asfalto 0,08 < demarcación 0,11 < veredas 0,23.
+- [x] Conducción (game.js): perfiles por vehículo (bus/interurbano pesado, SAMU/Porter/furgón/camioneta medio, SUV, chico, normal), superficies (asfalto, ripio, tierra, pasto) × clima, suspensión con cabeceo, balanceo y rebote (calamina y `window.LOMOS`), polvo en 3D.
+- [x] `caminos_ripio.js`: 31 tramos de prolongaciones y caminos periurbanos pasan a ripio/tierra (sin veredas, huellas, cunetas, cercos, postes, coirón); investigación en `investigacion/06_prolongaciones_ripio.md`.
+- [x] 10-12-2026 (h) Celular con pantalla de inicio (`celular.js`): ↑ o cruceta arriba abre/cierra, flechas/cruceta navegan, Enter/✕ abre, Esc/○ vuelve. Apps: Ruta Austral (viajes), Muro Austral (trabajos), GPS. Funciona adentro de los edificios. Ojo: ↑ ya no acelera (acelerar con W o R2).
+- [x] Baliza de objetivo (vista3d.js `updateBaliza`): haz de luz vertical pulsante de 90 m con anillo en el suelo en el destino del GPS, del viaje o del trabajo; el núcleo se ve a través de los edificios; se apaga al llegar.
+- [x] Interiores: el mando mueve (stick izq.), gira la cámara (stick der.) y navega los menús (cruceta + ✕/○).
+- [x] Árboles procedurales (vista3d.js `geoArbol`): lenga, ñirre (copa en bandera al este), coigüe, ciprés y macrocarpa de la plaza; tronco curvo con corteza, ramas primarias y secundarias, racimos de hojas con alfa; viento en el shader (tronco, ramas, hojas); otoño automático de marzo a mayo (`ARBOLES.otono`); 2 niveles de detalle (corte a 250 m); excluidos del GTAO (si no, salían cuadrados grises).
+- [x] 10-12-2026 (i) Gente de Punta Arenas (`game/gente.js`): 6 arquetipos (tradicional, cuico, flaite, curaito, operario, turista) con ropa propia, PBR por tela (nylon brillante, cuero, cinta reflectante que brilla) y paso propio (curaito tambalea, turista se detiene a mirar). Mezcla y densidad según zona (centro, Barrio Croata, Errázuriz, Costanera/Dreams, ripio) y hora. Diálogos por arquetipo con enfriamiento por persona y sin repetir; comentarios al pasar a pie. El cuico llama a Carabineros en 3-4,5 s (el resto, 6-9 s). Las fiscalizaciones, la regla de 3 Carabineros y la Seguridad Ciudadana ya estaban en `fiscaliza.js`.
+- [x] Gráficos: sombra del sol alineada a la grilla de texeles (no titila) y centrada adelante de la cámara; rango 60/85/115 m según calidad; normalBias. Oclusión GTAO también en calidad media (8 muestras). Bloom suave solo en luces intensas (umbral alto de día, bajo de noche). Exposición y niebla atmosférica según la hora; relleno nocturno más alto. Interiores: 1-2 luces principales con sombra (según calidad), sombras en muebles y mapa de reflejos propio. F2 cambia la calidad.
+- [ ] Pendiente gente: armas de riña de los flaites (palo), autos por zona (más modernos en Barrio Croata, camionetas en el ripio), mochila y cámara en los modelos Quaternius.
+- [x] 10-12-2026 (j) Taller estilo GTA (`tuning.js`): 6 categorías (Reparar/Lavar, Rendimiento, Carrocería, Ruedas y neumáticos, Pintura y acabados, Luces y detalles) → piezas → variantes con ◀ ▶ y vista previa en vivo (se revierte si no compras). Barras Velocidad/Aceleración/Frenado/Tracción/Ripio (blanco = actual, verde/rojo = cambio). Cámara orbital (stick der., Z/X o arrastrar el mouse). Física: frenos, transmisión, turbo, suspensión (deportiva/rally/bajada) y neumáticos (deportivos/todo terreno/invierno) vía `perfilAuto`. Piezas nuevas en vista3d: parachoques deportivo/rally, faldones, capó con toma/carbono, espejos, aro, color de llanta, color secundario, acabado metálico/mate/perlado y polarizado en 3 niveles.
+- [x] Botones adaptativos (`window.GLIFO` en mando.js + evento `modoinput`): el menú de personas usa ✕ Saludar, △ Conversar, □ Molestar, R1 Pegar, L1 Robar, ○ Cerrar (teclado: 1-5 / Esc); el aviso "Interactuar" y el blackjack del casino también cambian al instante entre teclado y mando. En los menús, el stick izquierdo navega igual que la cruceta. Enter ya no baja del auto si hay un menú abierto.
+- [x] 10-12-2026 (k) Puntos clave (`game/puntos.js`, registro único `PUNTOS_MAPA.todos()`): talleres 🔧 (cuadrado naranjo), gomerías 🛞 (cuadrado amarillo; 3 nuevas en Av. España, Bulnes y Frei, solo Reparar + Ruedas), bencineras ⛽ (círculo verde), tiendas de ropa 👕 (círculo rosado; venden parka y gorro), Casino Dreams y Plaza (estrellas), Mercado 🛒, fiscalización activa 🚧 (rombo) y objetivo (estrella con el color de la luz en la calle). Minimapa: íconos recortados al círculo, flecha en el borde con distancia para el objetivo y flechas para puntos importantes a menos de ~1,5 km. Mapa grande: capa nueva "Gomerías · Ropa · Mercado · Plaza" con los mismos íconos.
+- [x] 10-12-2026 (l) Avisos estilo GTA VI: ¡CUIDADO! ya no tapa la pantalla (solo tinte rojo en los bordes); búsqueda de Carabineros = destello verde en los bordes + letrero chico arriba; daño/auto destruido = tinte rojo. El texto de flash() ahora es un letrero chico arriba (30 px) en vez de 64 px al medio.
+- [x] 10-12-2026 (m) Carabineros (`game/carabineros.js`): audio posicional (2 sirenas con paneo, Doppler suave, filtro en interiores; sonidos cortos con pausas: bocina policial de dos tonos graves, yelp, altoparlante, hi-lo de fiscalización, bip de Seguridad Ciudadana, radio de patrulla; bocina para despejar tránsito). Balizas por estado (`c.balizaEstado`): verde patrullaje, verde/rojo búsqueda en el sector, rojo persecución. Sector rojo de búsqueda (230 m) en minimapa y mapa grande cuando te buscan sin verte. Medidor semicircular arriba al centro (`window.DETEC`) con triángulo direccional: se llena mientras un Carabinero te ve en falta (llamado de atención en fiscaliza.js al llenarse, ~2 s) o te reconoce si te buscan (según tu disfraz) → "¡TE VIERON!". Se oculta con celular, mapa o menús abiertos.
+- [x] 10-12-2026 (n) Calle (`game/calle.js`): Errázuriz de noche (letreros rojos/rosados/ámbar en fachadas, luz en accesos, reflejos aditivos en vereda y calzada, 4 luces puntuales que siguen al jugador; se apagan de día). Gente callejera: poses `p.pose` vereda (cuneta) / apoyado (muro) / tirado (reacciona si pasas cerca: se sienta y te habla), caminar lento y tambaleante (curaito), botella o cigarro en la mano con humo y bocanadas; más frecuentes en Errázuriz y de noche (se generan extra si hay pocos). Bicis (`window.BICI`): ciclistas NPC por el borde derecho de la calle (frenan detrás de autos, timbre si estás adelante, se asustan con la bocina, si los chocas cae la bici y la persona sale arrancando) y bicis estacionadas; F/△ subir/bajar (o quitársela a un ciclista), W/R2 pedalear, S/L2 frenar, Shift/R1 fuerte, B timbre; ripio/tierra/pasto más lento y con bamboleo. vista3d llama `window.POSES3D` antes de animar personas.
+
+### 10-12-2026 · Fusión con la versión del computador del hermano
+- Instalada la versión avanzada (zip) sobre la copia de la torre; era continuación directa del primer commit (sin conflictos). Respaldo: tag git `respaldo-antes-hermano`. `data/editor_pedidos.json` conservado.
+- Prueba en la torre, sin errores: plaza, Dreams, Costanera en auto, Lomas del Estrecho, celular, pelea, patrullas, /tele.
+- FPS en la torre (plaza): BAJOS 60 · MEDIOS 33 · ALTOS 33. Costanera en MEDIOS: 24. PENDIENTE: optimizar MEDIOS (el salto está entre calidad 0 y 1: GTAO + bloom + resolución).
+- Encargo para AI Studio con las 8 notas del editor abiertas: `investigacion/07_notas_editor_PROMPT.md`.

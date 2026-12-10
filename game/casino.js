@@ -24,6 +24,9 @@
   function abrir(tipo) { if (document.pointerLockElement) document.exitPointerLock(); juego = tipo; window.MENU_ABIERTO = true; $p.style.display = "block"; PINTA[tipo](); }
   const plata = () => `<div style="color:#9fe07a;margin:6px 0">Tienes ${fmt(dinero)}</div>`;
   const pie = `<div style="color:#888;font:12px Arial;margin-top:10px">Esc para salir de la mesa · Juega con la plata del juego</div>`;
+  const TB = (pd, k) => window.PAD && PAD.usandoPad ? ({ x: "✕", cuadrado: "□", triangulo: "△" })[pd] : "(" + k + ")"; // tecla o botón del mando
+  const enJuegoBJ = () => mano && !mano.fin;
+  addEventListener("modoinput", () => { try { if (abierto() && PINTA[juego]) PINTA[juego](); } catch (e) {} });
   const boton = (id, txt, col = "#c86bff") => `<button data-b="${id}" style="margin:3px;padding:7px 12px;border:0;border-radius:6px;background:${col};color:#111;font:bold 14px Arial;cursor:pointer">${txt}</button>`;
   const cobrar = (n) => { if (dinero < n) { sub("No te alcanza la plata.", 2); return false; } dinero -= n; guardar(); return true; };
   const pagar = (n) => { dinero += n; guardar(); if (n > 0 && window.SND) SND.caja(); };
@@ -37,7 +40,7 @@
   const PINTA = {};
   PINTA.slot = () => { $p.innerHTML = `<div style="color:#ffd84a;font-size:20px">🎰 TRAGAMONEDAS · PINGÜINO DE ORO</div>${plata()}
     <div style="display:flex;justify-content:center;gap:10px;margin:12px 0">${rod.map(i => `<div style="width:86px;height:86px;background:#f4f4f4;border-radius:10px;font:58px 'Segoe UI Emoji';line-height:86px;box-shadow:inset 0 0 12px #0008">${SIMB[i]}</div>`).join("")}</div>
-    <div style="min-height:20px;color:#e0b0ff">${msgSlot}</div>${apuestas()}${boton("girar", girando ? "..." : "GIRAR (Espacio)", "#ffd84a")}
+    <div style="min-height:20px;color:#e0b0ff">${msgSlot}</div>${apuestas()}${boton("girar", girando ? "..." : "GIRAR " + TB("x", "Espacio"), "#ffd84a")}
     <div style="color:#aaa;font:12px Arial;margin-top:8px">${SIMB.map((s, i) => `${s}×3 = ${PAGA[i]}×`).join(" · ")}</div>${pie}`; };
   function girarSlot() {
     if (girando || !cobrar(apuesta)) return; girando = true; msgSlot = "";
@@ -59,7 +62,7 @@
     <div>${OPR.map(o => `<button data-op="${o[0]}" style="margin:2px;padding:4px 8px;border:2px solid ${elegida === o[0] ? "#ffd84a" : "#444"};border-radius:6px;background:${o[0] === "rojo" ? "#9a1515" : o[0] === "negro" ? "#111" : "#1d3a28"};color:#fff;font:bold 13px Arial;cursor:pointer">${o[1]} (×${o[2]})</button>`).join("")}
     <button data-op="pleno" style="margin:2px;padding:4px 8px;border:2px solid ${elegida === "pleno" ? "#ffd84a" : "#444"};border-radius:6px;background:#0d5a32;color:#fff;font:bold 13px Arial;cursor:pointer">Pleno al ${pleno} (×36)</button>
     <button data-b="menos" style="padding:3px 7px">−</button><button data-b="mas" style="padding:3px 7px">+</button></div>
-    ${apuestas()}${boton("girar", rulGira ? "..." : "GIRAR (Espacio)", "#ffd84a")}${pie}`; dibujaRueda(); };
+    ${apuestas()}${boton("girar", rulGira ? "..." : "GIRAR " + TB("x", "Espacio"), "#ffd84a")}${pie}`; dibujaRueda(); };
   function dibujaRueda() { const c = document.getElementById("rulcv"); if (!c) return; const g = c.getContext("2d"), R = 105, n = 37;
     g.clearRect(0, 0, 220, 220); g.save(); g.translate(110, 110); g.rotate(ruedaAng);
     for (let i = 0; i < n; i++) { const num = ORDEN[i]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i / n * 6.283, (i + 1) / n * 6.283); g.fillStyle = num === 0 ? "#0d7a3a" : ROJOS.has(num) ? "#c81e1e" : "#111"; g.fill();
@@ -95,7 +98,7 @@
     <div style="color:#aaa">Crupier ${mano ? (enJuego ? "" : "· " + total(mano.cr)) : ""}</div><div style="min-height:72px">${mano ? mano.cr.map((c, i) => carta(c, enJuego && i === 1)).join("") : ""}</div>
     <div style="color:#aaa">Tú ${mano ? "· " + total(mano.yo) : ""}</div><div style="min-height:72px">${mano ? mano.yo.map(c => carta(c)).join("") : ""}</div>
     <div style="min-height:20px;color:#e0b0ff">${msgBJ}</div>
-    ${enJuego ? boton("pedir", "PEDIR (1)", "#9fe07a") + boton("plantarse", "PLANTARSE (2)", "#ffd84a") + (mano.yo.length === 2 && dinero >= mano.ap ? boton("doblar", "DOBLAR (3)", "#ff8a3b") : "") : apuestas() + boton("repartir", "REPARTIR (Espacio)", "#ffd84a")}${pie}`; };
+    ${enJuego ? boton("pedir", "PEDIR " + TB("x", "1"), "#9fe07a") + boton("plantarse", "PLANTARSE " + TB("cuadrado", "2"), "#ffd84a") + (mano.yo.length === 2 && dinero >= mano.ap ? boton("doblar", "DOBLAR " + TB("triangulo", "3"), "#ff8a3b") : "") : apuestas() + boton("repartir", "REPARTIR " + TB("x", "Espacio"), "#ffd84a")}${pie}`; };
   function repartir() { if (mano && !mano.fin) return; if (!cobrar(apuesta)) return;
     mano = { ap: apuesta, yo: [sacar(), sacar()], cr: [sacar(), sacar()], fin: false }; msgBJ = "";
     const by = total(mano.yo) === 21, bc = total(mano.cr) === 21;
@@ -127,6 +130,8 @@
     if (abierto()) { e.stopImmediatePropagation(); e.preventDefault();
       if (e.code === "Escape" || (e.code === "KeyE" && juego !== "blackjack")) { cerrar(); return; }
       if (e.code === "Space") { if (juego === "slot") girarSlot(); if (juego === "ruleta") girarRuleta(); if (juego === "blackjack") repartir(); }
+      if (!e.isTrusted && e.code === "Enter") { if (juego === "slot") girarSlot(); if (juego === "ruleta") girarRuleta(); if (juego === "blackjack") (enJuegoBJ() ? pedir : repartir)(); return; } // ✕ del mando
+      if (!e.isTrusted && juego === "blackjack" && e.code === "KeyN") { plantarse(); return; } if (!e.isTrusted && juego === "blackjack" && e.code === "KeyY") { doblar(); return; }
       if (juego === "blackjack") { if (e.code === "Digit1") pedir(); if (e.code === "Digit2") plantarse(); if (e.code === "Digit3") doblar(); if (e.code === "KeyE") cerrar(); }
       return; }
     if (e.code !== "KeyE") return;

@@ -72,7 +72,7 @@
           const c = o.c; c.hp = Math.max(1, c.hp - w.dano); // a golpes no se destruye un auto (ni baja de 0 %)
           if (w.son === "madera") sonar("madera");
           if (c.serv === "carab" && c.npc && !c.dead) { buscado = Math.min(5, Math.max(buscado, 1)); buscadoT = 30; } // pegarle a una patrulla
-          if (c.npc) { c.stun = Math.max(c.stun || 0, 1.5); if (Math.random() < 0.5 && window.SND) window.SND.bocina(); }
+          if (c.npc) { c.stun = Math.max(c.stun || 0, 1.5); if (Math.random() < 0.5 && window.SND) window.SND.bocina(c, "rafaga"); }
           else if (Math.random() < 0.35 && window.SND) window.SND.alarma();
           break;
         }
@@ -84,6 +84,7 @@
       }
     }, 120);
   }
+  window.PEGAR = () => { if (!(window.CASINO && CASINO.dentro)) pegar(); }; // para el mando
   addEventListener("mousedown", e => {
     if (e.button !== 0 || (window.CASINO && CASINO.dentro)) return; // en el casino no se pega
     if (view && !document.pointerLockElement) return;            // este clic solo captura el mouse

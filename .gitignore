@@ -8,3 +8,6 @@ descargas/
 __pycache__/
 .claude/
 *.bak.html
+# respaldos sueltos y zips que ya están descomprimidos
+_respaldo_*.js
+data/modelos/*.zip

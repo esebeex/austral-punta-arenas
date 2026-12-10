@@ -113,6 +113,15 @@ window.enCalzada = function (x, y, margen = 0.4) {
     for (let k = 1; k < r.p.length; k++) { const q = nearestOnSeg(x, y, r.p[k - 1][0], r.p[k - 1][1], r.p[k][0], r.p[k][1]); if (Math.hypot(x - q[0], y - q[1]) < lim) return true; } }
   return false;
 };
+// ¿hay OTRA calzada casi paralela a (ux, uy) a menos de su ancho/2 + margen? (doble vía: veredas del bandejón que se pisan)
+window.enCalzadaParalela = function (x, y, ux, uy, margen, propiaP) {
+  gQuery(roadGrid, roadSt, x - 20, y - 20, x + 20, y + 20, _tmpVer);
+  for (const j of _tmpVer) { const r = roads[j]; if (!r.d || r.p === propiaP) continue; const lim = r.w / 2 + margen;
+    for (let k = 1; k < r.p.length; k++) { const a = r.p[k - 1], b = r.p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (Math.abs(((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) / L) < 0.8) continue;
+      const q = nearestOnSeg(x, y, a[0], a[1], b[0], b[1]); if (Math.hypot(x - q[0], y - q[1]) < lim) return true; } }
+  return false;
+};
 function fueraDeCalzada(x, y, propia) {
   for (let pasada = 0; pasada < 2; pasada++) {
     gQuery(roadGrid, roadSt, x - 12, y - 12, x + 12, y + 12, _tmpVer); let mejor = null;
@@ -152,7 +161,7 @@ function updateGente(dt) {
     const p = gente[k];
     if (p !== viaje?.pasajero && p !== oferta?.pas && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
     // atropellos: el peatón cae y luego se levanta y arranca (sin violencia gráfica)
-    if (p.estado === "camina" || p.estado === "espera" || p.estado === "paradero" || p.estado === "charla" || p.estado === "saluda" || p.estado === "cruza" || p.estado === "pelea") for (const c of cars) {
+    if (p.estado === "camina" || p.estado === "espera" || p.estado === "paradero" || p.estado === "charla" || p.estado === "saluda" || p.estado === "cruza" || p.estado === "pelea" || p.estado === "control") for (const c of cars) {
       if (c.dead || c.persigue) continue; const v = Math.hypot(c.vx, c.vy); // la patrulla con sirena no atropella
       if (v > 3 && Math.hypot(c.x - p.x, c.y - p.y) < 1.9) {
         p.estado = "caido"; p.timer = 3; p.fall = Math.atan2(c.vy, c.vx);
@@ -173,7 +182,7 @@ function updateGente(dt) {
     if (p.estado === "reclama") { if (window.CHOQUES) CHOQUES.peaton(p, dt); else quitarPeaton(p); continue; } // conductor chocado (choques.js)
     if (p.estado === "paradero") { // esperando la micro: de pie, mirando hacia la calle y de vez en cuando hacia donde viene
       p.walk = 0; p.mira = (p.mira || 0) + dt; p.a = p.ba + Math.sin(p.mira * 0.35 + p.spd * 9) * 0.9; continue; }
-    if (p.estado === "sentado") { p.walk = 0; continue; }
+    if (p.estado === "sentado" || p.estado === "control") { p.walk = 0; continue; } // control: fiscalizador de pie (fiscaliza.js)
     if (p.estado === "espera" || p.estado === "subiendo" || p.estado === "saluda") {
       if (p.estado === "subiendo" && viaje && viaje.auto) { // camina hacia el auto
         const dx = viaje.auto.x - p.x, dy = viaje.auto.y - p.y, d = Math.hypot(dx, dy);
@@ -181,6 +190,9 @@ function updateGente(dt) {
       }
       continue;
     }
+    // sin vereda asignada (conductor que se bajó, rival de pelea que arranca…): se ancla a la vereda más cercana o se va.
+    // Sin esto puntoVereda() reventaba en cada cuadro y el juego quedaba pegado.
+    if (!p.r) { if (!anclarPeaton(p, p.x, p.y)) quitarPeaton(p); continue; }
     const sp = p.estado === "huye" ? 4.5 : p.spd;
     if (p.estado === "huye") { p.timer -= dt; if (p.timer <= 0) p.estado = "camina"; }
     else if (p.estado !== "camina") p.estado = "camina"; // estado desconocido: que no quede congelado
@@ -190,6 +202,8 @@ function updateGente(dt) {
     if (p.t < 0) { if (p.i > 0) { p.i--; const [, , , L2] = puntoVereda(p.r, p.i, 0, p.side); p.t = L2; } else if (!empezarCruce(p, 0)) { p.dir = 1; p.t = 0; } }
     if (p.estado === "cruza") continue;
     posPeaton(p);
+    if (p.tamb) { const w = Math.sin(p.walk * 0.45) * p.tamb; p.x += -Math.sin(p.a) * w; p.y += Math.cos(p.a) * w; p.a += Math.sin(p.walk * 0.3) * 0.25; } // curaito: va de lado a lado
+    if (p.ropa && p.ropa.mira && Math.random() < dt * 0.04) { p.estado = "espera"; p.timer = 0; setTimeout(() => { if (p.estado === "espera") p.estado = "camina"; }, 3000 + Math.random() * 4000); } // turista: se queda mirando
     // viento: a veces se detienen a sujetarse el gorro
     if (wind.s > 17 && Math.random() < dt * 0.05) { p.estado = "huye"; p.timer = 0.01; }
   }
@@ -405,7 +419,7 @@ function drawObjetivo2D() {
 function drawObjetivoMini(px, py) {
   const o = objetivo(); if (!o) return;
   const S = 0.14, R = 110; let x = (o.x - px) * S, y = (o.y - py) * S; const d = Math.hypot(x, y);
-  if (d > R - 8) { x = x / d * (R - 8); y = y / d * (R - 8); }
+  if (d > R - 8) return; // fuera del radio: flecha en el borde (puntos.js)
   mctx.fillStyle = o.tipo === "A" ? "#4ab0ff" : "#ffd84a"; mctx.strokeStyle = "#000";
   mctx.beginPath(); mctx.arc(R + x, R + y, 6, 0, 7); mctx.fill(); mctx.stroke();
   mctx.fillStyle = "#000"; mctx.font = "bold 9px Arial"; mctx.fillText(o.tipo, R + x - 3, R + y + 3);
@@ -424,7 +438,10 @@ $menu.style.cssText = "position:fixed;display:none;z-index:6;background:linear-g
 // aviso flotante sobre el peatón (estilo GTA VI)
 const $aviso = document.createElement("div");
 $aviso.style.cssText = "position:fixed;display:none;z-index:5;transform:translate(-50%,-100%);background:#0d0f12dd;border-radius:6px;padding:5px 10px;font:bold 14px Arial;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0008";
-$aviso.innerHTML = `<span style="background:#ffd84a;color:#111;border-radius:4px;padding:1px 6px;margin-right:6px">Clic der.</span>Interactuar <span style="color:#aaa">· E</span>`;
+function pintarAviso() { const pad = window.PAD && PAD.usandoPad;
+  $aviso.innerHTML = pad ? `<span style="display:inline-flex;align-items:center">${PAD.S ? PAD.S("interactuar").replace("<b ", '<b style="display:inline-block;min-width:20px;text-align:center;border:1px solid currentColor;border-radius:11px;margin-right:6px;padding:0 5px" data-x ') : "✕"}Interactuar</span>`
+    : `<span style="background:#ffd84a;color:#111;border-radius:4px;padding:1px 6px;margin-right:6px">E</span>Interactuar <span style="color:#aaa">· clic der.</span>`; }
+pintarAviso(); addEventListener("modoinput", () => { pintarAviso(); pintarMenuP(); });
 document.body.appendChild($aviso);
 let avisoP = null;
 function pantalla(x, y, h) { // posición en pantalla (2D o 3D)
@@ -453,18 +470,26 @@ function abrirMenu(ev) {
   const sp = pantalla(p.x, p.y, 1.9); const x = sp ? sp[0] + 30 : innerWidth / 2 - 90, y = sp ? sp[1] - 40 : innerHeight / 2 - 70;
   $aviso.style.display = "none";
   $menu.style.left = Math.min(innerWidth - 200, x) + "px"; $menu.style.top = Math.min(innerHeight - 200, y) + "px";
-  $menu.innerHTML = `<div style="color:#ffd84a;margin-bottom:6px">${p.nombre || (p.nombre = pick(NOMBRES))}</div>` +
-    [["1", "Saludar", "#9fe07a"], ["2", "Molestar", "#ffd84a"], ["3", "Pegar", "#ff8a4a"], ["4", "Robar", "#ff4a3a"], ["5", "Conversar", "#4ab0ff"]]
-      .map(([k, t, c]) => `<div data-a="${k}" style="padding:6px 8px;cursor:pointer;border-radius:6px;color:${c}" onmouseover="this.style.background='#222'" onmouseout="this.style.background=''">${k}. ${t}</div>`).join("");
-  $menu.style.display = "block";
+  p.nombre = p.nombre || pick(NOMBRES); pintarMenuP();
+  $menu.style.display = "block"; if (!window.MENU_ABIERTO) { window.MENU_ABIERTO = true; menuPMarca = true; } // así el mando navega este menú
 }
-function cerrarMenu() { window.__menuCerradoT = performance.now(); $menu.style.display = "none"; if (menuP && menuP.estado === "espera") reposo(menuP); menuP = null; }
+// acciones con botón propio: tecla del teclado (número) o botón del mando (✕ □ △ R1 L1); ○ / Esc cierra
+const ACC_P = [["1", "Saludar", "#9fe07a", "x", "Enter"], ["5", "Conversar", "#4ab0ff", "triangulo", "KeyY"], ["2", "Molestar", "#ffd84a", "cuadrado", "KeyN"],
+  ["3", "Pegar", "#ff8a4a", "r1", "BracketRight"], ["4", "Robar", "#ff4a3a", "l1", "BracketLeft"]];
+let menuPMarca = false;
+function soltarMenuP() { if (menuPMarca) { menuPMarca = false; window.MENU_ABIERTO = false; } }
+function pintarMenuP() { const p = menuP; if (!p) return; const G = window.GLIFO || ((pd, t) => t + ". ");
+  $menu.innerHTML = `<div style="color:#ffd84a;margin-bottom:6px">${p.nombre}</div>` +
+    ACC_P.map(([k, t, c, pd]) => `<div data-a="${k}" style="padding:5px 8px;cursor:pointer;border-radius:6px;color:${c};display:flex;align-items:center" onmouseover="this.style.background='#222'" onmouseout="this.style.background=''">${G(pd, k)}${t}</div>`).join("") +
+    `<div style="padding:5px 8px;color:#aaa;display:flex;align-items:center;font-size:12px">${G("o", "Esc")}Cerrar</div>`;
+}
+function cerrarMenu() { window.__menuCerradoT = performance.now(); $menu.style.display = "none"; if (menuPMarca) { menuPMarca = false; window.MENU_ABIERTO = false; } if (menuP && menuP.estado === "espera") reposo(menuP); menuP = null; }
 function hacer(a) {
   const p = menuP; if (!p) return;
   if ((a === "3" || a === "4") && Math.hypot(p.x - player.x, p.y - player.y) > 3) { sub("Acércate más.", 2); return; } // pegar/robar: al lado
-  if (a === "5") { $menu.style.display = "none"; menuP = null; if (window.IA) IA.abrir(p); return; } // conversar (ia.js)
+  if (a === "5") { $menu.style.display = "none"; menuP = null; soltarMenuP(); if (window.IA) IA.abrir(p); return; } // conversar (ia.js)
   if (window.IA) IA.recordar(p, { "1": "lo saludó", "2": "lo molestó", "3": "le pegó", "4": "le robó" }[a]);
-  $menu.style.display = "none"; menuP = null;
+  $menu.style.display = "none"; menuP = null; soltarMenuP();
   if (a !== "1") p.base = null; // lo molestaron: deja el paradero/la conversación
   if (a === "3" || a === "4") window.SND?.golpe();
   if (a === "1") { // saludar
@@ -501,6 +526,7 @@ $menu.addEventListener("click", e => { const a = e.target.closest("[data-a]")?.d
 addEventListener("keydown", e => {
   if ($menu.style.display !== "block" || e.repeat) return;
   if (["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].includes(e.code)) hacer(e.code.slice(-1));
+  else if (!e.isTrusted) { const a = ACC_P.find(x => x[4] === e.code); if (a) { e.stopImmediatePropagation(); hacer(a[0]); return; } } // botones del mando
   if (e.code === "Escape") cerrarMenu();
 });
 addEventListener("mousedown", e => { if (e.button === 0 && $menu.style.display === "block" && !$menu.contains(e.target)) cerrarMenu(); });
@@ -738,7 +764,7 @@ function updatePolicia(dt) {
   // perderlos: todas a más de 350 m durante 25 s = una estrella menos
   if (POLI.contacto) buscadoT = 25;
   else { buscadoT -= dt; if (buscadoT <= 0) {
-    buscado--; buscadoT = 25;
+    buscado = Math.max(0, Math.ceil(buscado) - 1); buscadoT = 25;
     if (buscado > 0) sub(`Te perdieron el rastro: <b class="am">BUSCADO ${"★".repeat(buscado)}</b>`, 3.5);
     else { flash("LOS PERDISTE", "#9fe07a"); sub("Carabineros dejó de buscarte.", 3.5); terminarPersecucion(); }
   } }

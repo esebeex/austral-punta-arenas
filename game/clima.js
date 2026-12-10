@@ -17,7 +17,7 @@
     C.hora = (C.hora + dt / 75) % 24;                    // 1 hora de juego = 75 s (día completo = 30 min)
     // Sol: sale por el este, pasa por el NORTE (hemisferio sur) con ~45° de altura máxima, se pone por el oeste
     const th = (C.hora - 6) / 12 * Math.PI;
-    const x = Math.cos(th), y = Math.sin(th) * 0.707, z = -Math.sin(th) * 0.707, l = Math.hypot(x, y, z);
+    const x = Math.cos(th), y = Math.sin(th) * 0.56, z = -Math.sin(th) * 0.83, l = Math.hypot(x, y, z); // sol bajo de latitud 53° S: sombras largas
     C.sol = [x / l, y / l, z / l];
     C.dia = ss(-0.1, 0.16, C.sol[1]); C.noche = 1 - C.dia;
     const T = TIPOS[C.tipo], k = Math.min(1, dt * 0.25);

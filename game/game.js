@@ -46,7 +46,12 @@ const blds = M.buildings.map(b => {
   for (let i = 0; i < b.p.length; i++) { const p = b.p[i], q = b.p[(i + 1) % b.p.length]; a += p[0] * q[1] - q[0] * p[1]; }
   return { ...b, bb, cx: (bb[0] + bb[2]) / 2, cy: (bb[1] + bb[3]) / 2, ccw: a > 0 };
 });
-const bGrid = makeGrid(), bSt = new Int32Array(blds.length);
+const bGrid = makeGrid(), bSt = new Int32Array(blds.length + 5000); // + espacio para sólidos agregados (bencineras, etc.)
+// agrega un sólido (polígono) a la colisión del mundo; extra = propiedades (tipoFijo, nombre para interiores.js, pilar...)
+function agregarSolido(p, h, extra) { const bb = bbox(p); let a = 0;
+  for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; }
+  const b = Object.assign({ p, h: h || 0, bb, cx: (bb[0] + bb[2]) / 2, cy: (bb[1] + bb[3]) / 2, ccw: a > 0, extra: true }, extra || {});
+  blds.push(b); gAdd(bGrid, bb[0], bb[1], bb[2], bb[3], blds.length - 1); return b; }
 blds.forEach((b, i) => gAdd(bGrid, b.bb[0], b.bb[1], b.bb[2], b.bb[3], i));
 
 const areas = M.areas.map(a => ({ ...a, bb: bbox(a.p) }));
@@ -330,10 +335,13 @@ function spawnNPC(near) {
     const c = newCar(GN[i][0], GN[i][1], 0);
     Object.assign(c, { npc: true, from: i, to: j, t: 0, spd: 9 + Math.random() * 5, cur: 0 });
     { const r = Math.random(); // flota real de Punta Arenas
-      if (r < 0.045) { c.serv = "micro"; c.L = 9; c.W = 2.5; c.col = "#d8232a"; c.spd = 8 + Math.random() * 2; }
-      else if (r < 0.075) { c.serv = "carab"; c.L = 5.2; c.col = "#f4f4f2"; }
-      else if (r < 0.09) { c.serv = "samu"; c.L = 4.7; c.col = "#f5e400"; }
-      else if (r < 0.14) { c.serv = "taxi"; c.col = "#121214"; } }
+      if (r < 0.04) { c.serv = "micro"; c.L = 9; c.W = 2.5; c.col = "#d8232a"; c.spd = 8 + Math.random() * 2; }
+      else if (r < 0.052) { c.serv = "interurbano"; c.L = 12; c.W = 2.55; c.col = "#6a1f8a"; c.spd = 9 + Math.random() * 2; } // bus interurbano morado
+      else if (r < 0.08) { c.serv = "carab"; c.L = 4.7; c.col = "#13a03a"; }
+      else if (r < 0.09) { c.serv = "pdi"; c.L = 4.7; c.col = "#f4f5f6"; }
+      else if (r < 0.103) { c.serv = "samu"; c.L = 5.9; c.W = 2.0; c.col = "#d4e21a"; }
+      else if (r < 0.115) { c.serv = "segciu"; c.L = 5.3; c.col = "#f3f4f4"; c.spd = 8 + Math.random() * 3; } // Seguridad Ciudadana (municipal)
+      else if (r < 0.15) { c.serv = "taxi"; c.col = "#121214"; } }
     if (!c.serv && Math.random() < 0.14) { c.colectivo = String([1, 2, 3, 4, 5, 6, 8, 10, 11, 14, 15, 17, 20][Math.random() * 13 | 0]); c.col = "#121214"; }
     c.a = Math.atan2(GN[j][1] - GN[i][1], GN[j][0] - GN[i][0]);
     cars.push(c); return;
@@ -348,15 +356,31 @@ function lanePos(c) {
 function updateNPC(c, dt, focus) {
   if (c.carrera && window.CARRERA) return CARRERA.mover(c, dt); // rival de carrera callejera (derrape.js)
   if (c.persigue && c.stun > 1.2) c.stun = 1.2; // la patrulla se repone rápido de un choque
-  if (c.stun > 0) { c.stun -= dt; c.cur = 0; c.vx = c.vy = 0; return; }
+  if (c.stun > 0) { // aturdido por un choque: se desliza con la inercia del golpe y choca con lo que encuentre
+    c.stun -= dt; c.cur = 0;
+    const k = Math.exp(-2.6 * dt); c.vx *= k; c.vy *= k; c.av = (c.av || 0) * k;
+    if (Math.abs(c.vx) + Math.abs(c.vy) > 0.05) { c.x += c.vx * dt; c.y += c.vy * dt; c.a += (c.av || 0) * dt; carCollide(c); }
+    if (alAgua(c.x, c.y) || enRio(c.x, c.y)) { c.dead = true; c.sunk = true; c.npc = false; }
+    c.volver = true; return;
+  }
+  if (c.volver) { // retoma la calle más cercana (no se teletransporta a su pista vieja atravesando casas)
+    c.volver = false; c.vx = c.vy = 0;
+    const [lx, ly] = lanePos(c);
+    if (Math.hypot(lx - c.x, ly - c.y) > 4) { const n = nearestNode(c.x, c.y, 60);
+      if (n >= 0 && OUT[n].length) { let bj = OUT[n][0], bd = -2; for (const j of OUT[n]) { const d = Math.cos(Math.atan2(GN[j][1] - GN[n][1], GN[j][0] - GN[n][0]) - c.a); if (d > bd) { bd = d; bj = j; } }
+        c.from = n; c.to = bj; c.t = 0; } }
+  }
   if (c.persigue && typeof updatePatrulla === "function") return updatePatrulla(c, dt); // Carabineros (vida.js)
   // ¿algo adelante?
   let want = c.spd;
   const fx = Math.cos(c.a), fy = Math.sin(c.a);
   const check = (ox, oy) => {
     const dx = ox - c.x, dy = oy - c.y, d = Math.hypot(dx, dy);
-    if (d < 12 && d > 0.1) { const f = (dx * fx + dy * fy) / d; if (f > 0.8) want = Math.min(want, Math.max(0, (d - (c.flaite ? 3.6 : 6)) * (c.flaite ? 2.4 : 1.5))); } // el flaite va pegado al de adelante
+    if (d < 12 && d > 0.1) { const f = (dx * fx + dy * fy) / d; if (f > 0.8) want = Math.min(want, Math.max(0, (d - (c.flaite ? 3.6 : 6)) * (c.flaite ? 2.4 : 1.5))); // el flaite va pegado al de adelante
+      else if (f > 0.35 && d < 9 && !c.noCede && (c.cedeT || 0) < 4) { want = Math.min(want, Math.max(0, (d - 5) * 1.2)); cede = true; } } // otro auto cruzándose: frena
   };
+  let cede = false;
+  if (c.noCede === undefined) c.noCede = c.flaite ? Math.random() < 0.5 : Math.random() < 0.06; // algunos no respetan (y chocan)
   for (const o of cars) if (o !== c && !o.dead && !o.parked) check(o.x, o.y); // los estacionados no bloquean el tráfico
   const sg = nodeSig.get(c.to);
   if (sg) {
@@ -366,10 +390,15 @@ function updateNPC(c, dt, focus) {
     if (sg.k === "S" && luz(sg, ns) !== "g" && dist > 3 && dist < 20 && !c.pasaRojo) want = Math.min(want, Math.max(0, (dist - 5) * 1.2));
     if (sg.k === "P" && dist < 14) want = Math.min(want, 3.5);
   }
+  // reacciones de tránsito (transito.js): esperar detenido, frenar fuerte o arrancar
+  if (c.esperaT > 0) { c.esperaT -= dt; want = 0; }
+  if (c.frenaT > 0) { c.frenaT -= dt; want = Math.min(want, c.spd * 0.2); }
+  if (c.arrancaT > 0) { c.arrancaT -= dt; want = Math.max(want, c.spd * 1.6); }
+  c.cedeT = cede ? (c.cedeT || 0) + dt : 0; // si llevan 4 s cediéndose el paso mutuamente, uno avanza
   if (!player.car) check(player.x, player.y);
   for (const q of window.gente || []) if (q.estado === "cruza" && Math.abs(q.x - c.x) < 14 && Math.abs(q.y - c.y) < 14) check(q.x, q.y); // frena al que cruza
   if (c.flaite) { // bocinazo cuando lo frenan, acelera y frena brusco
-    if (want < c.spd * 0.35 && (c.bocT = (c.bocT || 0) - dt) <= 0) { c.bocT = 2 + Math.random() * 3; if (window.SND && Math.hypot(c.x - focus.x, c.y - focus.y) < 60) SND.bocina(); }
+    if (want < c.spd * 0.35 && (c.bocT = (c.bocT || 0) - dt) <= 0) { c.bocT = 2 + Math.random() * 3; if (window.SND && Math.hypot(c.x - focus.x, c.y - focus.y) < 60) SND.bocina(c, "toque"); }
     c.cur += Math.max(-20 * dt, Math.min(7 * dt, want - c.cur)) - Math.max(-12 * dt, Math.min(4 * dt, want - c.cur)); }
   c.frenando = want < c.cur - 0.5;
   c.cur += Math.max(-12 * dt, Math.min(4 * dt, want - c.cur));
@@ -396,7 +425,7 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return; // Ctrl+F, Ctrl+P, Ctrl+L son del navegador
   keys[e.code] = true;
   if (e.repeat) return;                           // mantener apretado no repite la acción
-  if (e.code === "KeyF" || e.code === "Enter") toggleCar();
+  if ((e.code === "KeyF" || e.code === "Enter") && !window.MENU_ABIERTO) toggleCar(); // con un menú abierto, Enter / ✕ es del menú
   if (e.code === "KeyH") $ayuda.style.display = $ayuda.style.display === "none" ? "" : "none";
   if (e.code === "KeyC") setView((view + 1) % 3);
   if (e.code === "KeyM") toggleMapa();
@@ -427,7 +456,8 @@ addEventListener("mousemove", e => {
   if (view && document.pointerLockElement) { look.yaw += e.movementX * 0.0025; look.pitch = Math.max(-1.2, Math.min(1.2, look.pitch - e.movementY * 0.0025)); }
 });
 addEventListener("click", () => { if (view && !document.pointerLockElement) document.body.requestPointerLock?.()?.catch?.(() => {}); });
-const K = (...c) => c.some(k => keys[k]);
+const K = (...c) => !mapaOn && c.some(k => keys[k]); // con el mapa abierto el personaje no recibe órdenes
+const PADV = () => window.PAD && PAD.conectado && !mapaOn && !window.MENU_ABIERTO ? PAD : null; // mando (mando.js): ejes analógicos
 
 function toggleCar() {
   if (player.car) {
@@ -449,7 +479,19 @@ function toggleCar() {
 }
 
 let msgT = 0;
-function flash(t, col = "#ff4a3a") { $msg.textContent = t; $msg.style.color = col; $msg.style.opacity = 1; msgT = 2; }
+// Avisos estilo GTA VI: en vez de un texto gigante al medio, un tinte suave en los bordes de la pantalla
+// (rojo al atropellar o recibir daño, verde Carabineros cuando te buscan) y, si hace falta, un letrero chico arriba.
+const $tinte = document.getElementById("tinte");
+function tinte(col, fuerza = 0.5, dur = 0.9) { if (!$tinte) return;
+  $tinte.style.transition = "none"; $tinte.style.background = `radial-gradient(ellipse at center, transparent 36%, ${col} 100%)`; $tinte.style.opacity = fuerza;
+  void $tinte.offsetWidth; $tinte.style.transition = `opacity ${dur}s ease-out`; $tinte.style.opacity = 0; }
+window.tinte = tinte;
+const TINTES = [[/CUIDADO/, "#ff1a1a", 0.6, 0.9, false], [/CARABINEROS|DENUNCIADO|RECONOCIERON|DETENIDO|VIERON/, "#18d860", 0.8, 1.6, true],
+  [/DESTRUIDO|HOSPITALIZADO|ROBADO|PERDISTE LA/, "#ff1a1a", 0.55, 1.3, true], [/LOS PERDISTE/, "#e8f4ff", 0.35, 1.6, true]];
+function flash(t, col = "#ff4a3a") { const T = TINTES.find(x => x[0].test(t));
+  if (T) { tinte(T[1], T[2], T[3]); if (!T[4]) return; if (T[1] === "#18d860") col = "#6dff9a"; } // ¡CUIDADO!: solo el tinte rojo, sin tapar la pantalla
+  $msg.textContent = t; $msg.style.color = col; $msg.style.opacity = 1; msgT = 2; }
+{ let bPrev = 0; setInterval(() => { const b = typeof buscado !== "undefined" ? buscado : 0; if (b > bPrev) tinte("#18d860", 0.8, 1.6); bPrev = b; }, 200); } // destello verde: te empiezan a buscar o sube la búsqueda
 
 // ---------------------------------------------------------------- viento austral
 const wind = { a: 0.1, s: 8, t: 0 }; window.wind = wind;
@@ -474,7 +516,12 @@ function updatePlayer(dt) {
   if (player.car) return updateDriving(player.car, dt);
   let mx = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
   let my = (K("KeyS", "ArrowDown") ? 1 : 0) - (K("KeyW", "ArrowUp") ? 1 : 0);
-  if (view) { // en 3D: W avanza hacia donde miras, A/D gira (o el mouse)
+  const pd = PADV(), pm = pd && !mx && !my ? Math.min(1, Math.hypot(pd.lx, pd.ly)) : 0; // el teclado manda sobre el stick
+  if (pd) { look.yaw += pd.rx * 3.2 * dt; look.pitch = Math.max(-1.2, Math.min(1.2, look.pitch - pd.ry * 2.2 * dt)); }
+  if (pm > 0.18) { // stick izquierdo: en 3D adelante/lados respecto a la cámara; en 2D, dirección directa
+    if (view) { player.a = look.yaw; const fw = -pd.ly, sd = pd.lx, ca = Math.cos(look.yaw), sa = Math.sin(look.yaw); mx = ca * fw - sa * sd; my = sa * fw + ca * sd; const l2 = Math.hypot(mx, my) || 1; mx = mx / l2 * pm; my = my / l2 * pm; player.walk += dt * 9 * pm; }
+    else { mx = pd.lx; my = pd.ly; }
+  } else if (view) { // en 3D: W avanza hacia donde miras, A/D gira (o el mouse)
     look.yaw += mx * 2.6 * dt;
     player.a = look.yaw;
     const fwd = -my;
@@ -486,7 +533,8 @@ function updatePlayer(dt) {
   if (K("Space") && player.jz === 0 && !window.MENU_ABIERTO) { player.vz = 4.7; if (window.SND) SND.paso(); } // saltar
   player.vz -= 12.5 * dt; player.jz = Math.max(0, player.jz + player.vz * dt); if (player.jz === 0) player.vz = 0;
   const l = Math.hypot(mx, my);
-  if (l && !view) { mx /= l; my /= l; player.a = Math.atan2(my, mx); player.walk += dt * run * 2.2; }
+  if (l && !view) { const ml = pm > 0.18 ? pm : 1; mx = mx / l * ml; my = my / l * ml; player.a = Math.atan2(my, mx); player.walk += dt * run * 2.2 * ml; }
+  else if (pm > 0.18 && view) player.a = look.yaw;
   const ws = l || wind.s > 19 ? wind.s * 0.04 : 0; // quieto, solo te mueven las ráfagas fuertes (antes te arrastraba hasta el mar)
   player.x += (mx * run + Math.cos(wind.a) * ws) * dt;
   player.y += (my * run + Math.sin(wind.a) * ws) * dt;
@@ -498,17 +546,56 @@ function updatePlayer(dt) {
   if (alAgua(player.x, player.y)) respawn("¡AL ESTRECHO!");
   else if (player.jz < 0.25) { const rv = enRio(player.x, player.y); if (rv) respawn("¡AL " + (rv.n || "RÍO").toUpperCase() + "!"); }
 }
+// --- física por vehículo y superficie ---
+// PERFIL: masa relativa (inercia y transferencia de peso), aceleración, frenado, agarre, giro y velocidad punta.
+const PERFIL_AUTO = {
+  pesado: { masa: 3.2, acel: 0.42, freno: 0.55, agarre: 0.72, giro: 0.6, vmax: 0.72, balanceo: 1.7, cabeceo: 1.5 }, // bus, interurbano
+  medio: { masa: 1.8, acel: 0.68, freno: 0.75, agarre: 0.86, giro: 0.8, vmax: 0.88, balanceo: 1.35, cabeceo: 1.25 }, // SAMU, Porter, furgón, camioneta
+  suv: { masa: 1.35, acel: 0.9, freno: 0.92, agarre: 0.95, giro: 0.92, vmax: 0.96, balanceo: 1.15, cabeceo: 1.05 },
+  normal: { masa: 1, acel: 1, freno: 1, agarre: 1, giro: 1, vmax: 1, balanceo: 1, cabeceo: 1 },
+  chico: { masa: 0.8, acel: 1.05, freno: 1.05, agarre: 1.02, giro: 1.1, vmax: 0.94, balanceo: 0.9, cabeceo: 0.9 } };
+function perfilAuto(c) {
+  const t = c.tipo || "", s = c.serv || "";
+  if (t === "bus" || t === "coach" || s === "micro" || s === "interurbano") return PERFIL_AUTO.pesado;
+  if (/sprinter|van|porter|flatbed|pickup|dcab/.test(t) || s === "samu") return PERFIL_AUTO.medio;
+  if (t === "suv") return PERFIL_AUTO.suv; if (t === "chico" || t === "hatch") return PERFIL_AUTO.chico; return PERFIL_AUTO.normal; }
+// SUPERFICIE: agarre (× el del clima), rodadura (frena sola), freno, bache (amplitud de calamina/baches) y polvo.
+const SUPERFICIES = {
+  asfalto: { agarre: 1, rodadura: 0, freno: 1, bache: 0.004, polvo: 0 },
+  ripio: { agarre: 0.62, rodadura: 1.6, freno: 0.7, bache: 0.05, polvo: 1 },
+  tierra: { agarre: 0.55, rodadura: 2.2, freno: 0.62, bache: 0.07, polvo: 0.7 },
+  pasto: { agarre: 0.5, rodadura: 3.0, freno: 0.6, bache: 0.035, polvo: 0.15 } };
+window.SUPERFICIES = SUPERFICIES;
+const AREAS_VERDES = (M.areas || []).filter(A => /park|grass|wood|meadow|scrub|heath|farmland|cemetery|garden|pitch/.test(A.k)).map(A => ({ p: A.p, bb: bbox(A.p) }));
+function superficieEn(x, y) { // calle pavimentada / de ripio-tierra (window.CAMINOS_RIPIO marca r.ripio) / fuera de la calle
+  const tmp = []; gQuery(roadGrid, roadSt, x - 10, y - 10, x + 10, y + 10, tmp); let best = null, bd = 1e9;
+  for (const j of tmp) { const r = roads[j]; if (!r.d) continue;
+    for (let k = 1; k < r.p.length; k++) { const q = nearestOnSeg(x, y, r.p[k - 1][0], r.p[k - 1][1], r.p[k][0], r.p[k][1]), d = Math.hypot(x - q[0], y - q[1]) - r.w / 2; if (d < bd) { bd = d; best = r; } } }
+  if (!best || bd > 1.5) { for (const A of AREAS_VERDES) if (x > A.bb[0] && x < A.bb[2] && y > A.bb[1] && y < A.bb[3] && pip(x, y, A.p)) return "pasto"; return "asfalto"; } // fuera de la calle: pasto en parques/pastizales, si no vereda o explanada
+  return best.ripio ? (best.ripio === "tierra" ? "tierra" : "ripio") : "asfalto"; }
+window.superficieEn = superficieEn;
 function updateDriving(c, dt) {
   if (c.dead) return;
-  const thr = K("KeyW", "ArrowUp") ? 1 : 0, brk = K("KeyS", "ArrowDown") ? 1 : 0;
-  const steer = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
+  const pd = PADV();
+  const thr = Math.max(K("KeyW", "ArrowUp") ? 1 : 0, pd ? pd.r2 : 0), brk = Math.max(K("KeyS", "ArrowDown") ? 1 : 0, pd ? pd.l2 : 0);
+  let steer = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
+  if (pd && !steer && Math.abs(pd.lx) > 0.1) steer = Math.sign(pd.lx) * Math.min(1, ((Math.abs(pd.lx) - 0.1) / 0.9) ** 1.5); // curva suave: fino al centro
   const hb = K("Space");
   const fx = Math.cos(c.a), fy = Math.sin(c.a), sx = -fy, sy = fx;
   let vf = c.vx * fx + c.vy * fy, vs = c.vx * sx + c.vy * sy;
   const mot = (c.mod && c.mod.motor) || 0; // tuning: motor preparado (+12 % velocidad, +25 % aceleración por nivel)
-  const MAX = 36 * (0.4 + 0.6 * Math.max(0, c.hp) / 100) * (1 + 0.12 * mot);
-  if (thr) vf += (vf < 0 ? 18 : 10 * (1 + 0.25 * mot) * (1 - Math.max(0, vf) / MAX)) * dt;
-  if (brk) vf -= (vf > 0.5 ? 16 : 6) * dt;
+  // nitro (tuning): Shift izquierdo; se gasta en ~3 s y se recarga solo
+  const nit = (c.mod && c.mod.nitro) || 0; if (c.nitroCarga === undefined) c.nitroCarga = 100;
+  c.nitroOn = !!(nit && thr && K("ShiftLeft") && c.nitroCarga > 1 && vf > 2);
+  if (c.nitroOn) c.nitroCarga = Math.max(0, c.nitroCarga - dt * 34 / nit); else if (nit) c.nitroCarga = Math.min(100, c.nitroCarga + dt * 7);
+  const PF = perfilAuto(c); if ((c.supT = (c.supT || 0) - dt) <= 0) { c.supT = 0.2; c.sup = superficieEn(c.x, c.y); }
+  const SU = SUPERFICIES[c.sup] || SUPERFICIES.asfalto, CG = window.CLIMA ? CLIMA.grip : 1;
+  const MAX = PF.vmax * (c.sup === "asfalto" ? 1 : 0.8) * 36 * (0.4 + 0.6 * Math.max(0, c.hp) / 100) * (1 + 0.12 * mot) * (c.nitroOn ? 1.45 : 1) * (1 - 0.03 * ((c.mod && c.mod.blindaje) || 0));
+  const vf0 = vf; // para la transferencia de peso (aceleración longitudinal)
+  if (thr) vf += (vf < 0 ? 18 : 10 * PF.acel * (1 + 0.25 * mot) * (1 - Math.max(0, vf) / MAX) * Math.min(1, 0.45 + 0.55 * SU.agarre * CG)) * dt; // en ripio/hielo patina al salir
+  if (c.nitroOn) { vf += 16 * dt; if (window.SND && Math.random() < dt * 6) SND.chirrido && SND.chirrido(0.1); }
+  if (brk) vf -= (vf > 0.5 ? 16 * PF.freno * SU.freno * (0.55 + 0.45 * CG) : 6) * dt;
+  if (SU.rodadura) vf -= Math.sign(vf) * Math.min(Math.abs(vf), SU.rodadura * (0.3 + Math.abs(vf) / 30) * dt);
   if (brk && vf < -10) vf = -10;
   if (!thr && !brk) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 2.2 * dt);
   if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 7 * dt);
@@ -516,10 +603,12 @@ function updateDriving(c, dt) {
   vf -= 9.8 * Math.max(-0.3, Math.min(0.3, slope)) * 0.7 * dt; c.slope = slope;
   c.steerVis = (c.steerVis || 0) + (steer - (c.steerVis || 0)) * Math.min(1, dt * 8);
   c.frenando = (brk && vf > 0.5) || hb;
-  const grip = (hb ? 1.2 : 9) * (window.CLIMA ? CLIMA.grip : 1);
+  const grip = (hb ? 1.2 : 9) * CG * SU.agarre * PF.agarre;
   vs *= Math.exp(-grip * dt);
-  const turn = steer * Math.max(-1, Math.min(1, vf / 5)) * (2.3 - 1.0 * Math.min(1, Math.abs(vf) / MAX)) * (hb ? 1.4 : 1);
-  c.av += (turn - c.av) * Math.min(1, dt * 10);
+  const turn = steer * Math.max(-1, Math.min(1, vf / 5)) * (2.3 - 1.0 * Math.min(1, Math.abs(vf) / MAX)) * (hb ? 1.4 : 1) * PF.giro;
+  c.av += (turn - c.av) * Math.min(1, dt * 10 / PF.masa); // los pesados tardan más en responder al volante
+  suspension(c, (vf - vf0) / Math.max(dt, 1e-3), vf * c.av, Math.abs(vf), SU, PF, dt);
+  if (SU.polvo && Math.abs(vf) > 7 && Math.random() < dt * 14 * SU.polvo) parts.push({ x: c.x - fx * 2.1 + (Math.random() - 0.5), y: c.y - fy * 2.1 + (Math.random() - 0.5), life: 1.1, kind: "humo", polvo: true });
   c.a += c.av * dt;
   c.vx = fx * vf + sx * vs; c.vy = fy * vf + sy * vs;
   // viento lateral leve
@@ -530,6 +619,22 @@ function updateDriving(c, dt) {
   look.yaw = c.a;
   if (alAgua(c.x, c.y)) { c.dead = true; c.sunk = true; respawn("¡AL ESTRECHO!"); }
   else { const rv = enRio(c.x, c.y); if (rv) { c.dead = true; c.sunk = true; respawn("¡AL " + (rv.n || "RÍO").toUpperCase() + "!"); } }
+}
+// Suspensión visual/física: resortes amortiguados para cabeceo (acelerar/frenar), balanceo (curvas) y rebote vertical
+// (lomos de toro, baches, calamina del ripio). vista3d.js los suma a la carrocería; mando.js puede vibrar con c.golpeSusp.
+function suspension(c, aLong, aLat, vel, SU, PF, dt) {
+  const k = 60 / PF.masa, amort = 2 * Math.sqrt(k) * 0.55;
+  const objC = Math.max(-0.065, Math.min(0.065, -aLong * 0.0065 * PF.cabeceo)), objB = Math.max(-0.09, Math.min(0.09, aLat * 0.0035 * PF.balanceo));
+  c.cabV = (c.cabV || 0) + ((objC - (c.cabeceo || 0)) * k - (c.cabV || 0) * amort) * dt; c.cabeceo = (c.cabeceo || 0) + c.cabV * dt;
+  c.balV = (c.balV || 0) + ((objB - (c.balanceo || 0)) * k - (c.balV || 0) * amort) * dt; c.balanceo = (c.balanceo || 0) + c.balV * dt;
+  // rebote: excitación por calamina/baches según velocidad + lomos de toro (window.LOMOS)
+  let golpe = 0; if (vel > 2) { const ruido = Math.sin(c.x * 3.1 + c.y * 2.3) * Math.sin(c.x * 0.7 - c.y * 1.9 + performance.now() * 0.001);
+    golpe += SU.bache * ruido * Math.min(1, vel / 12) * 9 * dt * 60 / PF.masa; }
+  for (const L of window.LOMOS || []) { const dx = c.x - L.x, dy = c.y - L.y; if (dx * dx + dy * dy > 100) continue;
+    const along = dx * Math.cos(L.a) + dy * Math.sin(L.a), across = -dx * Math.sin(L.a) + dy * Math.cos(L.a);
+    if (Math.abs(across) < L.l / 2 && Math.abs(along) < L.w / 2 + 0.3) { const imp = Math.min(1.6, vel / 8) * 0.12 / Math.sqrt(PF.masa); if (!c.enLomo) { golpe += imp * 6; c.golpeSusp = imp; if (vel > 14 && c === player.car && window.SND && SND.golpe) SND.golpe(0.3); } c.enLomo = true; }
+    else if (Math.abs(along) > L.w / 2 + 1) c.enLomo = false; }
+  const kz = 140 / PF.masa; c.susV = (c.susV || 0) + (golpe * 60 - (c.suspY || 0) * kz - (c.susV || 0) * 2 * Math.sqrt(kz) * 0.35) * dt; c.suspY = Math.max(-0.12, Math.min(0.2, (c.suspY || 0) + c.susV * dt));
 }
 function carCollide(c) {
   const fx = Math.cos(c.a), fy = Math.sin(c.a);
@@ -545,6 +650,7 @@ function carCollide(c) {
       if (-vn > 6) damage(c, (-vn - 6) * 3);
     }
   }
+  if (window.POSTES && (c === player.car || c.stun > 0 || !c.npc)) chocarPostes(c);
   for (const o of cars) {
     if (o === c || o.sunk) continue;
     const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy);
@@ -556,13 +662,60 @@ function carCollide(c) {
       if (rv < 0) {
         c.vx -= nx * rv * 0.8; c.vy -= ny * rv * 0.8;
         if (!o.npc) { o.vx += nx * rv * 0.6; o.vy += ny * rv * 0.6; }
-        else o.stun = Math.max(o.stun || 0, 0.7); // el NPC queda donde lo empujaste (si no, volvía de golpe a su pista y parecía sin colisión)
-        if (-rv > 5) { damage(c, -rv * 1.5); damage(o, -rv * 2.5); o.stun = 3; if (c === player.car && o.npc && window.CHOQUES) CHOQUES.choque(o, -rv); }
+        else { o.vx += nx * rv * 0.75; o.vy += ny * rv * 0.75; o.av = (o.av || 0) + (Math.random() - 0.5) * Math.min(3, -rv * 0.25); o.stun = Math.max(o.stun || 0, 0.9); } // el NPC sale empujado y queda deslizándose
+        if (-rv > 5) { damage(c, -rv * 1.5); damage(o, -rv * 2.5); if (o.npc) o.stun = 3; if (c.npc) c.stun = Math.max(c.stun || 0, 3);
+          if (window.SND && c !== player.car && o !== player.car && Math.hypot(c.x - (player.car || player).x, c.y - (player.car || player).y) < 90) SND.choque(-rv * 2);
+          if (c === player.car && o.npc && window.CHOQUES) CHOQUES.choque(o, -rv); }
+        else if (-rv > 1.2 && c === player.car && o.npc && window.CHOQUES && CHOQUES.roce) CHOQUES.roce(o, -rv); // roce: bocina y reclamo
       }
     }
   }
 }
+// postes/faroles/semáforos: rápido (> 16 km/h) los botas y pierdes velocidad; lento son sólidos
+function chocarPostes(c) {
+  const P = window.POSTES, fx = Math.cos(c.a), fy = Math.sin(c.a);
+  const l = P.cerca(c.x, c.y);
+  for (const p of l) {
+    if (p.caido) continue;
+    for (const o of [-1.5, 0, 1.5]) {
+      const px = c.x + fx * o, py = c.y + fy * o, dx = px - p.x, dy = py - p.y, d = Math.hypot(dx, dy), R = 1.0 + p.r;
+      if (d >= R || d < 1e-4) continue;
+      const nx = dx / d, ny = dy / d, vn = c.vx * nx + c.vy * ny, v = Math.hypot(c.vx, c.vy);
+      if (v > 4.5 && vn < 0) { // lo bota
+        P.botar(p, c.vx, c.vy); const k = p.k === "semaforo" ? 0.55 : 0.7; c.vx *= k; c.vy *= k; damage(c, v * (p.k === "semaforo" ? 0.9 : 0.5));
+        if (window.SND) SND.choque(v * 2.2);
+        if (c === player.car && window.EVENTO) window.EVENTO("choque", p.x, p.y);
+        break;
+      }
+      c.x += nx * (R - d); c.y += ny * (R - d);
+      if (vn < 0) { c.vx -= nx * vn * 1.3; c.vy -= ny * vn * 1.3; c.vx *= 0.7; c.vy *= 0.7; }
+    }
+  }
+}
+// choques entre autos del tráfico (antes se atravesaban en los cruces)
+function npcChoques(focus) {
+  const L = [];
+  for (const c of cars) if (c.npc && !c.dead && Math.abs(c.x - focus.x) < 260 && Math.abs(c.y - focus.y) < 260) L.push(c);
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j], dx = a.x - b.x, dy = a.y - b.y;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) continue;
+    const d = Math.hypot(dx, dy), R = Math.min(3.2, (a.L + b.L) * 0.36 + 0.2);
+    if (d >= R || d < 0.01) continue;
+    const nx = dx / d, ny = dy / d;
+    const rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+    if (rv < -3.5 && !(a.stun > 0 && b.stun > 0)) { // choque de verdad
+      const imp = -rv;
+      a.vx -= nx * rv * 0.5; a.vy -= ny * rv * 0.5; b.vx += nx * rv * 0.5; b.vy += ny * rv * 0.5;
+      a.av = (Math.random() - 0.5) * imp * 0.3; b.av = (Math.random() - 0.5) * imp * 0.3;
+      a.stun = Math.max(a.stun || 0, 2.5 + imp * 0.15); b.stun = Math.max(b.stun || 0, 2.5 + imp * 0.15);
+      if (imp > 6) { damage(a, imp * 1.2); damage(b, imp * 1.2); }
+      if (window.SND && Math.hypot(a.x - focus.x, a.y - focus.y) < 90) SND.choque(imp * 2);
+      if (window.EVENTO) window.EVENTO("choque", a.x, a.y);
+    } else { const p = (R - d) * 0.5; a.x += nx * p; a.y += ny * p; b.x -= nx * p; b.y -= ny * p; }
+  }
+}
 function damage(c, n) {
+  if (c.mod && c.mod.blindaje) n *= 1 - 0.23 * c.mod.blindaje; // blindaje: hasta -69 % de daño
   c.hp -= n;
   for (let i = 0; i < 4; i++) parts.push({ x: c.x, y: c.y, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life: 0.4, kind: "chispa" });
   if (c.hp <= 0 && !c.dead) {
@@ -690,7 +843,7 @@ function drawCar(c) {
     ctx.fillStyle = "#fff6c8"; ctx.fillRect(L / 2 - 0.15, -W / 2 + 0.15, 0.15, 0.4); ctx.fillRect(L / 2 - 0.15, W / 2 - 0.55, 0.15, 0.4);
     ctx.fillStyle = "#c01818"; ctx.fillRect(-L / 2, -W / 2 + 0.15, 0.12, 0.4); ctx.fillRect(-L / 2, W / 2 - 0.55, 0.12, 0.4); };
   const baliza = (x, c1, c2) => { // barra de luces en el techo; parpadea con sirena o de noche
-    const on = vivo && (c.sirena || (window.CLIMA && CLIMA.noche > 0.5)), f = on && (performance.now() / 220 | 0) % 2;
+    const on = vivo && (c.sirena || c.balizaOn || (window.CLIMA && CLIMA.noche > 0.5)), f = on && (performance.now() / 220 | 0) % 2;
     ctx.fillStyle = "#1a1a1c"; ctx.fillRect(x - 0.2, -W / 2 + 0.28, 0.4, W - 0.56);
     ctx.fillStyle = !vivo ? "#333" : on && !f ? "#fff" : c1; ctx.fillRect(x - 0.15, -W / 2 + 0.33, 0.3, W / 2 - 0.4);
     ctx.fillStyle = !vivo ? "#333" : on && f ? "#fff" : c2; ctx.fillRect(x - 0.15, 0.07, 0.3, W / 2 - 0.4);
@@ -709,6 +862,11 @@ function drawCar(c) {
       ctx.fillRect(-L / 2 + 0.25, -W / 2, 2.2, 0.16); ctx.fillRect(-L / 2 + 0.25, W / 2 - 0.16, 2.2, 0.16); } // franja verde en los costados
     ctx.fillStyle = vidrio; ctx.fillRect(0.45, -W / 2 + 0.22, 0.75, W - 0.44); ctx.fillRect(-L / 2 + 0.55, -W / 2 + 0.25, 0.5, W - 0.5);
     baliza(-0.25, "#e02020", "#1fbf55"); luces();
+  } else if (c.serv === "segciu") { // Seguridad Ciudadana: blanca con franja azul y baliza ámbar
+    ctx.fillStyle = vivo ? "#f3f4f4" : "#2a2724"; roundRect(-L / 2, -W / 2, L, W, 0.4); ctx.fill();
+    if (vivo) { ctx.fillStyle = "#1f4fb0"; ctx.fillRect(-L / 2 + 0.3, -W / 2, L - 0.6, 0.14); ctx.fillRect(-L / 2 + 0.3, W / 2 - 0.14, L - 0.6, 0.14); }
+    ctx.fillStyle = vidrio; ctx.fillRect(0.35, -W / 2 + 0.22, 0.75, W - 0.44);
+    baliza(-0.2, "#ff8a00", "#ffb000"); luces();
   } else if (c.serv === "samu") { // ambulancia SAMU: furgón amarillo con chevrones azules y cruz
     ctx.fillStyle = vivo ? "#f5e400" : "#2a2724"; roundRect(-L / 2, -W / 2, L, W, 0.4); ctx.fill();
     if (vivo) { ctx.fillStyle = "#1f4fa8"; for (let k = 0; k < 3; k++) ctx.fillRect(-L / 2 + 0.2 + k * 0.42, -W / 2 + 0.15, 0.2, W - 0.3);
@@ -953,6 +1111,7 @@ function frame(now) {
   requestAnimationFrame(frame); // primero: una excepción en un frame no congela el juego para siempre
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (window.CASINO && CASINO.dentro) { CASINO.update(dt); if (window.VISTA3D) VISTA3D.render(dt); if (window.VIDA) VIDA.hudCasino && VIDA.hudCasino(); return; } // adentro del casino: la ciudad se pausa
+  if (window.INTERIOR && INTERIOR.dentro) { INTERIOR.update(dt); if (window.VISTA3D) VISTA3D.render(dt); if (window.VIDA) VIDA.hudCasino && VIDA.hudCasino(); return; } // adentro de un edificio: la ciudad se pausa
   updateWind(dt); simT += dt;
   updatePlayer(dt);
   const focus = player.car || player;
@@ -961,6 +1120,7 @@ function frame(now) {
     if (c.dead && c.burn > 0) { c.burn -= dt; if (Math.random() < 0.6) parts.push({ x: c.x + (Math.random() - .5) * 2, y: c.y + (Math.random() - .5) * 2, life: 1, kind: "fuego" }); }
     else if (!c.dead && c.hp < 35 && Math.random() < 0.3) parts.push({ x: c.x, y: c.y, life: 1, kind: "humo" });
   }
+  npcChoques(focus);
   if (window.VIDA) VIDA.update(dt);
   // gestionar tráfico
   for (let i = cars.length - 1; i >= 0; i--) {
@@ -1017,7 +1177,8 @@ function frame(now) {
   miniT -= dt;
   if (miniT <= 0) { miniT = 0.1; drawMini(focus.x, focus.y, player.car ? player.car.a : player.a); }
   const kmh = Math.round(spd * 3.6);
-  $hud.innerHTML = (window.VIDA ? VIDA.hud() : "") + (player.car ? `<span class="v">${kmh}</span> km/h<br>Auto: ${Math.max(0, Math.round(player.car.hp))}%<br>` : "A pie<br>")
+  const pc = player.car, nitroHud = pc && pc.mod && pc.mod.nitro ? `Nitro <span style="display:inline-block;width:80px;height:8px;background:#0008;vertical-align:middle;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${pc.nitroCarga | 0}%;background:${pc.nitroOn ? "#7fe0ff" : "#2a8ad8"}"></span></span><br>` : "";
+  $hud.innerHTML = (window.VIDA ? VIDA.hud() : "") + (player.car ? `<span class="v">${kmh}</span> km/h<br>Auto: ${Math.max(0, Math.round(player.car.hp))}%${pc.mod && pc.mod.blindaje ? " 🛡" + pc.mod.blindaje : ""}<br>${nitroHud}` : "A pie<br>")
     + `Viento: ${Math.round(wind.s * 3.6)} km/h ${wind.s > 15 ? "⚠ ráfagas" : ""}<br>Altura: ${Math.round(heightAt(focus.x, focus.y))} m`
     + (player.car && Math.abs(player.car.slope || 0) > 0.03 ? ` · ${player.car.slope > 0 ? "subida" : "bajada"} ${Math.round(Math.abs(player.car.slope) * 100)}%` : "");
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $msg.style.opacity = 0; }

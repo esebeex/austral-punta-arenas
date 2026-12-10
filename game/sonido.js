@@ -102,7 +102,7 @@
   damage = window.damage;
   addEventListener("keydown", e => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === "KeyB" && player.car) SND.bocina();
+    if (e.code === "KeyB" && player.car) SND.bocina(player.car, "jugador");
     if (e.code === "KeyT") SND.cel();
     if (e.code === "KeyK") { mudo = !mudo; localStorage.setItem(CLAVE_MUDO, mudo ? "1" : "0"); if (master) master.gain.value = mudo ? 0 : 0.8; window.flash(mudo ? "SONIDO OFF" : "SONIDO ON", "#ffd84a"); }
   });
@@ -153,7 +153,7 @@
     rampa(S.traG.gain, dmin < 40 ? (1 - dmin / 40) * 0.07 : 0);
     // sirena: la patrulla con c.sirena más cercana; se oye hasta ~320 m y de cerca pasa de "wail" a "yelp"
     let ds = 999; for (const o of cars) if (o.sirena && !o.dead) { const d = Math.hypot(o.x - (c || player).x, o.y - (c || player).y); if (d < ds) ds = d; }
-    sirV = ds < 320 ? Math.pow(1 - ds / 320, 1.7) * (c ? 0.085 : 0.12) + 0.004 : 0;
+    sirV = window.CARAB_AUDIO ? 0 : ds < 320 ? Math.pow(1 - ds / 320, 1.7) * (c ? 0.085 : 0.12) + 0.004 : 0;
     rampa(S.sirG.gain, sirV); if (sirV) rampa(S.sirL.frequency, ds < 45 ? 3.2 : 0.4);
     // pasos del jugador
     if (!c) { const ph = Math.floor(player.walk / Math.PI); if (ph !== pasoAnt) SND.paso(); pasoAnt = ph; }

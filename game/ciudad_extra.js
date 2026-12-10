@@ -641,27 +641,207 @@
       anotar("Monumento al Ovejero (bandejón Av. Bulnes)", p.x, p.y);
     });
 
-    etapa("goleta_ancud", () => { // Costanera con Av. Colón: goleta de cemento con sus tripulantes, proa saliendo de las rocas
+    etapa("goleta_ancud", () => { // Costanera con Av. Colón (foto 25 + investigación Gemini): plaza circular con peldaños, pileta
+      // r 9 m con bordillo, casco-cuña de bloques de piedra crema con la proa hacia tierra, tripulantes de bronce arriba y
+      // trepando por los costados, bauprés, Pincoya y Millalobo en el agua y fila de 5 mástiles blancos hacia el mar.
       const p = poi("Monumento a Tripulantes Goleta Ancud"); if (!p) return;
-      const f = haciaElMar(p.x, p.y), y = H(p.x, p.y), R = rng(1843), C = "#6a573c", C2 = "#57472f";
-      bPiedra.at(p.x, y, p.y, ang(f[0], f[1]));
-      bPiedra.cyl("#a8a6a0", 0, -0.3, 0, 10.5, 0.42, 20);
-      for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, r = 0.75 + R() * 0.35; bPiedra.sph(R() < 0.5 ? "#77746c" : "#8b887f", Math.cos(a) * 7.4 * r, 0.3, Math.sin(a) * 2.9 * r, 0.9 + R() * 0.9, 0.5 + R() * 0.7, 0.8 + R() * 0.7, 6, R() * 3); }
-      bPiedra.sph("#6f6c65", -0.5, 0.1, 0, 6.6, 1.25, 2.4, 10);
-      bBronce.at(p.x, y + 1.3, p.y, ang(f[0], f[1]));
-      casco(bBronce, 13, 4, 1.9, C, C2, C2, { proa: 0.5, arrufo: 0.5, lanz: 0.08, popa: 0.75 });
-      bBronce.cyl(C2, 1.9, 1.9, 0, 0.13, 4.6, 6, 0.6); bBronce.cyl(C2, -2.7, 1.9, 0, 0.12, 4.0, 6, 0.6); bBronce.barra(C2, 1.9, 5.3, -1.6, 1.9, 5.3, 1.6, 0.09); bBronce.barra(C2, -2.7, 4.9, -1.4, -2.7, 4.9, 1.4, 0.09);
-      bBronce.barra(C2, 6.3, 2.8, 0, 9.2, 3.9, 0, 0.12); bBronce.barra(C2, 9.2, 3.9, 0, 1.9, 6.4, 0, 0.03); bBronce.barra(C2, 1.9, 6.4, 0, -2.7, 5.8, 0, 0.03); bBronce.barra(C2, -2.7, 5.8, 0, -6.3, 2.2, 0, 0.03);
-      for (let i = 0; i < 15; i++) { const x = -4.6 + (i % 8) * 1.25 + R() * 0.3, z = (i < 8 ? -0.75 : 0.75) + (R() - 0.5) * 0.5; if (Math.abs(x - 1.9) < 0.4 || Math.abs(x + 2.7) < 0.4) continue; figura(bBronce, C, x, 1.9, z, (R() - 0.5) * 1.6, 1.6 + R() * 0.2, { brazo: R() < 0.4 ? [0.45, 0.25, 0.1] : null, sombrero: R() < 0.4, manta: R() < 0.2 }); }
-      figura(bBronce, C, -5.4, 1.9, 0, 0, 1.8, { brazo: [0.55, 0.2, -0.25], sombrero: true });                // capitán Williams señalando
-      figura(bBronce, C, -3.6, 1.9, 0.9, 0.4, 1.05, {});                                                      // el niño Horacio
-      animal(bBronce, C, "cabra", 4.2, 2.05, 0.5, 2.6); animal(bBronce, C, "oveja", 3.4, 2.0, -0.7, 0.5, 0.8);
-      figura(bBronce, C, 3.5, -0.9, 3.0, -0.9, 1.9, { brazo: [0.3, 0.5, 0], brazoI: [0.3, 0.45, 0], manta: true }); // la Pincoya
-      figura(bBronce, C, 2.5, -1.1, -3.0, 0.9, 2.0, { brazo: [0.4, 0.3, 0] });                                  // el Millalobo
-      const c = Math.cos(ang(f[0], f[1])), s = Math.sin(ang(f[0], f[1])); mastil(p.x + (-6.2) * c, p.y - (-6.2) * s, 3.4, "chile", 1.5, y + 3.1);
-      LET.cara(ATLAS.texto(["GOLETA ANCUD · 1843", "A SUS TRIPULANTES"], 256, 96, { bg: "#57472f", fg: "#e8d9a8", fs: 0.46, fs2: 0.4 }), p.x - f[0] * 9.6, y + 0.75, p.y - f[1] * 9.6, -f[0], -f[1], 1.4, 0.52);
-      bPiedra.at(p.x - f[0] * 9.9, y, p.y - f[1] * 9.9, ang(f[0], f[1])); bPiedra.box("#8d8f92", 0, -0.3, 0, 0.5, 1.45, 1.7);
+      const f = haciaElMar(p.x, p.y), y = H(p.x, p.y), R = rng(1843), ry = ang(f[0], f[1]), BZ = "#3c3a32", VE = "#2f4a40";
+      const CR = "#c9bd9f", JT = "#9e927b", GR = "#5d5e60"; // local: +x hacia el mar, la proa apunta a -x (tierra)
+      bPiedra.at(p.x, y, p.y, ry);
+      bPiedra.cyl(GR, 0, -1.6, 0, 14.5, 1.67, 36);                                   // plaza gris (enterrada: el terreno baja hacia el borde)
+      [[12.9, 0.2, "#7d7e80"], [12.1, 0.4, "#86878a"], [11.3, 0.6, "#7d7e80"]].forEach(([r, h, c]) => bPiedra.cyl(c, 0, -0.6, 0, r, h + 0.6, 40)); // 3 peldaños
+      for (let i = 0; i < 52; i++) { const a = i / 52 * Math.PI * 2; bPiedra.box("#b9b8b2", Math.cos(a) * 9.25, 0.4, Math.sin(a) * 9.25, 0.45, 0.65, 2 * Math.PI * 9.25 / 52 + 0.06, -a); } // bordillo de la pileta
+      // basamento y casco de piedra
+      bPiedra.box("#c9bfa9", -0.6, 0.3, 0, 11.2, 0.75, 6.2); bPiedra.box("#c9bfa9", -3.8, 0.3, 0, 3.2, 1.2, 4.6);
+      bPiedra.box(CR, 2.8, 0.95, 0, 4.4, 4.0, 4.6);                                   // bloque de popa
+      for (const yy of [1.85, 2.75, 3.65, 4.5]) for (const sd of [1, -1]) bPiedra.box(JT, 2.8, 0.95 + yy - 0.95, sd * 2.305, 4.42, 0.035, 0.02);
+      for (const xx of [1.5, 3.1, 4.3]) for (const sd of [1, -1]) bPiedra.box(JT, xx, 0.95, sd * 2.305, 0.035, 4.0, 0.02);
+      bPiedra.box(CR, 3.4, 4.95, 0, 2.4, 0.5, 3.2);
+      { const q = (a, b, c, d) => { bPiedra.quad(a, b, c, d, CR); bPiedra.quad(d, c, b, a, CR); }, t = (a, b, c) => { bPiedra.tri(a, b, c, CR); bPiedra.tri(c, b, a, CR); };
+        const sb = (sd) => [0.6, 0.95, sd * 2.15], st = (sd) => [0.6, 3.75, sd * 2.15], B0 = [-5.0, 2.95, 0], B1 = [-5.45, 3.75, 0];
+        q(sb(1), st(1), B1, B0); q(sb(-1), st(-1), B1, B0); t(sb(1), sb(-1), B0); t(st(1), B1, st(-1)); // cuña de la proa
+        for (const k of [0.3, 0.55, 0.8]) for (const sd of [1, -1]) { const a = [0.6, 0.95 + 2.8 * k, sd * 2.165], b = [-5.0 - 0.45 * k + 0.6 * (1 - k) * 0, 2.95 + 0.8 * k, 0.02 * sd];
+          bPiedra.barra(JT, a[0], a[1], a[2], b[0] + (0.6 - b[0]) * 0.02, b[1], b[2] + sd * 0.01, 0.025); } }
+      // agua de la pileta (mesh propio, brillante)
+      { const bA = new Batch(); bA.at(p.x, y, p.y, ry); bA.cyl("#24323a", 0, -0.1, 0, 9.05, 0.75, 40);
+        bA.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0, envMapIntensity: 0.25 }), false); }
+      // bronce: bauprés, tripulantes en cubierta y en la popa, bandera, los que trepan, Pincoya y Millalobo
+      bBronce.at(p.x, y, p.y, ry);
+      bBronce.barra(BZ, -5.2, 3.45, 0, -9.3, 4.4, 0, 0.11); bBronce.barra(BZ, -9.3, 4.4, 0, -3.0, 6.2, 0, 0.025);
+      figura(bBronce, BZ, -4.7, 3.75, 0, Math.PI, 1.8, { brazo: [0.55, 0.25, -0.2], sombrero: true });            // capitán Williams señalando tierra
+      for (let i = 0; i < 6; i++) figura(bBronce, BZ, -3.6 + i * 0.75, 3.75, (i % 2 ? 0.7 : -0.6) + (R() - 0.5) * 0.3, Math.PI + (R() - 0.5) * 1.2, 1.6 + R() * 0.2, { brazo: R() < 0.4 ? [0.4, 0.3, 0.1] : null, sombrero: R() < 0.3 });
+      for (let i = 0; i < 4; i++) figura(bBronce, BZ, 2.4 + (i % 2) * 1.6, 5.45, i < 2 ? -0.8 : 0.8, Math.PI + (R() - 0.5), 1.7, { brazo: i === 0 ? [0.1, 0.6, 0.1] : null });
+      bBronce.barra(BZ, 2.55, 6.6, -0.75, 2.2, 9.0, -0.6, 0.05); bBronce.box("#2b2a24", 1.45, 8.1, -0.6, 1.5, 0.9, 0.04, 0, 0, 0.25); // bandera
+      [[-1.6, 1.6, 1], [0.2, 2.2, 1], [-2.6, 2.4, -1], [-0.6, 1.5, -1]].forEach(([x, yy, sd]) => figura(bBronce, BZ, x, yy, sd * 2.35, sd > 0 ? Math.PI / 2 : -Math.PI / 2, 1.6, { lean: 0.7, brazo: [0.55, 0.55, 0], brazoI: [0.5, 0.35, 0] })); // trepando
+      bPiedra.sph("#5c5a55", -7.4, 0.45, 2.8, 1.0, 0.7, 0.9, 7); bPiedra.sph("#5c5a55", -6.7, 0.45, -3.0, 1.0, 0.7, 0.9, 7);
+      figura(bBronce, VE, -7.4, 1.05, 2.8, 0.6, 1.9, { brazo: [0.3, 0.5, 0], brazoI: [0.3, 0.45, 0], manta: true });  // la Pincoya
+      figura(bBronce, VE, -6.7, 1.05, -3.0, -0.6, 2.0, { brazo: [0.4, 0.3, 0] });                                   // el Millalobo
+      // fila de 5 mástiles blancos al borde del mar
+      bHierro.at(p.x, y, p.y, ry); for (let i = 0; i < 5; i++) { bHierro.cyl("#f2f2ef", 15.5, -0.2, -8 + i * 4, 0.075, 8.7, 6); bHierro.sph("#f2f2ef", 15.5, 8.55, -8 + i * 4, 0.1, 0.1, 0.1, 6); }
+      LET.cara(ATLAS.texto(["GOLETA ANCUD · 1843", "A SUS TRIPULANTES"], 256, 96, { bg: "#57472f", fg: "#e8d9a8", fs: 0.46, fs2: 0.4 }), p.x - f[0] * 13.45, y + 0.75, p.y - f[1] * 13.45, -f[0], -f[1], 1.4, 0.52);
+      bPiedra.at(p.x - f[0] * 13.75, y, p.y - f[1] * 13.75, ry); bPiedra.box("#8d8f92", 0, -0.3, 0, 0.5, 1.45, 1.7);
       anotar("Monumento Goleta Ancud (Costanera/Colón)", p.x, p.y);
+    });
+
+    etapa("costanera_rio_minas", () => { // desembocadura del Río de las Minas (fotos tanda 4 + Gemini): pasarela, Parque Dinosaurio,
+      // estacionamiento costero de las juntas tuning, canchas, 6 tótems, skatepark con murales y carritos de comida (de noche).
+      const mLuz = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: "#fff1c8", emissiveIntensity: 0.3, roughness: 0.4 }); if (ctx.MATS_LAMP) ctx.MATS_LAMP.push(mLuz);
+      const bL = new Batch(); bL.at(0, 0, 0, 0); const bMob = new Batch(); // batch propio (el bMob global se declara más abajo)
+      const area = (k, x, z) => areas.find(a => a.k === k && a.p && a.p.length > 3 && pip(x, z, a.p));
+      // ---- 1. pasarela peatonal "canoa" (OSM: footway puente al lado mar del puente vehicular)
+      { const P0 = [1185, 5], P1 = [1147, 59], dx = P1[0] - P0[0], dz = P1[1] - P0[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
+        const y0 = H(P0[0], P0[1]), y1 = H(P1[0], P1[1]), N = Math.round(L / 2);
+        const yA = (t) => y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 0.7 + 0.15; // tablero un poco arqueado (canoa)
+        bHierro.at(0, 0, 0, 0); bMob.at(0, 0, 0, 0);
+        for (let i = 0; i <= N; i++) { const t = i / N, x = P0[0] + dx * t, z = P0[1] + dz * t, y = yA(t);
+          if (i < N) { const t2 = (i + 1) / N, x2 = P0[0] + dx * t2, z2 = P0[1] + dz * t2; bMob.barra("#4a3222", x, y, z, x2, yA(t2), z2, 3.6); // tablas de madera
+            for (const sd of [1, -1]) { const ox = nx * sd * 1.9, oz = nz * sd * 1.9, lx = nx * sd * 2.3, lz = nz * sd * 2.3;
+              bHierro.barra("#b8bcc2", x + ox, y, z + oz, x2 + ox, yA(t2), z2 + oz, 0.12);                       // cordón inferior
+              bHierro.barra("#b8bcc2", x + lx, y + 1.5, z + lz, x2 + lx, yA(t2) + 1.5, z2 + lz, 0.1);            // cordón superior (inclinado hacia afuera)
+              bHierro.barra("#b8bcc2", x + ox, y, z + oz, x2 + lx, yA(t2) + 1.5, z2 + lz, 0.06);                  // diagonales en V
+              bHierro.barra("#b8bcc2", x2 + ox, yA(t2), z2 + oz, x + lx, y + 1.5, z + lz, 0.06);
+              bMob.barra("#5a3d28", x + nx * sd * 1.75, y + 1.0, z + nz * sd * 1.75, x2 + nx * sd * 1.75, yA(t2) + 1.0, z2 + nz * sd * 1.75, 0.08); } } } // pasamanos de madera
+        anotar("Pasarela peatonal Río de las Minas", (P0[0] + P1[0]) / 2, (P0[1] + P1[1]) / 2); }
+      // ---- 2. Parque Dinosaurio (Plaza de los Niños): lado tierra, al sur del río
+      const PP = area("park", 1070, 55), PK = area("parking", 1090, 20);
+      if (PP) {
+        const ocup = [];
+        const cabe = (x, z, r) => { for (const [ox, oz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, -r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, r * 0.7]]) { const X = x + ox, Z = z + oz;
+            if (!pip(X, Z, PP.p) || (PK && pip(X, Z, PK.p)) || enEdificio(X, Z) || dCalle(X, Z) < 1.2 || enCauce(X, Z, 1)) return false; }
+          return !ocup.some(([a, b2, rr]) => Math.hypot(a - x, b2 - z) < rr + r + 0.8); };
+        const lugar = (r, px, pz) => { const xs = PP.p.map(q => q[0]), zs = PP.p.map(q => q[1]); let best = null, bd = 1e9;
+          for (let x = Math.min(...xs); x < Math.max(...xs); x += 1.5) for (let z = Math.min(...zs); z < Math.max(...zs); z += 1.5) { const d = Math.hypot(x - px, z - pz); if (d < bd && cabe(x, z, r)) { bd = d; best = [x, z]; } }
+          if (best) ocup.push([best[0], best[1], r]); return best; };
+        const b = bMob; b.at(0, 0, 0, 0); const OR = "#d87828", MA = "#c9a67a";
+        // caseta de hormigón (ex baños y kiosco) con cortinas grafiteadas, terraza, pilar y bandera roja
+        const cs = lugar(6.2, 1110, 30);
+        if (cs) { const [x, z] = cs, y = H(x, z); bPiedra.at(x, y, z, 0.62); bPiedra.box("#d4cfc2", 0, -0.5, 0, 11, 3.6, 6); bPiedra.box("#8a8e92", -2.4, 0.2, 3.02, 2.6, 2.3, 0.05); bPiedra.box("#8a8e92", 1.4, 0.2, 3.02, 2.6, 2.3, 0.05);
+          for (let i = 0; i < 9; i++) bPiedra.box("#1a1a1a", -3.5 + i * 0.6 + (i % 3) * 0.1, 0.6 + (i % 4) * 0.35, 3.05, 0.35, 0.06, 0.02, 0, 0, (i % 5) * 0.4); // grafitis
+          bPiedra.box("#d9b83a", 6.3, -0.5, 1, 1.6, 2.8, 2.2); bPiedra.box("#e7e1d0", 0, 2.6, 0, 2.2, 2.2, 0.5);
+          bHierro.at(x, y, z, 0.62); for (const [a1, b1, a2, b2] of [[-5.4, -2.9, 5.4, -2.9], [-5.4, 2.9, 5.4, 2.9], [-5.4, -2.9, -5.4, 2.9], [5.4, -2.9, 5.4, 2.9]]) bHierro.barra("#6b4a2e", a1, 4.1, b1, a2, 4.1, b2, 0.06);
+          bHierro.cyl("#d8d8d8", 3.5, 3.1, -1.5, 0.05, 6.5, 6); bHierro.box("#c8102e", 4.4, 8.6, -1.5, 1.8, 1.0, 0.03);
+          anotar("Parque Dinosaurio: caseta y bandera", x, z); }
+        // dos torres naranjas con techo piramidal y puente colgante
+        const tw = lugar(6, 1060, 60);
+        if (tw) { const [x, z] = tw, y = H(x, z); b.at(x, y, z, 0.08);
+          for (const tx of [-3.2, 3.2]) { for (const [px, pz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) b.cyl(OR, tx + px, -0.2, pz, 0.12, 4.1, 6);
+            b.box("#a8642a", tx, 1.9, 0, 2.5, 0.15, 2.5); for (const sd of [1, -1]) { b.box(OR, tx, 2.05, sd * 1.2, 2.4, 0.9, 0.08); }
+            b.tri([tx - 1.5, 3.9, -1.5], [tx + 1.5, 3.9, -1.5], [tx, 5.2, 0], MA); b.tri([tx + 1.5, 3.9, -1.5], [tx + 1.5, 3.9, 1.5], [tx, 5.2, 0], MA); b.tri([tx + 1.5, 3.9, 1.5], [tx - 1.5, 3.9, 1.5], [tx, 5.2, 0], MA); b.tri([tx - 1.5, 3.9, 1.5], [tx - 1.5, 3.9, -1.5], [tx, 5.2, 0], MA);
+            b.barra("#e06a28", tx + sd2(tx) * 1.3, 1.9, 0.6, tx + sd2(tx) * 4.0, 0.1, 0.6, 0.7); } // tobogán
+          for (let i = 0; i <= 6; i++) b.box("#8a5a2a", -1.9 + i * 0.63, 1.85 - Math.sin(i / 6 * Math.PI) * 0.25, 0, 0.5, 0.06, 1.0); // puente colgante
+          for (const sd of [1, -1]) b.barra("#2a2a2a", -1.9, 2.7, sd * 0.5, 1.9, 2.7, sd * 0.5, 0.03);
+          anotar("Parque Dinosaurio: torres", x, z); }
+        function sd2(tx) { return tx > 0 ? 1 : -1; }
+        // dinosaurio verde (tobogán): cuerpo, cuello largo, cabeza, cola, patas y placas
+        const dn = lugar(4.2, 1080, 55);
+        if (dn) { const [x, z] = dn, y = H(x, z), V = "#2a6e38"; b.at(x, y, z, 0.3);
+          b.sph(V, 0, 1.5, 0, 1.8, 1.05, 0.95, 10); for (const [px, pz] of [[-1.1, -0.6], [-1.1, 0.6], [1.0, -0.6], [1.0, 0.6]]) b.cyl(V, px, -0.1, pz, 0.28, 1.2, 8);
+          let px = 1.5, py = 2.0; for (let i = 0; i < 6; i++) { const nx2 = px + 0.35, ny2 = py + 0.32; b.barra(V, px, py, 0, nx2, ny2, 0, 0.5 - i * 0.04); px = nx2; py = ny2; } b.sph(V, px + 0.25, py + 0.1, 0, 0.45, 0.32, 0.32, 8);
+          for (const sd of [1, -1]) b.sph("#f2f2f2", px + 0.45, py + 0.2, sd * 0.2, 0.08, 0.08, 0.08, 5);
+          px = -1.6; py = 1.6; for (let i = 0; i < 6; i++) { const nx2 = px - 0.5, ny2 = py - 0.2; b.barra(V, px, py, 0, nx2, ny2, 0, 0.55 - i * 0.08); px = nx2; py = ny2; }
+          for (let i = 0; i < 5; i++) b.tri([-1.2 + i * 0.55, 2.4, 0], [-0.85 + i * 0.55, 2.4, 0], [-1.02 + i * 0.55, 3.0 - Math.abs(i - 2) * 0.12, 0], "#e8c21a");
+          b.barra("#e8c21a", -1.4, 2.3, 0.9, -3.3, 0.15, 0.9, 0.8);                                                   // tobogán amarillo por el costado
+          anotar("Parque Dinosaurio: dinosaurio verde", x, z); }
+        // pterodáctilo / resbalín morado
+        const pt = lugar(2.6, 1095, 45);
+        if (pt) { const [x, z] = pt, y = H(x, z), Mo = "#6f2fa8"; b.at(x, y, z, -0.4); b.barra(Mo, -1.8, 0.1, 0, 1.2, 2.4, 0, 0.9); b.sph(Mo, 1.5, 2.7, 0, 0.55, 0.35, 0.3, 8); b.barra(Mo, 1.9, 2.8, 0, 2.7, 2.6, 0, 0.12);
+          for (const sd of [1, -1]) b.tri([0.2, 2.1, sd * 0.3], [1.2, 2.3, sd * 0.3], [0.5, 2.6, sd * 2.3], "#8a49c4"); b.cyl("#3a2a5a", 1.0, -0.1, 0, 0.12, 2.3, 6);
+          anotar("Parque Dinosaurio: pterodáctilo", x, z); }
+        // cúpula de cuerdas celeste
+        const dm = lugar(2.4, 1045, 70);
+        if (dm) { const [x, z] = dm, y = H(x, z); bHierro.at(x, y, z, 0); const R = 2.2;
+          for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; let pr = null; for (let k = 0; k <= 6; k++) { const t = k / 6 * Math.PI / 2, q = [Math.cos(a) * Math.cos(t) * R, Math.sin(t) * R, Math.sin(a) * Math.cos(t) * R]; if (pr) bHierro.barra(i % 2 ? "#4a9ec8" : "#f2f2f2", pr[0], pr[1], pr[2], q[0], q[1], q[2], 0.05); pr = q; } }
+          for (const t of [0.35, 0.75, 1.1]) { let pr = null; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, q = [Math.cos(a) * Math.cos(t) * R, Math.sin(t) * R, Math.sin(a) * Math.cos(t) * R]; if (pr) bHierro.barra("#4a9ec8", pr[0], pr[1], pr[2], q[0], q[1], q[2], 0.05); pr = q; } }
+          anotar("Parque Dinosaurio: cúpula de cuerdas", x, z); }
+        // pérgola / túnel de arcos verdes y naranjos
+        const pg = lugar(4.5, 1040, 50);
+        if (pg) { const [x, z] = pg, y = H(x, z); bHierro.at(x, y, z, 0.1);
+          for (let i = 0; i < 8; i++) { const ax = -6.3 + i * 1.8, col = i % 2 ? "#e06a28" : "#3aa84a"; let pr = null; for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI, q = [ax, Math.sin(t) * 2.3, Math.cos(t) * 1.4]; if (pr) bHierro.barra(col, pr[0], pr[1], pr[2], q[0], q[1], q[2], 0.09); pr = q; } }
+          for (const sd of [1, -1]) bHierro.barra("#3aa84a", -6.3, 1.5, sd * 1.05, 6.3, 1.5, sd * 1.05, 0.06);
+          anotar("Parque Dinosaurio: pérgola", x, z); }
+        // bancas naranjas
+        for (let k = 0; k < 4; k++) { const q = lugar(0.9, 1060 + k * 9, 72); if (q) { const y = H(q[0], q[1]); b.at(q[0], y, q[1], 0.08); b.box("#2a2a2a", 0, 0, 0, 0.3, 0.4, 1.4); b.box("#e06a28", 0, 0.4, 0, 0.45, 0.07, 1.6); } }
+        // reja perimetral negra (1,9 m) con accesos abiertos
+        bHierro.at(0, 0, 0, 0); let run = 0;
+        for (let i = 0; i < PP.p.length; i++) { const A = PP.p[i], B = PP.p[(i + 1) % PP.p.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(L / 2.5));
+          for (let k = 0; k < n; k++) { run++; if (run % 11 === 0 || run % 11 === 1) continue; // portones
+            const x1 = A[0] + (B[0] - A[0]) * k / n, z1 = A[1] + (B[1] - A[1]) * k / n, x2 = A[0] + (B[0] - A[0]) * (k + 1) / n, z2 = A[1] + (B[1] - A[1]) * (k + 1) / n;
+            if (enEdificio(x1, z1) || enCauce(x1, z1, 0.5) || dCalle((x1 + x2) / 2, (z1 + z2) / 2) < 0.6) continue;
+            const y1 = H(x1, z1), y2 = H(x2, z2); bHierro.cyl("#181a1c", x1, y1 - 0.1, z1, 0.04, 2.0, 5);
+            for (const h of [0.15, 1.85]) bHierro.barra("#181a1c", x1, y1 + h, z1, x2, y2 + h, z2, 0.04);
+            for (let m = 1; m < 6; m++) { const t = m / 6, xm = x1 + (x2 - x1) * t, zm = z1 + (z2 - z1) * t, ym = y1 + (y2 - y1) * t; bHierro.barra("#181a1c", xm, ym + 0.15, zm, xm, ym + 1.85, zm, 0.018); } } }
+        LET.cara(ATLAS.texto(["PARQUE DINOSAURIO", "PLAZA DE LOS NIÑOS"], 512, 96, { bg: "#2a6e38", fg: "#ffffff", fs: 0.5, fs2: 0.36, borde: "#e8c21a" }), 1112, H(1112, 36) + 2.4, 36, 0.62, -0.78, 3.4, 0.65);
+        anotar("Parque Dinosaurio (Plaza de los Niños)", 1070, 55);
+      }
+      // ---- 3. estacionamiento costero, canchas, tótems y skatepark (Plaza Quinto Centenario, lado mar al norte del río)
+      const A = [1189, -15], d = [0.4947, -0.869], n = [0.869, 0.4947], ry = ang(d[0], d[1]);
+      const W = (u, v) => [A[0] + d[0] * u + n[0] * v, A[1] + d[1] * u + n[1] * v], Y = (u, v) => { const [x, z] = W(u, v); return H(x, z); };
+      const ok = (u, v, r) => { const [x, z] = W(u, v); return !inSea(x, z) && !enEdificio(x, z) && (r === undefined || !inSea(...W(u, v + r))); };
+      // cajones en batería (60°) con líneas blancas, para las juntas de la noche
+      bL.at(0, 0, 0, 0); const CAJ = [];
+      for (let u = 6; u <= 78; u += 2.9) { if (!ok(u, 1.5)) continue; const [x1, z1] = W(u, -1.2), [x2, z2] = W(u + 2.6, 4.2), y = Y(u, 1.5) + 0.04; bPiedra.at(0, 0, 0, 0); bPiedra.barra("#f0f0ea", x1, y, z1, x2, y, z2, 0.12); CAJ.push([u + 1.4, 1.6]); }
+      window.JUNTA_COSTANERA = { cajones: CAJ.map(([u, v]) => { const [x, z] = W(u, v); return { x, z, a: Math.atan2(n[1] * 0.5 - d[1] * 0.866, n[0] * 0.5 - d[0] * 0.866) }; }), centro: W(42, 2), A, d, n };
+      // canchas de básquetbol + bancas de hormigón en zigzag
+      bHierro.at(0, 0, 0, 0);
+      for (let i = 0; i < 5; i++) { const u = 88 + i * 11, v = 15; if (!ok(u, v, 2)) continue; const [x, z] = W(u, v), y = Y(u, v);
+        bHierro.at(x, y, z, ry); bHierro.cyl("#282b2e", 0, -0.1, 1.2, 0.08, 3.3, 6); bHierro.box("#111214", 0, 3.0, 0.75, 1.8, 1.05, 0.06); bHierro.box("#f0f0ea", 0, 2.75, 0.72, 0.6, 0.45, 0.02); bHierro.cyl("#e06a28", 0, 3.05, 0.45, 0.24, 0.03, 10); }
+      for (let i = 0; i < 8; i++) { const u = 84 + i * 7, v = 11 + (i % 2) * 1.2; if (!ok(u, v)) continue; const [x, z] = W(u, v); bPiedra.at(x, Y(u, v), z, ry + (i % 2 ? 0.35 : -0.35)); bPiedra.box("#b8b6b0", 0, -0.2, 0, 4.5, 0.65, 0.55); }
+      // 6 tótems oscuros con luz arriba
+      for (let i = 0; i < 6; i++) { const u = 84 + i * 13, v = 24; if (!ok(u, v, 1)) continue; const [x, z] = W(u, v), y = Y(u, v);
+        bHierro.at(x, y, z, ry); bHierro.box("#2c2f34", 0, -0.2, 0, 1.0, 9.2, 0.45); bHierro.box("#d9c66a", 0, -0.2, 0, 1.1, 0.6, 0.55); bHierro.box("#3e434a", 0, 1.0, 0.24, 0.3, 7.6, 0.04);
+        bL.at(x, y, z, ry); bL.box("#fff3d0", 0, 8.4, 0.24, 0.8, 0.5, 0.05); bL.box("#fff3d0", 0, 8.4, -0.24, 0.8, 0.5, 0.05); }
+      // skatepark: losa, quarters, wallride, funbox, rieles, murales y focos
+      { const u0 = 150, u1 = 196, v0 = 12, v1 = 30;
+        if (ok((u0 + u1) / 2, (v0 + v1) / 2) && ok(u1, v1)) {
+          const [cx, cz] = W((u0 + u1) / 2, (v0 + v1) / 2), ys = Math.min(Y(u0, v0), Y(u1, v0), Y(u0, v1), Y(u1, v1)) + 0.05, C = "#b8b6b0";
+          const S = new Batch(); S.at(cx, ys, cz, ry); const hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
+          S.box(C, 0, -1.2, 0, u1 - u0, 1.22, v1 - v0);                                                                      // losa
+          const quarter = (xa, xb, zE, R, s) => { for (let k = 0; k < 8; k++) { const t1 = k / 8 * Math.PI / 2, t2 = (k + 1) / 8 * Math.PI / 2;
+              const z1 = zE - s * R * Math.cos(t1) + s * 0, zz1 = zE - s * (R - R * Math.sin(t1)), yy1 = R - R * Math.cos(t1), zz2 = zE - s * (R - R * Math.sin(t2)), yy2 = R - R * Math.cos(t2);
+              S.quad([xa, yy1, zz1], [xb, yy1, zz1], [xb, yy2, zz2], [xa, yy2, zz2], k % 2 ? C : "#adaba5"); S.quad([xa, yy2, zz2], [xb, yy2, zz2], [xb, yy1, zz1], [xa, yy1, zz1], C); }
+            S.box("#9f9d97", (xa + xb) / 2, 0, zE + s * 0.15, xb - xa, R, 0.3); S.barra("#c9ccd0", xa, R + 0.05, zE, xb, R + 0.05, zE, 0.06); };   // coping
+          quarter(-hu + 2, -hu + 14, hv, 1.6, 1); quarter(hu - 18, hu - 4, hv, 1.7, 1); quarter(-hu + 4, -hu + 12, -hv, 1.4, -1);
+          // wallride (muro curvo alto) en el extremo norte
+          for (let k = 0; k < 8; k++) { const t1 = k / 8 * Math.PI / 2, t2 = (k + 1) / 8 * Math.PI / 2, R = 2.4;
+            const x1 = hu - R * Math.cos(t1), x2 = hu - R * Math.cos(t2); S.quad([hu - R + R * Math.sin(t1) - R + R, R - R * Math.cos(t1), -3.5], [hu - R + R * Math.sin(t1), R - R * Math.cos(t1), 3.5], [hu - R + R * Math.sin(t2), R - R * Math.cos(t2), 3.5], [hu - R + R * Math.sin(t2), R - R * Math.cos(t2), -3.5], C); }
+          S.box("#adaba5", hu, 2.4, 0, 0.3, 1.1, 7); S.box("#9f9d97", hu + 0.2, 0, 0, 0.4, 3.5, 7.2);
+          // funbox central con rampas
+          S.box("#c2c0ba", 0, 0, 0, 6, 0.8, 4); for (const sd of [1, -1]) { S.quad([sd * 3, 0.8, -2], [sd * 3, 0.8, 2], [sd * 5.2, 0, 2], [sd * 5.2, 0, -2], C); S.quad([sd * 5.2, 0, -2], [sd * 5.2, 0, 2], [sd * 3, 0.8, 2], [sd * 3, 0.8, -2], C); }
+          S.barra("#c9ccd0", -2.8, 1.15, 0, 2.8, 1.15, 0, 0.06); for (const px of [-2.5, 2.5]) S.barra("#c9ccd0", px, 0.8, 0, px, 1.15, 0, 0.05);
+          for (const [x1, z1, x2] of [[-12, -4, -5], [6, 4, 13]]) { S.barra("#c9ccd0", x1, 0.38, z1, x2, 0.38, z1, 0.06); S.barra("#c9ccd0", x1 + 0.5, 0, z1, x1 + 0.5, 0.38, z1, 0.05); S.barra("#c9ccd0", x2 - 0.5, 0, z1, x2 - 0.5, 0.38, z1, 0.05); } // rieles
+          S.box("#c2c0ba", -6, 0, 6.5, 7, 0.5, 1.1); S.box("#c2c0ba", 8, 0, -6.5, 5, 0.45, 1.0);                                     // ledges
+          // murales geométricos en el muro que da a la calle (cara -v) y en la espalda de los quarters
+          const MUR = ["#d82626", "#e6288a", "#e8c21a", "#1fa845", "#2a9ad8", "#161618", "#f2f2f2"], rm = rng(510);
+          S.box("#9f9d97", 0, 0, -hv - 0.15, u1 - u0, 1.2, 0.3);
+          for (let i = 0; i < 46; i++) { const x0 = -hu + i * (u1 - u0) / 46, w = (u1 - u0) / 46, c1 = MUR[rm() * 7 | 0], c2 = MUR[rm() * 7 | 0], up = rm() < 0.5, zf = -hv - 0.31;
+            S.tri([x0, 0.02, zf], [x0 + w, 0.02, zf], [x0 + w * (up ? 0.5 : 0), 1.18, zf], c1); S.tri([x0 + w, 0.02, zf], [x0 + w, 1.18, zf], [x0 + w * (up ? 0.5 : 0), 1.18, zf], c2); S.tri([x0, 0.02, zf], [x0 + w * (up ? 0.5 : 0), 1.18, zf], [x0, 1.18, zf], c2); }
+          for (let i = 0; i < 24; i++) { const x0 = -hu + 2 + i * 0.5 + (i > 11 ? 18 : 0), zf = hv + 0.31, c1 = MUR[rm() * 7 | 0]; S.tri([x0, 0.1, zf], [x0 + 0.5, 0.1, zf], [x0 + 0.25, 1.5, zf], c1); }
+          S.mesh(mMate, true);
+          // focos inclinados con doble cabezal
+          for (const [uu, vv] of [[u0 + 2, v0 - 1.5], [u1 - 2, v0 - 1.5], [u0 + 2, v1 + 1.2], [u1 - 2, v1 + 1.2]]) { if (!ok(uu, vv)) continue; const [x, z] = W(uu, vv), y = Y(uu, vv), hx = cx - x, hz = cz - z, hl = Math.hypot(hx, hz);
+            bHierro.at(0, 0, 0, 0); bHierro.barra("#9aa0a4", x, y, z, x + hx / hl * 1.2, y + 4.8, z + hz / hl * 1.2, 0.14); bL.at(0, 0, 0, 0); for (const sd of [-0.4, 0.4]) bL.box("#eef4ff", x + hx / hl * 1.4 - hz / hl * sd, y + 4.85, z + hz / hl * 1.4 + hx / hl * sd, 0.45, 0.18, 0.35); }
+          LET.cara(ATLAS.texto(["SKATEPARK COSTANERA"], 512, 64, { bg: "#161618", fg: "#e8c21a", fs: 0.6, borde: "#e6288a" }), ...(() => { const [x, z] = W(u0 - 1, v0 + 2); return [x, ys + 2.2, z]; })(), -d[0], -d[1], 4.2, 0.55);
+          anotar("Skatepark Costanera (Plaza Quinto Centenario)", cx, cz); }
+      }
+      // ---- 4. carritos de comida (solo de noche, en los cajones de los extremos del estacionamiento)
+      const CARR = [["EL BAJÓN AUSTRAL", "#1c1d20", "#f2c300", "Completo italiano", 2800, "🌭"], ["COMPLETERÍA EL ESTRECHO", "#c82424", "#f2f2ef", "Sopaipillas con pebre (3)", 1500, "🫓"], ["CHURROS VIENTO SUR", "#1f7a8c", "#f4ebd0", "Churros con manjar + café", 2500, "☕"]];
+      const grupo = new THREE.Group(); grupo.visible = false; scene.add(grupo); window.CARRITOS = [];
+      [[10, -1.8], [44, -1.8], [74, -1.8]].forEach(([u, v], i) => { if (!ok(u, v)) return; const [x, z] = W(u, v), y = Y(u, v), [nom, c1, c2, item, precio, ico] = CARR[i];
+        const cb = new Batch(); cb.at(x, y, z, ry); cb.box(c1, 0, 0.45, 0, 4.5, 2.2, 2.1); cb.box(c2, 0, 1.6, 0, 4.52, 0.22, 2.12); cb.box("#2a2a2a", 1.6, 0.0, 0, 0.8, 0.5, 1.9);
+        for (const ux of [-1.4, 1.3]) for (const sd of [1, -1]) cb.cyl("#111", ux, 0.38, sd * 1.0, 0.36, 0.22, 10, undefined, Math.PI / 2);
+        cb.box("#3a2a1a", -0.2, 1.2, 1.12, 2.4, 0.08, 0.38); cb.box(c2, -0.2, 2.75, 1.5, 2.6, 0.06, 1.0, 0, 0.35);                         // barra y toldo
+        for (let k = 0; k < 6; k++) cb.box(k % 2 ? c2 : c1, -1.4 + k * 0.48, 2.65, 1.98, 0.48, 0.12, 0.04);
+        cb.cyl("#9a9da0", -0.2, 0, 2.6, 0.03, 1.1, 6); cb.cyl("#d8d8d8", -0.2, 1.1, 2.6, 0.32, 0.04, 10);                                  // mesa alta
+        const me = cb.mesh(mMate, true, false); grupo.add(me);
+        const lb = new Batch(); lb.at(x, y, z, ry); lb.box("#c99a40", -0.2, 1.3, 1.06, 2.2, 0.75, 0.02); lb.box("#c99a40", 1.5, 0.7, 1.07, 0.7, 0.5, 0.02); const ml = lb.mesh(mLuz, false, false); grupo.add(ml);
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 96; const g2 = cv.getContext("2d"); g2.fillStyle = c1; g2.fillRect(0, 0, 512, 96); g2.fillStyle = c2; g2.font = "bold 44px Arial"; g2.textAlign = "center"; g2.textBaseline = "middle"; g2.fillText(nom, 256, 50);
+        const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.8), new THREE.MeshBasicMaterial({ map: tx }));
+        const [sx, sz] = [x + n[0] * 1.07, z + n[1] * 1.07]; pl.position.set(sx, y + 2.15 + 0.45, sz); pl.rotation.y = Math.atan2(n[0], n[1]); grupo.add(pl);
+        window.CARRITOS.push({ x: x + n[0] * 2.2, z: z + n[1] * 2.2, n: nom, item, precio, ico }); });
+      window.CARRITOS_GRUPO = grupo;
+      FR.push(() => { const noche = window.CLIMA ? CLIMA.noche > 0.5 : false; grupo.visible = noche; });
+      bL.mesh(mLuz, false); bMob.mesh(mDoble, true);
+      anotar("Estacionamiento costero (juntas tuning de noche)", ...W(42, 2));
     });
 
     etapa("circunnavegacion", () => { // Gazitúa 2020: esfera armilar de 12 m con la Nao Victoria adentro, 17 m de alto
@@ -705,13 +885,17 @@
         figura(bBronce, BR, 0, 0, -0.55, 0, 2.2, { sombrero: true, brazo: [0.5, 0.35, 0] }); figura(bBronce, BR, 0, 0, 0.5, 0, 2.0, { manta: true }); figura(bBronce, BR, 0.45, 0, 0, 0, 1.2, {}); } }
       // reloj histórico de la Costanera: columna de fierro con cuatro esferas
       { const p = poi("Reloj histórico"); if (p && libre(p.x, p.y, 1)) { const y = H(p.x, p.y), V = "#1d3b2c";
-        bPiedra.at(0, 0, 0, 0); bPiedra.box("#8d8f92", p.x, y - 0.4, p.y, 2.0, 0.75, 2.0); bHierro.at(0, 0, 0, 0);
-        bHierro.box(V, p.x, y + 0.35, p.y, 1.0, 1.5, 1.0); bHierro.cyl(V, p.x, y + 1.85, p.y, 0.3, 3.4, 10, 0.75); bHierro.box(V, p.x, y + 5.25, p.y, 1.5, 1.5, 1.5); bHierro.box("#152a20", p.x, y + 5.15, p.y, 1.75, 0.14, 1.75);
-        bHierro.add(gCyl(4, 0), V, p.x, y + 7.15, p.y, 1.2, 0.8, 1.2, Math.PI / 4); bHierro.cyl("#c9a227", p.x, y + 7.5, p.y, 0.03, 1.1, 5); bHierro.barra("#c9a227", p.x - 0.4, y + 8.3, p.y, p.x + 0.4, y + 8.3, p.y, 0.05);
+        // foto 14: tres peldaños octogonales de hormigón, plinto, columna verde acanalada, cabeza cuadrada con cornisa, cúpula y remate (h ~6,5 m)
+        bPiedra.at(0, 0, 0, 0); for (let k = 0; k < 3; k++) bPiedra.cyl("#a9a7a0", p.x, y - 0.6 + k * 0.18, p.y, 2.5 - k * 0.45, 0.78, 8, 0.92);
+        bHierro.at(0, 0, 0, 0); const y0 = y + 0.54, V2 = "#1f4d35";
+        bHierro.box(V2, p.x, y0 + 0.55, p.y, 0.95, 1.1, 0.95); bHierro.box("#173a28", p.x, y0 + 1.15, p.y, 1.1, 0.12, 1.1); bHierro.box("#173a28", p.x, y0 + 0.05, p.y, 1.1, 0.12, 1.1);
+        bHierro.cyl(V2, p.x, y0 + 1.2, p.y, 0.24, 2.7, 12, 0.8); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; bHierro.box("#173a28", p.x + Math.cos(a) * 0.21, y0 + 2.5, p.y + Math.sin(a) * 0.21, 0.05, 2.5, 0.05); }
+        bHierro.cyl("#173a28", p.x, y0 + 3.85, p.y, 0.42, 0.25, 12); bHierro.box(V2, p.x, y0 + 4.75, p.y, 1.15, 1.5, 1.15); bHierro.box("#173a28", p.x, y0 + 5.55, p.y, 1.4, 0.16, 1.4); bHierro.box("#173a28", p.x, y0 + 3.98, p.y, 1.3, 0.12, 1.3);
+        bHierro.sph(V2, p.x, y0 + 5.62, p.y, 0.58, 0.62, 0.58, 10); bHierro.cyl("#c9a227", p.x, y0 + 6.2, p.y, 0.035, 0.55, 5); bHierro.sph("#c9a227", p.x, y0 + 6.78, p.y, 0.09, 0.09, 0.09, 6);
         const uv = ATLAS.dibujar(128, 128, (g) => { g.fillStyle = "#1d3b2c"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#f6f3e6"; g.beginPath(); g.arc(64, 64, 58, 0, 6.2832); g.fill(); g.strokeStyle = "#151515"; g.lineWidth = 4; g.beginPath(); g.arc(64, 64, 56, 0, 6.2832); g.stroke();
           for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; g.lineWidth = i % 3 ? 3 : 6; g.beginPath(); g.moveTo(64 + Math.cos(a) * 44, 64 + Math.sin(a) * 44); g.lineTo(64 + Math.cos(a) * 52, 64 + Math.sin(a) * 52); g.stroke(); }
           g.lineWidth = 6; g.beginPath(); g.moveTo(64, 64); g.lineTo(42, 46); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(64, 64); g.lineTo(100, 44); g.stroke(); }, "reloj");
-        for (const [fx, fz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) LET.cara(uv, p.x + fx * 0.76, y + 6.0, p.y + fz * 0.76, fx, fz, 1.3, 1.3);
+        for (const [fx, fz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) LET.cara(uv, p.x + fx * 0.59, y + 5.3, p.y + fz * 0.59, fx, fz, 0.95, 0.95);
         anotar("Reloj histórico (Costanera, entrada al puerto)", p.x, p.y); } }
     });
 
@@ -739,12 +923,45 @@
       const y0 = H(p.x, p.y); let gx = H(p.x + 8, p.y) - H(p.x - 8, p.y), gz = H(p.x, p.y + 8) - H(p.x, p.y - 8); const gl = Math.hypot(gx, gz);
       const hc = haciaCentro(p.x, p.y), mxd = hc[0] * 0.75 + (gl > 0.05 ? -gx / gl : 0) * 0.25, mzd = hc[1] * 0.75 + (gl > 0.05 ? -gz / gl : 0) * 0.25, ml = Math.hypot(mxd, mzd) || 1;
       const d = [mxd / ml, mzd / ml], a0 = Math.atan2(d[1], d[0]), V = "#2f5d46", Rb = 9.5; // d = hacia la vista (el centro y el Estrecho), corregido un poco por la pendiente
-      bHierro.at(0, 0, 0, 0); let prev = null;
-      for (let k = -9; k <= 9; k++) { const a = a0 + k * 0.155, x = p.x + Math.cos(a) * Rb, z = p.y + Math.sin(a) * Rb, y = H(x, z);
+      // plataforma semicircular de hormigón (fotos 22-24): piso gris, murete curvo h 0,55 con candados de enamorados y baranda
+      // verde h 1,05 con marcos cuadrados; Rosa de los Vientos de bronce en el piso con N/S/E/O.
+      const VB = "#1f4d3b", PISO = "#b9b8b2", MU = "#a8a69f", yP = y0 + 0.05;
+      bPiedra.at(p.x, 0, p.y, 0); bPiedra.cyl(PISO, 0, yP - 2.2, 0, Rb + 0.4, 2.2, 40);
+      bHierro.at(0, 0, 0, 0); let prev = null; const CAND = ["#c9a227", "#d4af37", "#b0b4b8", "#c0392b", "#c9a227", "#8a6d2b"], rc = rng(77);
+      for (let k = -10; k <= 10; k++) { const a = a0 + k * 0.15, x = p.x + Math.cos(a) * Rb, z = p.y + Math.sin(a) * Rb;
         if (enEdificio(x, z) || dCalle(x, z) < 0.3) { prev = null; continue; }
-        bHierro.cyl(V, x, y - 0.2, z, 0.045, 1.35, 6); if (prev) for (const h of [1.12, 0.75, 0.38]) bHierro.barra(V, prev[0], prev[1] + h, prev[2], x, y + h, z, 0.06);
-        if (prev && k % 3 === 0) bHierro.box(["#c9a227", "#c0392b", "#9aa0a6"][Math.abs(k) % 3], x, y + 0.62, z, 0.07, 0.1, 0.05); // candados
-        prev = [x, y, z]; }
+        bPiedra.at(0, 0, 0, 0); bPiedra.box(MU, x, yP - 0.6, z, 0.32, 1.15, Rb * 0.15 + 0.04, -a);                         // murete
+        bHierro.cyl(VB, x, yP + 0.55, z, 0.04, 1.05, 6);
+        if (prev) { for (const h of [1.58, 1.0, 0.68]) bHierro.barra(VB, prev[0], yP + h, prev[1], x, yP + h, z, 0.05);
+          if (k % 2 === 0) { const mx = (prev[0] + x) / 2, mz = (prev[1] + z) / 2, tx = (x - prev[0]) * 0.22, tz = (z - prev[1]) * 0.22, Y0 = yP + 1.02, Y1 = yP + 1.48; // marco cuadrado
+            bHierro.barra(VB, mx - tx, Y0, mz - tz, mx + tx, Y0, mz + tz, 0.035); bHierro.barra(VB, mx - tx, Y1, mz - tz, mx + tx, Y1, mz + tz, 0.035);
+            bHierro.barra(VB, mx - tx, Y0, mz - tz, mx - tx, Y1, mz - tz, 0.035); bHierro.barra(VB, mx + tx, Y0, mz + tz, mx + tx, Y1, mz + tz, 0.035); }
+          for (let q = 0; q < 7; q++) { const f = rc(), cx2 = prev[0] + (x - prev[0]) * f, cz2 = prev[1] + (z - prev[1]) * f; bHierro.box(CAND[q % 6], cx2, yP + 0.6, cz2, 0.05, 0.08, 0.06, -a); } } // candados
+        prev = [x, z]; }
+      { const bR = new Batch(), rot = a0 + Math.PI / 2; bR.at(p.x, yP + 0.012, p.y, 0); // rosa de los vientos (estrella de 8 puntas en el piso)
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? 0.75 : 1.45, w = 0.16;
+          bR.tri([Math.cos(a) * L, 0, Math.sin(a) * L], [Math.cos(a + 1.57) * w, 0, Math.sin(a + 1.57) * w], [Math.cos(a - 1.57) * w, 0, Math.sin(a - 1.57) * w], i % 2 ? "#7d6a3a" : "#9a8244"); }
+        for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, b2 = (i + 1) / 48 * Math.PI * 2; bR.quad([Math.cos(a) * 1.0, 0, Math.sin(a) * 1.0], [Math.cos(b2) * 1.0, 0, Math.sin(b2) * 1.0], [Math.cos(b2) * 1.05, 0, Math.sin(b2) * 1.05], [Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05], "#9a8244"); }
+        const seg = (ox, oz, x1, v1, x2, v2) => { const X1 = ox + x1, Z1 = oz - v1, X2 = ox + x2, Z2 = oz - v2, l = Math.hypot(X2 - X1, Z2 - Z1) || 1, nx = -(Z2 - Z1) / l * 0.035, nz = (X2 - X1) / l * 0.035;
+          bR.quad([X1 + nx, 0, Z1 + nz], [X2 + nx, 0, Z2 + nz], [X2 - nx, 0, Z2 - nz], [X1 - nx, 0, Z1 - nz], "#5b4a24"); };
+        const LETRA = { N: [[-.2, -.25, -.2, .25], [-.2, .25, .2, -.25], [.2, -.25, .2, .25]], E: [[-.18, -.25, -.18, .25], [-.18, .25, .18, .25], [-.18, 0, .12, 0], [-.18, -.25, .18, -.25]],
+          S: [[.18, .25, -.18, .25], [-.18, .25, -.18, 0], [-.18, 0, .18, 0], [.18, 0, .18, -.25], [.18, -.25, -.18, -.25]], O: Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, b3 = (i + 1) / 12 * 6.283; return [Math.cos(a) * .2, Math.sin(a) * .26, Math.cos(b3) * .2, Math.sin(b3) * .26]; }) };
+        [["N", 0, -2.1], ["S", 0, 2.1], ["E", 2.1, 0], ["O", -2.1, 0]].forEach(([l, ox, oz]) => LETRA[l].forEach(q => seg(ox, oz, ...q)));
+        bR.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.8, side: THREE.DoubleSide }), false); }
+      // faroles negros de luz cálida en el borde interior
+      for (const k of [-1.2, -0.4, 0.4, 1.2]) { const a = a0 + k, x = p.x + Math.cos(a) * (Rb - 0.8), z = p.y + Math.sin(a) * (Rb - 0.8);
+        bHierro.cyl("#1b1d1f", x, yP, z, 0.06, 3.6, 6); bHierro.box("#1b1d1f", x, yP + 3.6, z, 0.3, 0.06, 0.3); bHierro.box("#ffd9a0", x, yP + 3.3, z, 0.2, 0.3, 0.2); }
+      // casona amarilla con techo rojo y mansarda junto a la escalinata (parodia: "Hostal de la Cruz")
+      { const ac = a0 - 1.25, cx = p.x + Math.cos(ac) * 24, cz = p.y + Math.sin(ac) * 24, ry2 = ang(Math.cos(ac + 1.57), Math.sin(ac + 1.57));
+        const esq = [[11, 6], [-11, 6], [11, -6], [-11, -6], [0, 0]].map(([u, v]) => [cx + Math.cos(ac + 1.57) * u + Math.cos(ac) * v, cz + Math.sin(ac + 1.57) * u + Math.sin(ac) * v]);
+        if (esq.every(([x, z]) => libre(x, z, 0.5) && dCalle(x, z) > 2)) { const yc = Math.min(...esq.map(([x, z]) => H(x, z)));
+          bPiedra.at(cx, yc, cz, ry2); bPiedra.box("#e2cc76", 0, -1, 0, 22, 7.6, 12); bPiedra.box("#f2ece0", 0, 6.5, 0, 22.3, 0.25, 12.3);
+          bPiedra.box("#b8342e", 0, 6.6, 0, 21.4, 2.2, 11.4, 0, 0.12); bPiedra.box("#9e2c27", 0, 8.75, 0, 19.6, 0.5, 9.6);
+          for (const u of [-4.5, 4.5]) { bPiedra.box("#f2ece0", u, 6.9, -5.7, 1.8, 1.7, 1.4); bPiedra.box("#b8342e", u, 8.5, -5.7, 2.1, 0.5, 1.6); bPiedra.box("#2a3440", u, 7.2, -6.42, 1.0, 1.0, 0.04); }
+          for (let f = 0; f < 2; f++) for (let i = -4; i <= 4; i++) for (const sd of [1, -1]) { if (f === 0 && i === 0) continue; bPiedra.box("#2a3440", i * 2.3, 1.0 + f * 3.0, sd * 6.02, 1.0, 1.6, 0.04); bPiedra.box("#f2ece0", i * 2.3, 0.9 + f * 3.0, sd * 6.04, 1.25, 0.12, 0.05); }
+          bPiedra.box("#5a3a22", 0, 0, -6.03, 1.6, 2.5, 0.06);
+          LET.cara(ATLAS.texto(["HOSTAL DE LA CRUZ"], 256, 48, { bg: "#e2cc76", fg: "#7a2a22", fs: 0.62 }), cx + Math.cos(ac) * -6.1, yc + 3.0, cz + Math.sin(ac) * -6.1, -Math.cos(ac), -Math.sin(ac), 4.2, 0.8);
+          anotar("Hostal de la Cruz (casona amarilla)", cx, cz); } }
       // poste de distancias: flechas apuntando al rumbo real con los km geodésicos desde Punta Arenas
       const lat0 = (M.origin ? M.origin[0] : -53.1626) * Math.PI / 180, lon0 = (M.origin ? M.origin[1] : -70.9081) * Math.PI / 180;
       const CIU = [["SANTIAGO", -33.45, -70.66], ["PUERTO NATALES", -51.73, -72.51], ["USHUAIA", -54.8, -68.3], ["PORVENIR", -53.3, -70.37], ["TORRES DEL PAINE", -50.94, -73.41], ["BUENOS AIRES", -34.6, -58.38], ["POLO SUR", -90, 0], ["ANTÁRTICA · BASE FREI", -62.2, -58.96],

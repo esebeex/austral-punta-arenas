@@ -112,5 +112,5 @@
   document.body.appendChild($av);
   function aviso(t) { $av.innerHTML = t; $av.style.display = t ? "block" : "none"; }
   if (window.VIDA) { const u = VIDA.update; VIDA.update = (dt) => { u(dt); update(dt); if (window.TRABAJANDO > 0) window.TRABAJANDO -= dt; }; }
-  window.POLOLOS = { get trabajo() { return trabajo; }, posts: () => posts, tomar };
+  window.POLOLOS = { get app() { return app; }, get trabajo() { return trabajo; }, posts: () => posts, tomar };
 })();

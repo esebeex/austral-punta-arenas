@@ -33,6 +33,14 @@ Metros. x = este, y/z = sur, origen Plaza Muñoz Gamero (-53.16260, -70.90810).
 - `choques.js` conductores que reclaman · `derrape.js` marcas + carreras callejeras · `tuning.js` talleres y flaites
   · `pololos.js` app "Muro Austral" (fletes, leña, muralla) · `casino.js`/`casino3d.js` Casino Dreams
   · `super.js` supermercados · `tienda.js` kioscos · `radio.js` radios online · `mapa.js` mapa con zoom y GPS
+  · `celular.js` pantalla de inicio del celular (↑ / cruceta arriba; apps Ruta Austral, Muro Austral, GPS)
+  · `gente.js` arquetipos de peatones (tradicional, cuico, flaite, curaito, operario, turista) por barrio y hora, con
+  diálogos propios · `fiscaliza.js` controles (regla de 3 s), Carabineros que advierten, Seguridad Ciudadana
+  · `puntos.js` íconos del minimapa y del mapa grande (talleres, gomerías, bencineras, ropa, Dreams, Plaza, Mercado,
+  fiscalización, objetivo) + tiendas de ropa · `caminos_ripio.js` marca prolongaciones de ripio/tierra (`r.ripio`)
+  · `transito.js` reacciones y bocinas · `interiores.js`/`interiores3d.js` casas y locales por dentro
+  · `mando.js` PS4/DualSense (elige el mando que se mueve; `window.GLIFO(boton, tecla)` y evento `modoinput` para
+  avisos que cambian entre teclado y mando) · `bencineras.js` · `dreams.js` · `costanera_noche.js`
   · `clima.js` · `sonido.js` (Web Audio procedural) · `editor.js` modo editor (O) · `ciudad_extra.js` detalles de la
   ciudad (monumentos, paraderos, placas, plazas) · `estilos_barrios.js` colores/materiales por barrio y
   `window.ESTILOS_ZONAS` (zonas puntuales pedidas desde el editor).
@@ -51,7 +59,25 @@ nunca en el navegador ni en el repo.
 `PLAN.md` es la bitácora (leerla primero). `AUDITORIA.md` bugs, `HISTORIA.md` guion de misiones (sin aprobar),
 `CIUDAD_AVANCE.md` detalles de la ciudad.
 
+## Sistemas recientes (ver PLAN.md, iteraciones h-l)
+- Taller estilo GTA (`tuning.js`): categorías → piezas → variantes con vista previa en vivo, barras de estadísticas y
+  cámara orbital (`window.TALLER_CAM`). La física del tuning entra por `perfilAuto` (frenos, transmisión, turbo,
+  suspensión, neumáticos). Gomerías = talleres con `gomeria: true` (solo Reparar + Ruedas).
+- Física por superficie y vehículo en `game.js` (`PERFIL_AUTO`, `SUPERFICIES`, `superficieEn`, `suspension`).
+- Árboles procedurales de Magallanes en `vista3d.js` (`geoArbol`, viento en shader, 2 LOD, `ARBOLES.otono`).
+- Gráficos: sombra alineada a texeles, GTAO (calidad media/alta), bloom con umbral HDR, F2 cambia calidad.
+- Avisos: `flash()` = letrero chico arriba; `tinte(color)` = borde de pantalla (rojo atropello/daño, verde Carabineros).
+- Baliza de objetivo (`updateBaliza`) = mismo objetivo que el GPS, el minimapa y el celular.
+- Con un menú abierto (`window.MENU_ABIERTO`) el mando manda flechas/Enter/Escape y Enter no baja del auto.
+
 ## Reglas
 - Fidelidad a Punta Arenas: comparar con Street View antes de modelar un lugar.
 - Rendimiento: medir fps (meta ≥ 50); usar InstancedMesh/fusión de geometrías; LOD por distancia.
 - Nada de violencia gráfica (la gente cae y huye). Sin marcas ni personas reales imitadas.
+
+## Investigación (Google AI Studio)
+- `para_ai_studio/` paquete y LEEME del chat de investigación en AI Studio (Gemini + búsqueda de Google).
+- `investigacion/` fichas de modelado ya investigadas (01 = calle Errázuriz). Usarlas al modelar; validar en Street View lo marcado como estimado.
+
+- `game/carabineros.js`: audio policial posicional, balizas por estado (`c.balizaEstado`), sector rojo de búsqueda (`CARAB_MAPA`), medidor de detección (`window.DETEC`).
+- `game/calle.js`: Errázuriz nocturno, poses callejeras (`p.pose`, `p.prop`), humo, bicicletas (`window.BICI`), gancho `window.POSES3D` desde vista3d.

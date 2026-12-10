@@ -27,19 +27,19 @@ function materialRopa(o, H) {
   const C = (h, d) => new T.Color(h || d);
   // estampados para variar: parka lisa / acolchada (la típica de Punta Arenas) / cuadrillé / polar; pantalón liso / jeans / buzo
   const r = Math.random();
-  const patPar = o.patron ?? (o.raya ? 0 : r < 0.42 ? 1 : r < 0.56 ? 2 : r < 0.66 ? 3 : 0);
-  const jeans = !o.raya && Math.random() < 0.5;
+  const patPar = o.chaleco ? 4 : o.patron ?? (o.raya ? 0 : r < 0.42 ? 1 : r < 0.56 ? 2 : r < 0.66 ? 3 : 0);
+  const jeans = !o.raya && !o.chaleco && Math.random() < 0.5;
   const pan = jeans ? ["#2d3e5c", "#3b4f73", "#25324a", "#4a5f86"][Math.random() * 4 | 0] : o.pants;
   const u = { cZap: { value: C(o.zapas, "#1b1b1b") }, cPan: { value: C(pan, "#2b3442") }, cPar: { value: C(o.jacket, "#2c4a7a") }, cPiel: { value: C(o.skin, "#d6a07c") },
     cPelo: { value: C(o.beanie || o.hair, "#2a1d14") }, cBuf: { value: C(o.scarf || o.jacket, "#2c4a7a") }, cRaya: { value: C(o.raya, "#ffffff") },
-    cPat: { value: C(["#f2f2f2", "#111111", "#c8a23a", "#7a1c1c"][Math.random() * 4 | 0]) },
+    cPat: { value: C(o.chaleco || ["#f2f2f2", "#111111", "#c8a23a", "#7a1c1c"][Math.random() * 4 | 0]) },
     fH: { value: H }, fCoat: { value: o.coat ? 1 : 0 }, fBuf: { value: o.scarf ? 1 : 0 }, fGorro: { value: o.beanie ? 1 : 0 }, fLargo: { value: o.largo ? 1 : 0 },
-    fRaya: { value: o.raya ? 1 : 0 }, fMasc: { value: o.mascara ? 1 : 0 }, fPatPar: { value: patPar }, fJeans: { value: jeans ? 1 : 0 }, fHolgura: { value: o.flaite ? 0.9 : 1.0 } };
+    fRaya: { value: o.raya ? 1 : 0 }, fMasc: { value: o.mascara ? 1 : 0 }, fPatPar: { value: patPar }, fJeans: { value: jeans ? 1 : 0 }, fHolgura: { value: o.flaite ? 0.9 : 1.0 }, fNylon: { value: o.nylon || 0 }, fCuero: { value: o.cuero || 0 } };
   const m = new T.MeshStandardMaterial({ roughness: 0.88, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     const fn = `
-      uniform float fH, fCoat, fBuf, fGorro, fLargo, fRaya, fMasc, fPatPar, fJeans, fHolgura;
+      uniform float fH, fCoat, fBuf, fGorro, fLargo, fRaya, fMasc, fPatPar, fJeans, fHolgura, fNylon, fCuero;
       float zonaDe(vec3 p) {
         float h = p.y / fH, ax = abs(p.x) / fH, z = 0.0; // 0 piel, 1 zapato, 2 pantalón, 3 parka, 4 pelo/gorro, 5 bufanda, 6 franja
         if (h < 0.065) z = 1.0;
@@ -91,12 +91,20 @@ function materialRopa(o, H) {
             else if (fPatPar == 2.0) { float a = step(0.5, fract(vBind.y * 9.0)), b = step(0.5, fract(vBind.x * 9.0 + vBind.z * 9.0)); // cuadrillé
               col = mix(col, cPat, 0.28 * (a + b)); col *= 1.0 - 0.15 * a * b; }
             else if (fPatPar == 3.0) col *= 0.9 + 0.1 * ruido(floor(vBind.xy * 220.0));                                    // polar
+            if (fPatPar == 4.0 && abs(vBind.x) < 0.2 * fH / 1.81 && vBind.y < 0.83 * fH) { // chaleco reflectante: torso flúor con 2 franjas y tirantes plateados
+              col = cPat; float hh = vBind.y / fH; if (abs(hh - 0.64) < 0.012 || abs(hh - 0.70) < 0.012 || (abs(abs(vBind.x) - 0.085 * fH / 1.81) < 0.012 && hh > 0.70)) col = vec3(0.86, 0.88, 0.9); }
             if (abs(vBind.x) < 0.006 && vBind.z > 0.0) col *= 0.5;                                                          // cierre
           }
           if (z == 2.0 && fJeans > 0.5) { col *= 0.85 + 0.15 * ruido(floor(vBind.xy * 300.0 + vBind.z * 50.0));
             if (abs(abs(vBind.x) - 0.115 * fH / 1.81) < 0.004 && vBind.z > -0.02) col = mix(col, vec3(0.75, 0.55, 0.25), 0.6); } // costura
           if (z == 2.0 || z == 3.0) col *= 0.95 + 0.05 * sin(vBind.y * 90.0 + vBind.x * 40.0);
-          diffuseColor.rgb = col; }`);
+          diffuseColor.rgb = col; }`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+        { float z = zonaDe(vBind); // PBR por tela: nylon/ripstop brilla, cuero semimate, mezclilla y lana mate
+          if (z == 3.0) roughnessFactor = mix(0.88, 0.38, fNylon); if (z == 1.0) roughnessFactor = mix(0.75, 0.42, fCuero); if (z == 2.0 && fJeans > 0.5) roughnessFactor = 0.95; if (z == 4.0) roughnessFactor = 0.97;
+          if (fPatPar == 4.0 && z == 3.0 && diffuseColor.r > 0.8 && diffuseColor.b > 0.8) roughnessFactor = 0.25; }`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        if (fPatPar == 4.0 && diffuseColor.r > 0.8 && diffuseColor.b > 0.8 && zonaDe(vBind) == 3.0) totalEmissiveRadiance += vec3(0.35); // cinta reflectante`);
   };
   m.customProgramCacheKey = () => "ropaQ2";
   return m;

@@ -34,7 +34,7 @@
       const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < 35 && d < bd && aLaVista(p.x, p.y, f.x, f.y)) { bd = d; llamador = p; } }
     for (const c of cars) if (c.npc && !c.dead && c !== player.car && Math.hypot(c.x - f.x, c.y - f.y) < 25) conductores++;
     if (!llamador && !conductores) { sub("Nadie te vio.", 2); return false; }
-    T.pend = { estrellas: nuevo, desc, x: f.x, y: f.y, t: llamador ? 6 + Math.random() * 3 : 9 + Math.random() * 4, p: llamador };
+    T.pend = { estrellas: nuevo, desc, x: f.x, y: f.y, t: llamador ? (llamador.ropa && llamador.ropa.arq === "cuico" ? 3 + Math.random() * 1.5 : 6 + Math.random() * 3) : 9 + Math.random() * 4, p: llamador };
     if (llamador) { llamador.estado = "llama"; llamador.a = Math.atan2(f.y - llamador.y, f.x - llamador.x); }
     sub(llamador ? `📱 Un testigo está llamando a Carabineros…` : `📱 Alguien desde un auto anotó tu patente y está llamando…`, 3.5);
     return false;

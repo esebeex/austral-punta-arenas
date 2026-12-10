@@ -9,7 +9,8 @@
   #calle{position:fixed;left:24px;top:18px;font-size:26px;letter-spacing:1px;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;color:#ffd84a;transition:opacity .4s}
   #hud{position:fixed;left:24px;bottom:18px;font-size:18px;text-shadow:2px 2px 0 #000;line-height:1.4}
   #hud .v{font-size:40px;color:#9fe07a}
-  #msg{position:fixed;left:0;right:0;top:38%;text-align:center;font-size:64px;color:#ff4a3a;text-shadow:4px 4px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
+  #msg{position:fixed;left:50%;top:13%;transform:translateX(-50%);text-align:center;font:900 30px "Arial Black",Arial;letter-spacing:2px;color:#ff4a3a;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none;padding:4px 26px;background:linear-gradient(90deg,transparent,#000a 18%,#000a 82%,transparent);white-space:nowrap}
+  #tinte{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0}
   #mini{position:fixed;right:18px;top:18px;width:220px;height:220px;border:3px solid #000;border-radius:50%;box-shadow:0 0 0 2px #ffd84a}
   #ayuda{position:fixed;right:18px;bottom:18px;font:13px/1.5 Consolas,monospace;background:#000a;padding:10px 14px;border-left:3px solid #ffd84a}
   #sub{position:fixed;left:50%;bottom:150px;z-index:4;transform:translateX(-50%);max-width:70vw;text-align:center;font:bold 24px Arial,sans-serif;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -28,7 +29,7 @@
 <canvas id="mapa" style="position:fixed;inset:0;display:none;z-index:5"></canvas>
 <div id="calle"></div>
 <div id="hud"></div>
-<div id="msg"></div>
+<div id="msg"></div><div id="tinte"></div>
 <div id="sub"></div>
 <div id="cel"></div>
 <div id="ayuda">
@@ -41,6 +42,7 @@ ESPACIO freno de mano · <b>F</b> bajarse<br><b>C</b> cámara (arriba / 3ª / 1�
 addEventListener("keydown", e => { if (window.ESCRIBIENDO && e.target && e.target.tagName === "INPUT") { if (window.__teclaTexto) window.__teclaTexto(e); e.stopImmediatePropagation(); } }, true);
 addEventListener("keyup", e => { if (window.ESCRIBIENDO && e.target && e.target.tagName === "INPUT") e.stopImmediatePropagation(); }, true);</script>
 <script src="map.js"></script>
+<script src="caminos_ripio.js"></script>
 <script src="lejano.js"></script>
 <script src="game.js"></script>
 <script src="vida.js"></script>
@@ -55,14 +57,27 @@ addEventListener("keyup", e => { if (window.ESCRIBIENDO && e.target && e.target.
 <script src="super.js"></script>
 <script src="casino.js"></script>
 <script src="choques.js"></script>
+<script src="transito.js"></script>
 <script src="derrape.js"></script>
 <script src="pololos.js"></script>
+<script src="celular.js"></script>
 <script src="armas.js"></script>
 <script src="pelea.js"></script>
 <script src="policia.js"></script>
+<script src="fiscaliza.js"></script>
+<script src="gente.js"></script>
+<script src="costanera_noche.js"></script>
 <script src="ia.js"></script>
 <script src="estilos_barrios.js"></script>
 <script src="ciudad_extra.js"></script>
+<script src="interiores.js"></script>
+<script src="bencineras.js"></script>
+<script src="tele.js"></script>
+<script src="dreams.js"></script>
+<script src="puntos.js"></script>
+<script src="carabineros.js"></script>
+<script src="calle.js"></script>
+<script src="mando.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="vista3d.js"></script>
 </body>
