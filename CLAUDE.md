@@ -78,3 +78,6 @@ nunca en el navegador ni en el repo.
 ## Investigación (Google AI Studio)
 - `para_ai_studio/` paquete y LEEME del chat de investigación en AI Studio (Gemini + búsqueda de Google).
 - `investigacion/` fichas de modelado ya investigadas (01 = calle Errázuriz). Usarlas al modelar; validar en Street View lo marcado como estimado.
+
+- `game/carabineros.js`: audio policial posicional, balizas por estado (`c.balizaEstado`), sector rojo de búsqueda (`CARAB_MAPA`), medidor de detección (`window.DETEC`).
+- `game/calle.js`: Errázuriz nocturno, poses callejeras (`p.pose`, `p.prop`), humo, bicicletas (`window.BICI`), gancho `window.POSES3D` desde vista3d.

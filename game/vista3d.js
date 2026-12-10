@@ -2802,6 +2802,7 @@ function render(dt) {
   const ff = player.car || player;
   updateAmbiente(dt);
   updateVidaAmbiental(dt);
+  if (window.POSES3D) window.POSES3D(dt, pedMesh, genteMeshes, camera); // calle.js: bicis, poses callejeras, objetos y humo
   actualizarPersonas(dt, camera.position);
   updateMarcadores(performance.now() / 1000);
   updateSkid();
