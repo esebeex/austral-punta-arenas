@@ -81,3 +81,10 @@ nunca en el navegador ni en el repo.
 
 - `game/carabineros.js`: audio policial posicional, balizas por estado (`c.balizaEstado`), sector rojo de búsqueda (`CARAB_MAPA`), medidor de detección (`window.DETEC`).
 - `game/calle.js`: Errázuriz nocturno, poses callejeras (`p.pose`, `p.prop`), humo, bicicletas (`window.BICI`), gancho `window.POSES3D` desde vista3d.
+
+## Modelado 3D con Sculta
+- Skill `sculta` + CLI (`npm install -g sculta-3d@0.4.6 --ignore-scripts`; github.com/wrong-nebula/sculta). Usarla para modelos duros: vehículos,
+  mobiliario, monumentos geométricos, máquinas. No sirve para personas, árboles ni terreno.
+- Fuentes en `tools/sculta/X.sculta`; compilar con `sculta eval --strict --scene --out X.glb --render X.png X.sculta` y MIRAR el PNG antes de usarlo.
+- Z hacia arriba, metros, frente hacia +X. Las listas solo aceptan `range()`; para posiciones sueltas usar `at=[(x,y,z), ...]`.
+- En el juego se cargan con GLTFLoader (ver `personajes.js`) y conviene fusionar por material. `bomberos` es el primero, aún sin integrar.
