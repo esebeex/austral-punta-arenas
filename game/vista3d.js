@@ -2,6 +2,8 @@
 // Mundo: x = este, z = sur (= y del juego 2D), y = altura.
 import * as THREE from "three";
 import { cargarPersonas, crearPersona, actualizarPersonas, personasListas } from "./personajes.js";
+import { crearAutos, LEJOS as LEJOS_AUTO } from "./autos3d.js";
+let A3 = null; const _qC = new THREE.Quaternion(), _eC = new THREE.Euler(); // autos nuevos (carrocería continua + instancias)
 const humano = (o) => (personasListas() && !o.bronze ? crearPersona(o) : makeHuman(o)); // personas Quaternius (si ya cargaron)
 
 const COL = (h) => new THREE.Color(h);
@@ -1040,6 +1042,8 @@ function buildPozosDeLuz() { // charcos de luz cálida bajo cada farol (se encie
   pozos = new THREE.Group(); pozos.visible = false; pozos.userData.mat = mat; scene.add(pozos);
   instTrozos(g, mat, LAMPARAS, ([x, y, z]) => _m4.makeTranslation(x, y + 0.22, z), 480, null, pozos);
   faroMat = new THREE.MeshBasicMaterial({ map: mat.map, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
+  A3 = crearAutos({ THREE, comp, scene, H, patente, plateTex, neonTex, carbonoMat, polarNivel, colLlantaMat, rimTuning, rimGeos, rimMat, tireGeo, tireMat, rugosoMat, micaMat, reflMat, rejillaMat, plasticMat, neonGeo, luzFGeo, faroMat: () => faroMat,
+    acero: (c) => !!RUEDA_ACERO[c.tipo] || (c.tipo === "pickup" && !c.mod), letrero: (n) => carTexCache["sign" + n] || (carTexCache["sign" + n] = comp(new THREE.MeshStandardMaterial({ map: comp(signTex(n)), emissive: "#3a3000" }))) }); window.AUTOS3D = A3;
 }
 const PAL = { topD: COL("#3f74bd"), horD: COL("#bcd0e4"), topG: COL("#7d8791"), horG: COL("#b9c0c6"), topN: COL("#03050c"), horN: COL("#0b1222"), horA: COL("#f2a25e"),
   solAlto: COL("#fff3dc"), solBajo: COL("#ff9a4a"), luna: COL("#8fa6d6"), blanco: COL("#ffffff"), gris: COL("#6f7882") };
@@ -2388,17 +2392,22 @@ function updateFuego(cpx, cpz) {
   for (const g of ag) { if (na >= NA) break; if (g.b === undefined) g.b = H(g.x, g.y); A.position.setXYZ(na, g.x, g.b + g.h, g.y); A.color.setXYZ(na++, 0.82, 0.92, 1); }
   fuegoP.agua.visible = na > 0; fuegoP.agua.geometry.setDrawRange(0, na); if (na) { A.position.needsUpdate = true; A.color.needsUpdate = true; }
 }
-function carMesh(c) {
-  let m = carMeshes.get(c);
-  if (m) return m;
-  if (c.camion) return camionMesh(c);
-  if (!c.tipo) { const r = Math.abs((c.x * 7.3 + c.y * 3.1) % 1); c.tipo = c.colectivo ? "sedan" : r < 0.22 ? "pickup" : r < 0.34 ? "hatch" : r < 0.42 ? "van" : r < 0.49 ? "flatbed" : r < 0.6 ? "suv" : r < 0.69 ? "chico" : r < 0.77 ? "station" : r < 0.83 ? "coupe" : r < 0.855 ? "kaze" : r < 0.87 ? "potro" : "sedan";
+function defTipo(c) { // modelo del auto (una vez): reparto parecido al parque de la ciudad; los de servicio según su ficha
+  const kt = c.serv || 1; if (c._tip === kt) return; c._tip = kt;
+  if (!c.tipo) { const r = Math.abs((c.x * 7.3 + c.y * 3.1) % 1); c.tipo = c.colectivo ? "sedan" : r < 0.1 ? "pickup" : r < 0.25 ? "dcab" : r < 0.38 ? "hatch" : r < 0.43 ? "van" : r < 0.47 ? "flatbed" : r < 0.68 ? "suv" : r < 0.77 ? "chico" : r < 0.83 ? "station" : r < 0.855 ? "coupe" : r < 0.87 ? "kaze" : r < 0.88 ? "potro" : "sedan"; // Punta Arenas: muchos SUV y camionetas doble cabina
     if (c.tipo === "kaze" && !c.mod) { const k = Math.abs(c.x * 5.1 % 1); c.col = k < 0.4 ? "#141518" : k < 0.7 ? "#b8bcc2" : "#f0f2f4"; c.mod = { aleron: 1, llanta: k < 0.4 ? "dorada" : "negra" }; }
     if (c.tipo === "potro" && !c.mod) { const k = Math.abs(c.x * 5.1 % 1); c.col = k < 0.4 ? "#d4181e" : k < 0.7 ? "#e07b16" : "#6ce01e"; c.mod = { llanta: "negra", led: 1, franja: k >= 0.7 ? "#15171a" : null }; } }
   if (c.tipo === "flatbed" && Math.abs((c.x * 3.7) % 1) < 0.4) c.tipo = "porterDC";
   if (c.serv === "carab" && !c.cTipo) c.cTipo = Math.random() < 0.5 ? "sedan" : "suv"; // patrullas: sedán verde o SUV verde y blanco (fotos)
   if (c.serv === "segciu" && !c.cTipo) c.cTipo = Math.random() < 0.7 ? "dcab" : "van"; // Seguridad Ciudadana: camioneta doble cabina o van (fotos)
   if (c.serv) c.tipo = { micro: "bus", carab: c.cTipo, segciu: c.cTipo, samu: "sprinter", taxi: "sedan", pdi: "suv", interurbano: "coach" }[c.serv] || c.tipo;
+}
+function carMesh(c) {
+  let m = carMeshes.get(c);
+  if (m) return m;
+  if (c.camion) return camionMesh(c);
+  defTipo(c);
+  if (A3.AUTOS[c.tipo]) { m = A3.malla(c); carMeshes.set(c, m); return m; } // carrocería nueva (carroceria.js + autos3d.js)
   if (!c.patente) c.patente = patente();
   const W = { chico: 1.68, hatch: 1.76, kaze: 1.76, coupe: 1.78, sedan: 1.82, station: 1.82 }[c.tipo] || c.W; // ancho real por tipo
   const G = carGeos(c.tipo, W), T = G.T;
@@ -2637,10 +2646,11 @@ function animarAuto(c, m, dt) {
   const k = Math.min(1, dt * 6);
   u.pitch += (Math.max(-0.05, Math.min(0.05, acc * 0.006)) - u.pitch) * k;   // frenar: baja la nariz
   u.roll += (Math.max(-0.06, Math.min(0.06, -lat * 0.006)) - u.roll) * k;    // curva: se inclina hacia afuera
-  u.chasis.rotation.set(u.roll, 0, u.pitch);
+  if (u.nuevo && c === player.car) { u.chasis.rotation.set(c.balanceo || 0, 0, c.cabeceo || 0); u.chasis.position.y = (u.y0 ?? (u.y0 = u.chasis.position.y)) + (c.suspY || 0) * 0.8; } // solo se mece la carrocería: las ruedas quedan en el suelo
+  else u.chasis.rotation.set(u.roll, 0, u.pitch);
   u.rot -= v * dt / (u.rr || 0.34);
   const st = Math.max(-1, Math.min(1, c.steerVis || 0));
-  for (const w of u.ruedas) { w.spin.rotation.z = u.rot; if (w.front) w.piv.rotation.y = -st * 0.45; }
+  for (const w of u.ruedas) { w.spin.rotation.z = u.rot; if (w.front) w.piv.rotation.y = -st * 0.45; if (c.manoB && !w.front) w.spin.rotation.z = u.rotB ?? (u.rotB = u.rot); } if (!c.manoB) u.rotB = undefined;
   if (u.balizas && c.balizaEstado) { // Carabineros: verde patrullaje · verde/rojo búsqueda · rojo persecución
     const E = c.balizaEstado, rap = E === "rojo" ? 110 : E === "mixto" ? 200 : 420, f = (performance.now() / rap | 0) % 2;
     if (u.balEst !== E) { u.balEst = E; const cA = E === "rojo" ? "#ff1a1a" : "#20ff50", cB = E === "verde" ? "#20ff50" : "#ff1a1a";
@@ -2648,7 +2658,7 @@ function animarAuto(c, m, dt) {
     const alto = E === "verde" ? 2.2 : 4; u.balizas[0].emissiveIntensity = f ? alto : 0.2; u.balizas[1].emissiveIntensity = f ? 0.2 : alto; }
   else if (u.balizas) { const on = c.sirena || c.balizaOn || (window.CLIMA && CLIMA.noche > 0.5), f = on && (performance.now() / 220 | 0) % 2; u.balizas[0].emissiveIntensity = on ? (f ? 4 : 0.2) : 0.4; u.balizas[1].emissiveIntensity = on ? (f ? 0.2 : 4) : 0.4; }
   // luces de freno
-  u.tailMat.emissiveIntensity = c.frenando ? 2.6 : 0.5;
+  u.tailMat.emissiveIntensity = c.frenando ? 2.6 : u.nuevo ? 0.12 + encN * 0.7 : 0.5;
 }
 
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -2792,14 +2802,18 @@ function render(dt) {
   const cpx = camera.position.x, cpz = camera.position.z;
   updatePolvo(); updateBaliza(); updateFuego(cpx, cpz);
   ARB_U.uT.value = performance.now() / 1000; if (typeof wind !== "undefined") { ARB_U.uW.value += (Math.min(1.6, wind.s / 18) - ARB_U.uW.value) * 0.05; ARB_U.uDir.value.set(Math.cos(wind.a), Math.sin(wind.a)); }
+  A3.inicio(encN); const cdx = camera.matrixWorld.elements, cfx = -cdx[8], cfz = -cdx[10];
   for (const c of cars) {
     const dc = Math.hypot(c.x - cpx, c.y - cpz);
+    if (dc < 420 && !c.camion) defTipo(c);
+    if (A3.instanciable(c)) { // autos comunes: instanciados (la malla propia, si tenía, se libera sola al final)
+      if (!c.sunk && dc < LEJOS_AUTO && (dc < 30 || (c.x - cpx) * cfx + (c.y - cpz) * cfz > -8)) A3.poner(c, dc, dt); continue; }
     let m = carMeshes.get(c);
     if (!m) { if (dc >= 420 || (c.camion && !camGeo[c.serv])) continue; m = carMesh(c); }
     if (m.userData.modV !== (c.modV || 0)) { scene.remove(m); liberar(m); carMeshes.delete(c); m = carMesh(c); }
     const u = m.userData; u.f = frameN;
     if (u.neon) u.neon.material.opacity = 0.35 + 0.65 * Math.min(1, encN * 1.5 + (window.CLIMA ? CLIMA.noche : 0));
-    const vis = !c.sunk && !(view === 2 && c === player.car) && dc < 420;
+    const vis = !c.sunk && !(view === 2 && c === player.car && !u.nuevo) && dc < 420;
     m.visible = vis; if (!vis) continue;
     const lod = dc < 55 ? 0 : dc < 170 ? 1 : 2, lucesOn = lod < 2 || encN > 0.01;
     if (u.lod !== lod) { u.lod = lod; for (const d of u.detalles) d.visible = lod === 0; for (const w of u.ruedas) w.piv.visible = lod < 2; }
@@ -2812,11 +2826,13 @@ function render(dt) {
     if (c.x !== u.lx || c.y !== u.ly || c.a !== u.la || c.cabeceo || c.balanceo || c.suspY) { u.lx = c.x; u.ly = c.y; u.la = c.a; // solo si se movió o se mece
       const fx2 = Math.cos(c.a) * 1.6, fz2 = Math.sin(c.a) * 1.6, sx2 = -fz2 * 0.55, sz2 = fx2 * 0.55;
       const hf = H(c.x + fx2, c.y + fz2), hb = H(c.x - fx2, c.y - fz2), hl = H(c.x + sx2, c.y + sz2), hr = H(c.x - sx2, c.y - sz2);
-      m.position.set(c.x, (hf + hb) / 2 + 0.075 + (c.suspY || 0), c.y); // 0,075 = espesor del asfalto dibujado // + rebote de la suspensión; cabeceo y balanceo por transferencia de peso
-      m.rotation.set(Math.atan2(hl - hr, 1.76) + (c.balanceo || 0), -c.a, Math.atan2(hf - hb, 3.2) + (c.cabeceo || 0), "YXZ"); }
+      m.position.set(c.x, (hf + hb) / 2 + 0.075 + (c.alza || 0) + (u.nuevo ? 0 : c.suspY || 0), c.y); // 0,075 = espesor del asfalto dibujado // + rebote de la suspensión; cabeceo y balanceo por transferencia de peso
+      m.rotation.set(Math.atan2(hr - hl, 1.76) + (c.ladeo || 0) + (u.nuevo ? 0 : c.balanceo || 0), -c.a, Math.atan2(hf - hb, 3.2) + (u.nuevo ? 0 : c.cabeceo || 0), "YXZ"); }
     if (c.dead && !u.quemado) { u.quemado = true; u.paint.color.set("#2a2724"); u.paint.metalness = 0; u.paint.roughness = 1; u.paint.clearcoat = 0; }
+    if (u.nuevo) A3.actualizar(c, m, view === 2);
     if (lod < 2) animarAuto(c, m, dt);
   }
+  A3.fin();
   for (const [c, m] of carMeshes) if (m.userData.f !== frameN) { scene.remove(m); liberar(m); carMeshes.delete(c); }
   // peatón jugador + peatones que huyen
   const onFoot = !player.car;
@@ -2896,7 +2912,7 @@ function render(dt) {
   const yaw = player.car ? player.car.a : look.yaw;
   const fx = Math.cos(yaw), fz = Math.sin(yaw);
   // plano cercano según la cámara: más lejos = más precisión de profundidad (evita que el piso parpadee a distancia)
-  { const nr = view === 1 ? (player.car ? 1.2 : 0.6) : 0.3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
+  { const nr = view === 1 ? (player.car ? 1.2 : 0.6) : player.car && A3.AUTOS[player.car.tipo] ? 0.12 : 0.3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
   if (window.TALLER_CAM && player.car) { // taller: cámara que gira alrededor del auto
     const TC = window.TALLER_CAM, c = player.car, a = c.a + TC.ang, gh = H(c.x, c.y);
     camPos.set(c.x + Math.cos(a) * TC.dist, gh + TC.h, c.y + Math.sin(a) * TC.dist); camera.position.copy(camPos);
@@ -2924,6 +2940,10 @@ function render(dt) {
     camera.position.set(f.x + ox, eyeY, f.y + oz);
     const p = look.pitch, cp = Math.cos(p);
     camera.lookAt(f.x + ox + fx * cp * 10, eyeY + Math.sin(p) * 10, f.y + oz + fz * cp * 10);
+    const mo = player.car && carMeshes.get(player.car), oj = mo && mo.userData.nuevo && A3.ojo(player.car);
+    if (oj) { // desde el asiento del conductor: la cámara va pegada al auto (se inclina con él) y se ve el tablero, el volante y el capó
+      mo.updateMatrixWorld(true); camera.position.set(oj[0], oj[1], oj[2]).applyMatrix4(mo.userData.chasis.matrixWorld);
+      mo.userData.chasis.getWorldQuaternion(camera.quaternion); camera.quaternion.multiply(_qC.setFromEuler(_eC.set(0, -Math.PI / 2 - (look.lado || 0), 0))).multiply(_qC.setFromEuler(_eC.set(look.pitch * 0.8 - 0.05, 0, 0))); }
     camPos.copy(camera.position);
   }
   // carteles cercanos

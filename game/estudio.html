@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf8"><title>Estudio de autos</title><style>body{margin:0;background:#888;overflow:hidden}</style>
+<!-- Banco de pruebas de carroceria.js: en la consola, poner("sedan", "#c8312b", x, z, giro, {abierta, nivel, conductor}); ver(x, y, z, tx, ty, tz, fov); limpiar() -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { crear, texturas } from "./carroceria.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 200);
+{ // entorno: cielo con horizonte claro y suelo oscuro
+  const e = new THREE.Scene(), g = new THREE.SphereGeometry(50, 48, 32), c = [], p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 50, q = new THREE.Color(y > 0 ? "#f4f7fa" : "#3c3f42"); if (y > 0) q.lerp(new THREE.Color("#2f62a8"), Math.min(1, y * 1.4)); c.push(q.r * 1.3, q.g * 1.3, q.b * 1.3); }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  s.environment = new THREE.PMREMGenerator(r).fromScene(e).texture; s.background = new THREE.Color("#a9bfd6");
+}
+const sol = new THREE.DirectionalLight("#fff1dc", 3); sol.position.set(6, 9, 7); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.camera.left = sol.shadow.camera.bottom = -14; sol.shadow.camera.right = sol.shadow.camera.top = 14; sol.shadow.normalBias = 0.02; s.add(sol);
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#55585c", roughness: 0.95 })); piso.receiveShadow = true; s.add(piso);
+const S = (o) => new THREE.MeshStandardMaterial(o), P = (o) => new THREE.MeshPhysicalMaterial(o);
+const TX = texturas(THREE), K = crear(THREE), M = {
+  negro: S({ color: "#17181a", roughness: 0.75 }), paso: S({ color: "#0a0a0b", roughness: 1 }), junta: S({ color: "#050506", roughness: 1 }), cromo: S({ color: "#d8dadd", metalness: 1, roughness: 0.15 }), espejo: S({ color: "#8899aa", metalness: 1, roughness: 0.05 }),
+  vidrio: P({ color: "#0c1216", roughness: 0.04, transparent: true, opacity: 0.62, envMapIntensity: 1.5 }), interior: S({ vertexColors: true, roughness: 0.9 }), conductor: S({ vertexColors: true, roughness: 0.8 }),
+  faro: P({ map: TX.faro, emissiveMap: TX.faroE, emissive: "#fff", emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 }), parrilla: S({ map: TX.parrilla, roughness: 0.4, metalness: 0.5 }), toma: S({ map: TX.toma, roughness: 0.8 }) };
+const pilotoDe = (t) => { const [a, b] = TX.piloto[TX.tipoPiloto(t)]; return P({ map: a, emissiveMap: b, emissive: "#fff", emissiveIntensity: 0.5, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.02 }); };
+const goma = S({ color: "#131314", roughness: 0.9 }), lla = S({ color: "#b9bdc2", metalness: 0.9, roughness: 0.3 });
+window.poner = (tipo, col, x, z, ry, op = {}) => {
+  const t0 = performance.now(), q = K.auto(tipo, op.nivel || 0), g = new THREE.Group(), p = P({ color: col, metalness: op.met ?? 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.04, vertexColors: true });
+  const geos = op.abierta ? q.base : q.G; let tri = 0;
+  for (const k in geos) { const m = new THREE.Mesh(geos[k], k === "pintura" ? p : k === "piloto" ? pilotoDe(tipo) : M[k] || M.negro); m.castShadow = k !== "vidrio"; m.receiveShadow = true; g.add(m); tri += geos[k].attributes.position.count / 3; }
+  if (op.abierta) { const d = new THREE.Group(); d.position.set(q.bisagra[0], 0, q.bisagra[1]); d.rotation.y = -op.abierta; for (const k in q.puerta) { const m = new THREE.Mesh(q.puerta[k], k === "pintura" ? p : k === "piloto" ? pilotoDe(tipo) : M[k] || M.negro); m.position.set(-q.bisagra[0], 0, -q.bisagra[1]); m.castShadow = true; d.add(m); } g.add(d); }
+  if (op.conductor !== false && q.conductor) g.add(new THREE.Mesh(q.conductor, M.conductor));
+  for (const sx of [1, -1]) for (const sz of [1, -1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(q.E.rr, q.E.rr, 0.21, 32).rotateX(Math.PI / 2), goma), l = new THREE.Mesh(new THREE.CylinderGeometry(q.E.rr * 0.66, q.E.rr * 0.66, 0.22, 24).rotateX(Math.PI / 2), lla); w.position.set(sx * q.E.wx, q.E.rr, sz * (q.E.W / 2 - 0.12)); l.position.copy(w.position); w.castShadow = true; g.add(w, l); }
+  g.position.set(x, 0, z); g.rotation.y = ry; s.add(g); return { tri, ms: Math.round(performance.now() - t0) };
+};
+window.limpiar = () => { for (const o of [...s.children]) if (o.isGroup) s.remove(o); };
+window.ver = (x, y, z, tx = 0, ty = 0.6, tz = 0, fov = 35) => { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); r.render(s, cam); };
+window.listo = true;
+</script>

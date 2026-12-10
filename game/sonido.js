@@ -128,15 +128,15 @@
     // motor
     if (c && !c.dead) {
       const v = Math.hypot(c.vx, c.vy), acel = keys.KeyW || keys.ArrowUp;
-      const marcha = Math.min(4, Math.floor(v / 9)), rel = (v - marcha * 9) / 9; // 5 marchas
+      const marcha = c.marchaN ? c.marchaN - 1 : Math.min(4, Math.floor(v / 9)), rel = c.rpm ? c.rpm / c.rpmMax : (v - marcha * 9) / 9; // rpm y marcha reales (fisica.js)
       if (marcha !== marchaAnt && acel) SND.marcha(); marchaAnt = marcha;
-      const rpm = 0.25 + rel * 0.75 + (acel ? 0.1 : 0);
+      const rpm = (c.rpm ? 0.1 + rel * 1.15 : 0.25 + rel * 0.75) + (acel ? 0.08 : 0);
       rampa(S.o1.frequency, 38 + rpm * 85 + marcha * 6); rampa(S.o2.frequency, (38 + rpm * 85 + marcha * 6) * 0.5);
       rampa(S.motorF.frequency, 350 + rpm * 900 + (acel ? 400 : 0));
       rampa(S.motorG.gain, view === 2 ? 0.16 : 0.11 + (acel ? 0.05 : 0));
       // derrape
       const fx = Math.cos(c.a), fy = Math.sin(c.a), lat = Math.abs(-fy * c.vx + fx * c.vy);
-      rampa(S.rueG.gain, lat > 3.5 && v > 6 ? Math.min(0.25, (lat - 3.5) * 0.05) : 0);
+      rampa(S.rueG.gain, c.derrape > 0 ? Math.min(0.25, 0.06 + c.derrape * 0.2) : lat > 3.5 && v > 6 ? Math.min(0.25, (lat - 3.5) * 0.05) : 0);
     } else { rampa(S.motorG.gain, 0); rampa(S.rueG.gain, 0); }
     // viento: más fuerte a pie, apagado dentro del auto
     const w = wind.s;

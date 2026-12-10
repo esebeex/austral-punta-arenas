@@ -83,7 +83,7 @@
   const cl = (v) => ({ n: "", p: 0, v, col: v });
   const CATS = [
     { n: "Reparar y lavar", ic: "🧰", items: [
-      { n: "Reparar carrocería y motor", accion: true, ops: [{ n: "Reparar", v: 1 }], precio: (c) => Math.round((100 - Math.max(0, c.hp)) * 350), hacer: (c) => { if (c.hp >= 99.5) return "El auto ya está impecable."; c.hp = 100; c.humo = 0; } },
+      { n: "Reparar carrocería y motor", accion: true, ops: [{ n: "Reparar", v: 1 }], precio: (c) => Math.round((100 - Math.max(0, c.hp)) * 350), hacer: (c) => { if (c.hp >= 99.5 && !(c.golpes && c.golpes.length) && !c.vidrioRoto) return "El auto ya está impecable."; c.hp = 100; c.humo = 0; c.golpes = []; c.vidrioRoto = false; c.modV = (c.modV || 0) + 1; } },
       { n: "Lavado completo (con cera)", accion: true, ops: [{ n: "Lavar", v: 1 }], precio: () => 4000, hacer: (c) => { c.sucio = 0; c.mod = c.mod || {}; } } ] },
     { n: "Rendimiento", ic: "⚙", items: [
       { n: "Motor", k: "motor", ops: NV("Etapa", 5, 50000, 30000) },

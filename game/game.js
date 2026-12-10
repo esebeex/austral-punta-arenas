@@ -594,30 +594,16 @@ function updateDriving(c, dt) {
   if (c.nitroOn) c.nitroCarga = Math.max(0, c.nitroCarga - dt * 34 / nit); else if (nit) c.nitroCarga = Math.min(100, c.nitroCarga + dt * 7);
   const PF = perfilAuto(c); if ((c.supT = (c.supT || 0) - dt) <= 0) { c.supT = 0.2; c.sup = superficieEn(c.x, c.y); }
   const SU = SUPERFICIES[c.sup] || SUPERFICIES.asfalto, CG = window.CLIMA ? CLIMA.grip : 1;
-  const MAX = PF.vmax * (c.sup === "asfalto" ? 1 : 0.8) * 36 * (0.4 + 0.6 * Math.max(0, c.hp) / 100) * (1 + 0.12 * mot) * (c.nitroOn ? 1.45 : 1) * (1 - 0.03 * ((c.mod && c.mod.blindaje) || 0));
-  const vf0 = vf; // para la transferencia de peso (aceleración longitudinal)
-  if (thr) vf += (vf < 0 ? 18 : 10 * PF.acel * (1 + 0.25 * mot) * (1 - Math.max(0, vf) / MAX) * Math.min(1, 0.45 + 0.55 * SU.agarre * CG)) * dt; // en ripio/hielo patina al salir
-  if (c.nitroOn) { vf += 16 * dt; if (window.SND && Math.random() < dt * 6) SND.chirrido && SND.chirrido(0.1); }
-  if (brk) vf -= (vf > 0.5 ? 16 * PF.freno * SU.freno * (0.55 + 0.45 * CG) : 6) * dt;
-  if (SU.rodadura) vf -= Math.sign(vf) * Math.min(Math.abs(vf), SU.rodadura * (0.3 + Math.abs(vf) / 30) * dt);
-  if (brk && vf < -10) vf = -10;
-  if (!thr && !brk) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 2.2 * dt);
-  if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 7 * dt);
-  const slope = (heightAt(c.x + fx * 2, c.y + fy * 2) - heightAt(c.x - fx * 2, c.y - fy * 2)) / 4;
-  vf -= 9.8 * Math.max(-0.3, Math.min(0.3, slope)) * 0.7 * dt; c.slope = slope;
-  c.steerVis = (c.steerVis || 0) + (steer - (c.steerVis || 0)) * Math.min(1, dt * 8);
-  c.frenando = (brk && vf > 0.5) || hb;
-  const grip = (hb ? 1.2 : 9) * CG * SU.agarre * PF.agarre;
-  vs *= Math.exp(-grip * dt);
-  const turn = steer * Math.max(-1, Math.min(1, vf / 5)) * (2.3 - 1.0 * Math.min(1, Math.abs(vf) / MAX)) * (hb ? 1.4 : 1) * PF.giro;
-  c.av += (turn - c.av) * Math.min(1, dt * 10 / PF.masa); // los pesados tardan más en responder al volante
-  suspension(c, (vf - vf0) / Math.max(dt, 1e-3), vf * c.av, Math.abs(vf), SU, PF, dt);
+  const slope = (heightAt(c.x + fx * 2, c.y + fy * 2) - heightAt(c.x - fx * 2, c.y - fy * 2)) / 4; c.slope = slope;
+  if (c.nitroOn && window.SND && Math.random() < dt * 6) SND.chirrido && SND.chirrido(0.1);
+  const R = FISICA.mover(c, { acel: thr, freno: brk, volante: steer, mano: hb, nitro: c.nitroOn, agarre: CG * SU.agarre, rodadura: SU.rodadura, teclado: !pd || (!pd.r2 && !pd.l2) }, dt); // fisica.js
+  vf = R.u; vs = R.w;
+  suspension(c, R.ax, vf * c.av, Math.abs(vf), SU, PF, dt);
   if (SU.polvo && Math.abs(vf) > 7 && Math.random() < dt * 14 * SU.polvo) parts.push({ x: c.x - fx * 2.1 + (Math.random() - 0.5), y: c.y - fy * 2.1 + (Math.random() - 0.5), life: 1.1, kind: "humo", polvo: true });
   c.a += c.av * dt;
-  c.vx = fx * vf + sx * vs; c.vy = fy * vf + sy * vs;
   // viento lateral leve
   c.vx += Math.cos(wind.a) * wind.s * 0.012 * dt; c.vy += Math.sin(wind.a) * wind.s * 0.012 * dt;
-  if (Math.abs(vs) > 4 && Math.abs(vf) > 6) parts.push({ x: c.x - fx * 1.8, y: c.y - fy * 1.8, life: 0.8, kind: "humo" });
+  if (c.derrape > 0.35 && Math.random() < 0.7) parts.push({ x: c.x - fx * 1.8, y: c.y - fy * 1.8, life: 0.8, kind: "humo" });
   c.x += c.vx * dt; c.y += c.vy * dt;
   carCollide(c);
   look.yaw = c.a;
@@ -628,7 +614,7 @@ function updateDriving(c, dt) {
 // (lomos de toro, baches, calamina del ripio). vista3d.js los suma a la carrocería; mando.js puede vibrar con c.golpeSusp.
 function suspension(c, aLong, aLat, vel, SU, PF, dt) {
   const k = 60 / PF.masa, amort = 2 * Math.sqrt(k) * 0.55;
-  const objC = Math.max(-0.065, Math.min(0.065, -aLong * 0.0065 * PF.cabeceo)), objB = Math.max(-0.09, Math.min(0.09, aLat * 0.0035 * PF.balanceo));
+  const objC = Math.max(-0.065, Math.min(0.065, aLong * 0.0052 * PF.cabeceo)), objB = Math.max(-0.09, Math.min(0.09, -aLat * 0.0062 * PF.balanceo));
   c.cabV = (c.cabV || 0) + ((objC - (c.cabeceo || 0)) * k - (c.cabV || 0) * amort) * dt; c.cabeceo = (c.cabeceo || 0) + c.cabV * dt;
   c.balV = (c.balV || 0) + ((objB - (c.balanceo || 0)) * k - (c.balV || 0) * amort) * dt; c.balanceo = (c.balanceo || 0) + c.balV * dt;
   // rebote: excitación por calamina/baches según velocidad + lomos de toro (window.LOMOS)
@@ -660,24 +646,25 @@ function carCollide(c) {
     if (vn < 0) {
       c.vx -= h[2] * vn * 1.35; c.vy -= h[3] * vn * 1.35;
       c.vx *= 0.8; c.vy *= 0.8;
-      if (-vn > 6) damage(c, (-vn - 6) * 3);
+      c.av = Math.max(-3, Math.min(3, (c.av || 0) + (fx * h[3] - fy * h[2]) * o * -vn * 0.12)); // el golpe fuera del centro lo hace girar
+      if (-vn > 2.5) { FISICA.golpe(c, px - h[2], py - h[3], h[2], h[3], -vn); if (c === player.car && window.SND && -vn <= 6) SND.choque(-vn * 2); }
+      if (-vn > 5) damage(c, (-vn - 5) * 2.6);
     }
   }
   if (window.POSTES && (c === player.car || c.stun > 0 || !c.npc)) chocarPostes(c);
   for (const o of cars) {
     if (o === c || o.sunk) continue;
     if (Math.abs(c.x - o.x) > 14 || Math.abs(c.y - o.y) > 14) continue;
-    const [dx, dy] = sepAutos(c, o), d = Math.hypot(dx, dy), Rm = c.L > 6 || o.L > 6 ? 2.5 : 3.4; // con camión: ancho real
-    if (d < Rm && d > 0.01) {
-      const nx = dx / d, ny = dy / d, pen = Rm - d, kc = o.L > 6 && c.L <= 6 ? 0.95 : c.L > 6 && o.L <= 6 ? 0.1 : 0.6; // el pesado casi no se mueve
-      c.x += nx * pen * kc; c.y += ny * pen * kc;
-      o.x -= nx * pen * (1 - kc); o.y -= ny * pen * (1 - kc);
-      const rv = (c.vx - o.vx) * nx + (c.vy - o.vy) * ny;
+    const K = FISICA.contacto(c, o); // rectángulos reales: se puede pasar al lado de un auto estacionado sin tocarlo
+    if (K) {
+      const nx = K.nx, ny = K.ny, kc = o.npc || !o.parked ? 1 / (1 + FISICA.masa(c) / FISICA.masa(o)) : Math.min(0.9, 1.5 / (1.5 + FISICA.masa(c) / FISICA.masa(o)));
+      c.x += nx * K.pen * kc; c.y += ny * K.pen * kc; o.x -= nx * K.pen * (1 - kc); o.y -= ny * K.pen * (1 - kc);
+      const rv = -FISICA.rebote(c, o, K);
       if (rv < 0) {
-        const kv = c.L > 6 && o.L <= 6 ? 0.22 : 0.8; c.vx -= nx * rv * kv; c.vy -= ny * rv * kv; // el camión conserva casi toda su velocidad
-        if (!o.npc) { o.vx += nx * rv * 0.6; o.vy += ny * rv * 0.6; }
-        else { o.vx += nx * rv * 0.75; o.vy += ny * rv * 0.75; o.av = (o.av || 0) + (Math.random() - 0.5) * Math.min(3, -rv * 0.25); o.stun = Math.max(o.stun || 0, 0.9); } // el NPC sale empujado y queda deslizándose
-        if (-rv > 5) { damage(c, -rv * 1.5); damage(o, -rv * 2.5); if (o.npc) o.stun = 3; if (c.npc) c.stun = Math.max(c.stun || 0, 3);
+        if (o.npc) o.stun = Math.max(o.stun || 0, 0.9); // el NPC sale empujado y queda deslizándose
+        if (-rv > 2.5) { FISICA.golpe(c, K.px, K.py, nx, ny, -rv * 0.8); FISICA.golpe(o, K.px, K.py, -nx, -ny, -rv * 0.8); if (o.estac && !o.alarmaT && window.ROBO) ROBO.alarma(o); }
+        if (-rv > 2 && -rv <= 5 && c === player.car && window.SND) SND.choque(-rv * 2);
+        if (-rv > 5) { damage(c, (-rv - 3) * 1.6); damage(o, (-rv - 3) * 2.2); if (o.npc) o.stun = 3; if (c.npc) c.stun = Math.max(c.stun || 0, 3);
           if (window.SND && c !== player.car && o !== player.car && Math.hypot(c.x - (player.car || player).x, c.y - (player.car || player).y) < 90) SND.choque(-rv * 2);
           if (c === player.car && o.npc && window.CHOQUES) CHOQUES.choque(o, -rv); }
         else if (-rv > 1.2 && c === player.car && o.npc && window.CHOQUES && CHOQUES.roce) CHOQUES.roce(o, -rv); // roce: bocina y reclamo
@@ -718,7 +705,7 @@ function npcChoques(focus) {
     const nx = dx / d, ny = dy / d;
     const rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
     if (rv < -3.5 && !(a.stun > 0 && b.stun > 0)) { // choque de verdad
-      const imp = -rv;
+      const imp = -rv, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; FISICA.golpe(a, mx, my, nx, ny, imp); FISICA.golpe(b, mx, my, -nx, -ny, imp);
       a.vx -= nx * rv * 0.5; a.vy -= ny * rv * 0.5; b.vx += nx * rv * 0.5; b.vy += ny * rv * 0.5;
       a.av = (Math.random() - 0.5) * imp * 0.3; b.av = (Math.random() - 0.5) * imp * 0.3;
       a.stun = Math.max(a.stun || 0, 2.5 + imp * 0.15); b.stun = Math.max(b.stun || 0, 2.5 + imp * 0.15);
@@ -742,7 +729,7 @@ function damage(c, n) {
 function updateParked(c, dt) { // autos sueltos (estacionados o abandonados con inercia)
   if (c === player.car || c.npc) return;
   const k = Math.exp(-3 * dt); c.vx *= k; c.vy *= k;
-  if (c.sunk) return;
+  if (c.sunk) return; if (c.av) { c.a += c.av * dt; c.av *= Math.exp(-3.5 * dt); if (Math.abs(c.av) < 0.01) c.av = 0; }
   if (Math.abs(c.vx) + Math.abs(c.vy) > 0.05) {
     c.x += c.vx * dt; c.y += c.vy * dt; carCollide(c);
     if (alAgua(c.x, c.y) || enRio(c.x, c.y)) { c.dead = true; c.sunk = true; c.vx = c.vy = 0; } // empujado al agua: se hunde
@@ -1201,7 +1188,7 @@ function frame(now) {
   if (miniT <= 0) { miniT = 0.1; drawMini(focus.x, focus.y, player.car ? player.car.a : player.a); }
   const kmh = Math.round(spd * 3.6);
   const pc = player.car, nitroHud = pc && pc.mod && pc.mod.nitro ? `Nitro <span style="display:inline-block;width:80px;height:8px;background:#0008;vertical-align:middle;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${pc.nitroCarga | 0}%;background:${pc.nitroOn ? "#7fe0ff" : "#2a8ad8"}"></span></span><br>` : "";
-  $hud.innerHTML = (window.VIDA ? VIDA.hud() : "") + (player.car ? `<span class="v">${kmh}</span> km/h<br>Auto: ${Math.max(0, Math.round(player.car.hp))}%${pc.mod && pc.mod.blindaje ? " 🛡" + pc.mod.blindaje : ""}<br>${nitroHud}` : "A pie<br>")
+  $hud.innerHTML = (window.VIDA ? VIDA.hud() : "") + (player.car ? `<span class="v">${kmh}</span> km/h${pc.rpm ? ` <small style="opacity:.8">${pc.reversa ? "R" : "D" + (pc.marchaN || 1)} · ${Math.round(pc.rpm / 100) * 100} rpm</small>` : ""}<br>Auto: ${Math.max(0, Math.round(player.car.hp))}%${pc.mod && pc.mod.blindaje ? " 🛡" + pc.mod.blindaje : ""}<br>${nitroHud}` : "A pie<br>")
     + `Viento: ${Math.round(wind.s * 3.6)} km/h ${wind.s > 15 ? "⚠ ráfagas" : ""}<br>Altura: ${Math.round(heightAt(focus.x, focus.y))} m`
     + (player.car && Math.abs(player.car.slope || 0) > 0.03 ? ` · ${player.car.slope > 0 ? "subida" : "bajada"} ${Math.round(Math.abs(player.car.slope) * 100)}%` : "");
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $msg.style.opacity = 0; }
