@@ -10,7 +10,7 @@
 //     avisan a Carabineros mucho más rápido que un transeúnte.
 "use strict";
 (() => {
-  const CFG = { ventanaAvist: 28, maxAvist: 3, tAprobar: 3, velExceso: 19.5, velGrave: 27 };
+  const CFG = { ventanaAvist: 28, maxAvist: 3, tAprobar: 4.5, velExceso: 19.5, velGrave: 27 };
   const D = window.TRANSITO && TRANSITO.DIALOGOS;
   if (D) Object.assign(D, {
     rajao: ["¡Vai rajao!", "¡Oye, vai rajao, weón!", "¡Más despacio po!", "¡Te creí de carrera!", "¡Bájale, que hay niños!", "¡Ya po, tranquilo!", "¡Se te va a acabar la calle!", "¡Pa' dónde vai tan apurao!"],
@@ -154,7 +154,8 @@
   let ctrl = null, azarT = 90 + Math.random() * 60, fijoT = 8;
 
   function libre(x, y, r) { return !collideWorld(x, y, r) && !inSea(x, y); }
-  function crearControl(pt, azar) {
+  function crearControl(pt, azar) { if (window.ESTACIONADOS) ESTACIONADOS.quitar(pt.x, pt.y, 24); // libera la orilla
+   
     const r = pt.r, a = r.p[pt.i], b = r.p[pt.i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, nx = -dy, ny = dx, hw = (r.w || 8) / 2;
     const cx = pt.x, cy = pt.y, ang = Math.atan2(dy, dx);
@@ -225,7 +226,13 @@
       if (v < 1.2) { C.t += dt; if ((C.t * 2 | 0) !== ((C.t - dt) * 2 | 0)) sub(`🚧 Fiscalizando… <b class="am">${Math.max(0, Math.ceil(CFG.tAprobar - C.t))} s</b>`, 1); }
       else if (C.t > 0.4) { C.t = 0; sub(`<b class="az">Carabineros:</b> "¡Deténgase completamente!"`, 2); }
       if (C.choco) { fallar(false); return; }
-      if (C.t >= CFG.tAprobar) { C.estado = "ok"; decir(C.gente[0], "aprobado", "Carabineros", true); flash("FISCALIZACIÓN APROBADA", "#9fe07a"); }
+      if (C.t >= 1 && !C.placa) { C.placa = true; sub(`<b class="az">Carabineros:</b> "Licencia, padrón y seguro obligatorio. Voy a revisar la patente <b class="am">${pc.patente || ""}</b>."`, 2.5); }
+      if (C.t >= CFG.tAprobar) { // encargo por robo, señales de robo y estado del auto
+        const gol = pc.golpes || [], foco = gol.some(g => Math.abs(g.x) > 1.2 && g.f > 0.35), noche = window.CLIMA && CLIMA.noche > 0.4;
+        if (pc.robado && (pc.encargo || Math.random() < (pc.vidrioRoto ? 0.85 : 0.3))) { fallar(true); sub(`<b class="az">Carabineros:</b> "¡Este vehículo ${pc.encargo ? "tiene encargo por robo" : pc.vidrioRoto ? "tiene el vidrio quebrado y el puente hecho" : "no está a su nombre"}! ¡Bájese con las manos arriba!"`, 4); return; }
+        C.estado = "ok"; const faltas = []; if (foco) faltas.push(["foco quebrado", noche ? 45000 : 25000]); if (pc.vidrioRoto) faltas.push(["vidrio quebrado", 20000]); if (pc.mod && pc.mod.polar && pc.mod.polar !== 1) faltas.push(["vidrios polarizados", 35000]);
+        if (faltas.length) { const tot = Math.max(0, Math.min(dinero, faltas.reduce((q, x) => q + x[1], 0))); dinero -= tot; flash("PARTE EMPADRONADO", "#ffb347"); sub(`<b class="az">Carabineros:</b> "Le voy a cursar un parte por ${faltas.map(x => x[0]).join(" y ")}." <b class="am">-$${tot.toLocaleString("es-CL")}</b>`, 5); }
+        else { decir(C.gente[0], "aprobado", "Carabineros", true); flash("FISCALIZACIÓN APROBADA", "#9fe07a"); } }
     } else if (C.entro && d > 16) fallar(v > CFG.velGrave); // pasaste de largo o te arrancaste
     else if (!C.entro && d < 30 && v > CFG.velGrave && Math.abs((f.x - C.x) * C.nx + (f.y - C.y) * C.ny) < 10) { C.entro = true; } // pasada a toda velocidad: cuenta como entrar
   }

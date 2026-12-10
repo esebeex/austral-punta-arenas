@@ -454,3 +454,15 @@ Cada iteración: 1 lugar real investigado con fotos/Street View + mejoras de rea
 - Choques y distancia de seguimiento según el largo (`sepAutos`, `extL`); cámara más atrás en vehículos largos.
 - Pasto: todas las matas se revisan contra la calzada (+0,6 s de carga); antes solo el 15 %.
 - PENDIENTE: fps en MEDIOS (plaza 29); modelar con Sculta micro, furgón, Porter y ambulancia al nivel de los camiones; incendios como evento al azar.
+
+## 2026-12-10 · Autos realistas, física, estacionados, abolladuras y robo con puerta
+Pedido: autos más realistas y manejo realista primero; muchos autos estacionados; después controles, choques que abollen y robos abriendo la puerta.
+- `game/carroceria.js`: genera la carrocería como superficie continua (11 modelos en `AUTOS`, ópticas en `OPT`), con interior, conductor, volante y puerta aparte. Banco de pruebas: `game/estudio.html` (consola: `poner`, `ver`, `limpiar`).
+- `game/autos3d.js`: autos comunes instanciados (2 niveles) y malla propia para el tuyo, servicios, tuneados, abollados o con la puerta abierta. Libreas y tuning rehechos sobre la curva. Primera persona dentro del auto con tablero y volante que funcionan.
+- `game/fisica.js`: dos ejes con neumáticos, motor, caja automática, transferencia de peso, ABS y control de estabilidad. Fichas por modelo en `F`. Choques como rectángulos reales con masas y giro. Probado sin navegador: sedán 0-100 en 10,6 s, frenado 100-0 en 48 m, radio 21 m a 50 km/h.
+- `game/estacionados.js`: cupos fijos por calle (densidad `DENS`), hasta 190 autos cerca; medio subidos a la vereda en calles angostas de doble sentido.
+- `game/robo.js`: caminar a la puerta, abrir, sacar al conductor (o que arranque), forzar la chapa (F) o quebrar el vidrio (G), puente, alarma. La víctima denuncia y el auto queda con encargo.
+- `game/fiscaliza.js`: el control revisa la patente (encargo por robo), focos, vidrio y polarizado; cursa partes.
+- Corregido: los autos se inclinaban al revés en cerros, frenadas y curvas.
+- Rendimiento en MEDIA: 28-31 fps en la plaza con 190 estacionados y 70 en tráfico (antes ~29 sin estacionados).
+Falta: micro, furgones de reparto, Porter y ambulancia siguen con el modelo antiguo y sin puerta; los espejos no reflejan de verdad; con mando, forzar la chapa avanza solo (no probado).

@@ -75,7 +75,7 @@ export function crearAutos(D) {
     const t = c.tipo, Q = modelo(t), m = pose(c), cerca = dc < CERCA, andando = !c.parked && (c.npc || Math.abs(c.vx) + Math.abs(c.vy) > 0.1); _c.set(c.col);
     if (cerca) { const g = Q.todo;
       mete(lote(t + "|p", g.pintura, pinturaI, { sombra: 1, color: 1 }), m, _c); mete(lote(t + "|o", g.oscuro, M.oscuro, { sombra: 1 }), m); mete(lote(t + "|c", g.cromo, M.cromo), m); mete(lote(t + "|v", g.vidrio, M.vidrio, { vidrio: 1 }), m);
-      mete(lote(t + "|g", g.parrilla, M.parrilla), m); mete(lote(t + "|t", g.toma, M.toma), m); mete(lote(t + "|f", g.faro, M.faro), m); mete(lote(t + "|r", g.piloto, pilI[TX.tipoPiloto(t)]), m); if (c.npc) mete(lote(t + "|d", Q.conductor, M.oscuro), m);
+      mete(lote(t + "|g", g.parrilla, M.parrilla), m); mete(lote(t + "|t", g.toma, M.toma), m); mete(lote(t + "|f", g.faro, M.faro), m); mete(lote(t + "|r", g.piloto, pilI[TX.tipoPiloto(t)]), m); if (c.npc || c.conChofer) mete(lote(t + "|d", Q.conductor, M.oscuro), m);
       // ruedas: giran y doblan
       const v = (c.vx || 0) * Math.cos(c.a) + (c.vy || 0) * Math.sin(c.a); c._rot = (c._rot || 0) - (v * dt) / Q.rr; const st = Math.max(-1, Math.min(1, c.steerVis || 0)) * 0.45, ks = Q.rr / 0.34, acero = D.acero(c), LR = lote("rim" + (acero ? 1 : 0), acero ? D.rimGeos.acero : D.rimGeos.aleacion, D.rimMat), LT = lote("goma", D.tireGeo, D.tireMat, { sombra: 1 });
       for (let i = 0; i < 4; i++) { const sx = i < 2 ? 1 : -1, sz = i % 2 ? -1 : 1; giro.makeRotationY((sx > 0 ? -st : 0)); rueM.makeRotationZ(c._rot); giro.multiply(rueM); if (sz < 0) giro.multiply(rueM.makeRotationY(Math.PI)); giro.multiply(esc.makeScale(ks, ks, ks)); giro.setPosition(sx * Q.wx, Q.rr, sz * (Q.W / 2 - 0.125)); _m.multiplyMatrices(m, giro); mete(LT, _m); mete(LR, _m); }
@@ -171,8 +171,9 @@ export function crearAutos(D) {
     if (solo) u.interior(); if (u.forro) { for (const f of u.forro) f.visible = solo; u.reloj.p.visible = solo; if (solo && u.forro[0].geometry !== u.piezas.pintura.geometry) u.forro[0].geometry = u.piezas.pintura.geometry; if (solo && ++u.reloj.n % 4 === 0) reloj(c, u.reloj); }
     const ab = c.puerta || 0; if (ab > 0.001) { u.abrir(); if (u.nGB < G.length) { const nv = G.slice(u.nGB); for (const k in u.piezasB) hundir(u.piezasB[k], nv, k); for (const k in u.piezasP) hundir(u.piezasP[k], nv, k); u.nGB = G.length; } u.puertaG.rotation.y = -ab * 1.15; if (c.vidrioRoto) u.piezasP.vidrio.visible = false; }
     if (u.puertaG) { u.todo.visible = ab <= 0.001 && !c.vidrioRoto; u.baseG.visible = u.puertaG.visible = !u.todo.visible; } else if (c.vidrioRoto) { u.abrir(); u.piezasP.vidrio.visible = false; u.todo.visible = false; }
-    u.conductor.visible = !solo && u.lod === 0 && !c.dead && (c.npc || c === player.car); const vg = solo ? M.claro : c.dead ? M.oscuro : u.vid; for (const r of [u.piezas, u.piezasB, u.piezasP]) if (r && r.vidrio && r.vidrio.material !== vg) r.vidrio.material = vg;
+    u.conductor.visible = !solo && u.lod === 0 && !c.dead && (c.npc || c.conChofer || c === player.car); const vg = solo ? M.claro : c.dead ? M.oscuro : u.vid; for (const r of [u.piezas, u.piezasB, u.piezasP]) if (r && r.vidrio && r.vidrio.material !== vg) r.vidrio.material = vg;
     const enc = ENC > 0.05 && !c.parked && !c.dead; if (u.focoMat !== M.faroRoto && u.focoMat !== M.faroLed) { const f = enc ? M.faroEnc : M.faro; if (u.focoMat !== f) { u.focoMat = f; u.focoMe.material = f; } }
+    if (c.alarmaT > 0 && !c.frenando) { const on = (performance.now() / 350 | 0) % 2; u.alT = 1; u.tailMat.emissive.set(on ? "#ffffff" : "#000000"); if (u.focoMat !== M.faroRoto) u.focoMe.material = on ? M.faroLed : M.faro; } else if (u.alT) { u.alT = 0; u.tailMat.emissive.set("#ffffff"); u.focoMe.material = u.focoMat; }
     if (u.piezasB && u.piezasB.faro) u.piezasB.faro.material = u.focoMat;
   }
   function reloj(c, R) { // velocímetro y tacómetro con agujas

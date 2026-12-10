@@ -80,6 +80,9 @@
     golpe() { golpeRuido(0.12, 0.5, 400); tono(120, 0.12, "sine", 0.4, 60); },
     splash() { golpeRuido(1.2, 0.7, 1200); golpeRuido(0.6, 0.5, 300); },
     gaviota() { const f = 1400 + Math.random() * 600; tono(f, 0.25, "sawtooth", 0.035, f * 0.7); tono(f * 1.05, 0.3, "sawtooth", 0.03, f * 0.65, 0.3); },
+    puerta(abre) { golpeRuido(abre ? 0.05 : 0.09, abre ? 0.2 : 0.45, abre ? 1800 : 500); if (!abre) tono(85, 0.09, "sine", 0.35, 50); },
+    vidrio() { for (let i = 0; i < 5; i++) tono(2600 + Math.random() * 2600, 0.12, "triangle", 0.1, null, i * 0.03); golpeRuido(0.3, 0.6, 5200); },
+    alarmaAuto(v = 1) { tono(780, 0.3, "square", 0.1 * v, 1250); tono(1250, 0.3, "square", 0.1 * v, 780, 0.32); },
     marcha() { tono(150, 0.08, "sine", 0.12, 90); },
     sirena: () => sirV, // volumen actual de la sirena (0 = no se oye), para depurar
     _ctx: () => A, _master: () => master, _ruido: () => S.ruidoBuf,

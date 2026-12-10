@@ -89,3 +89,9 @@ nunca en el navegador ni en el repo.
 - Z hacia arriba, metros, frente hacia +X. Las listas solo aceptan `range()`; para posiciones sueltas usar `at=[(x,y,z), ...]`.
 - Integración: copiar el .glb a `game/modelos/vehiculos/` y agregarlo a `CAMION` en `vista3d.js`. Se fusiona por NOMBRE de material (`pintura`, `vidrio`, `negro`, `cromo`, `foco`, `tras`, `balA`, `balB`, `aluminio`...); las piezas con material `goma` son solo de la vista previa (las ruedas las pone el juego).
 - Ojo con 0.4.6: no existe `%` ni `rings=` en `torus`, aunque la skill los mencione.
+
+## Autos (desde 2026-12-10)
+- Modelos: `game/carroceria.js` (medidas reales por tipo). Dibujo: `game/autos3d.js`. Manejo y choques: `game/fisica.js`. Estacionados: `game/estacionados.js`. Subir/robar: `game/robo.js`.
+- Para ajustar una forma usa `game/estudio.html`, no el juego. Una normal nula o un NaN en la geometría deja un cuadrado negro en pantalla (lo esparce el bloom).
+- En `fisica.js` la velocidad se devuelve con el rumbo nuevo: quien llama debe hacer `c.a += c.av * dt`.
+- Campos del auto: `golpes`, `puerta`, `cerrado`, `vidrioRoto`, `alarmaT`, `puenteT`, `robado`, `encargo`, `estac`. Reparar = `golpes = []` y subir `modV`.

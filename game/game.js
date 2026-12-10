@@ -324,7 +324,7 @@ function placeStartCar() {
 }
 
 // tráfico
-const NPC_MAX = 55;
+const NPC_MAX = 70;
 function spawnNPC(near) {
   for (let tries = 0; tries < 40; tries++) {
     const i = Math.random() * GN.length | 0;
@@ -514,6 +514,7 @@ function respawn(t) {
   if (!cars.some(c => !c.npc && !c.dead && Math.hypot(c.x - START.x, c.y - START.y) < 60)) placeStartCar();
 }
 function updatePlayer(dt) {
+  if (window.ROBO) { ROBO.mundo(dt); if (ROBO.frame(dt)) { if (player.car) updateDriving(player.car, dt); return; } } // subiendo, bajando o forzando una puerta (robo.js)
   if (player.car) return updateDriving(player.car, dt);
   let mx = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
   let my = (K("KeyS", "ArrowDown") ? 1 : 0) - (K("KeyW", "ArrowUp") ? 1 : 0);
@@ -541,8 +542,9 @@ function updatePlayer(dt) {
   player.y += (my * run + Math.sin(wind.a) * ws) * dt;
   const h = collideWorld(player.x, player.y, 0.45); if (h) { player.x += h[0]; player.y += h[1]; }
   for (const c of cars) { // no atravesar autos
-    const dx = player.x - c.x, dy = player.y - c.y, d = Math.hypot(dx, dy);
-    if (d < 1.8 && d > 0) { player.x = c.x + dx / d * 1.8; player.y = c.y + dy / d * 1.8; }
+    const dx = player.x - c.x, dy = player.y - c.y; if (dx * dx + dy * dy > 64) continue; // rectángulo real del auto + 0,35 m de cuerpo
+    const [l, w, o] = FISICA.medidas(c), ca = Math.cos(c.a), sa = Math.sin(c.a), lx = dx * ca + dy * sa - o, lz = -dx * sa + dy * ca, px = l + 0.35 - Math.abs(lx), pz = w + 0.35 - Math.abs(lz);
+    if (px > 0 && pz > 0) { if (px < pz) { const k = Math.sign(lx || 1) * px; player.x += ca * k; player.y += sa * k; } else { const k = Math.sign(lz || 1) * pz; player.x -= sa * k; player.y += ca * k; } }
   }
   if (alAgua(player.x, player.y)) respawn("¡AL ESTRECHO!");
   else if (player.jz < 0.25) { const rv = enRio(player.x, player.y); if (rv) respawn("¡AL " + (rv.n || "RÍO").toUpperCase() + "!"); }
@@ -581,10 +583,11 @@ window.superficieEn = superficieEn;
 function updateDriving(c, dt) {
   if (c.dead) return;
   const pd = PADV();
-  const thr = Math.max(K("KeyW", "ArrowUp") ? 1 : 0, pd ? pd.r2 : 0), brk = Math.max(K("KeyS", "ArrowDown") ? 1 : 0, pd ? pd.l2 : 0);
+  let thr = Math.max(K("KeyW", "ArrowUp") ? 1 : 0, pd ? pd.r2 : 0), brk = Math.max(K("KeyS", "ArrowDown") ? 1 : 0, pd ? pd.l2 : 0);
   let steer = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
   if (pd && !steer && Math.abs(pd.lx) > 0.1) steer = Math.sign(pd.lx) * Math.min(1, ((Math.abs(pd.lx) - 0.1) / 0.9) ** 1.5); // curva suave: fino al centro
-  const hb = K("Space");
+  const hb = K("Space") || (window.ROBO && ROBO.paso && ROBO.paso.f === "bajar");
+  if (window.ROBO && (ROBO.partiendo(c, dt) || (ROBO.paso && ROBO.paso.f === "bajar"))) thr = brk = 0; // sin motor hasta terminar el puente
   const fx = Math.cos(c.a), fy = Math.sin(c.a), sx = -fy, sy = fx;
   let vf = c.vx * fx + c.vy * fy, vs = c.vx * sx + c.vy * sy;
   const mot = (c.mod && c.mod.motor) || 0; // tuning: motor preparado (+12 % velocidad, +25 % aceleración por nivel)

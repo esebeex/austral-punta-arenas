@@ -51,7 +51,7 @@ window.gente = gente;
 const CAMINABLE = new Set(["residential", "tertiary", "secondary", "primary", "living_street", "unclassified", "pedestrian"]);
 function puntoVereda(r, i, t, side) {
   const [ax, ay] = r.p[i], [bx, by] = r.p[i + 1], L = Math.hypot(bx - ax, by - ay) || 1;
-  const ux = (bx - ax) / L, uy = (by - ay) / L, off = r.w / 2 + 1.5;
+  const ux = (bx - ax) / L, uy = (by - ay) / L, off = r.w / 2 + 2.3; // por el lado de las casas: los autos estacionados se suben a la solera
   return [ax + ux * t - uy * off * side, ay + uy * t + ux * off * side, Math.atan2(uy, ux), L];
 }
 function spawnPeaton(cerca, dmin = 60, dmax = 220) {
