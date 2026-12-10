@@ -486,7 +486,7 @@ function tinte(col, fuerza = 0.5, dur = 0.9) { if (!$tinte) return;
   $tinte.style.transition = "none"; $tinte.style.background = `radial-gradient(ellipse at center, transparent 36%, ${col} 100%)`; $tinte.style.opacity = fuerza;
   void $tinte.offsetWidth; $tinte.style.transition = `opacity ${dur}s ease-out`; $tinte.style.opacity = 0; }
 window.tinte = tinte;
-const TINTES = [[/CUIDADO/, "#ff1a1a", 0.6, 0.9, false], [/CARABINEROS|DENUNCIADO|RECONOCIERON|DETENIDO/, "#18d860", 0.8, 1.6, true],
+const TINTES = [[/CUIDADO/, "#ff1a1a", 0.6, 0.9, false], [/CARABINEROS|DENUNCIADO|RECONOCIERON|DETENIDO|VIERON/, "#18d860", 0.8, 1.6, true],
   [/DESTRUIDO|HOSPITALIZADO|ROBADO|PERDISTE LA/, "#ff1a1a", 0.55, 1.3, true], [/LOS PERDISTE/, "#e8f4ff", 0.35, 1.6, true]];
 function flash(t, col = "#ff4a3a") { const T = TINTES.find(x => x[0].test(t));
   if (T) { tinte(T[1], T[2], T[3]); if (!T[4]) return; if (T[1] === "#18d860") col = "#6dff9a"; } // ¡CUIDADO!: solo el tinte rojo, sin tapar la pantalla

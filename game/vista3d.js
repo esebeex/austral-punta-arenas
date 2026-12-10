@@ -2561,7 +2561,12 @@ function animarAuto(c, m, dt) {
   u.rot -= v * dt / (u.rr || 0.34);
   const st = Math.max(-1, Math.min(1, c.steerVis || 0));
   for (const w of u.ruedas) { w.spin.rotation.z = u.rot; if (w.front) w.piv.rotation.y = -st * 0.45; }
-  if (u.balizas) { const on = c.sirena || c.balizaOn || (window.CLIMA && CLIMA.noche > 0.5), f = on && (performance.now() / 220 | 0) % 2; u.balizas[0].emissiveIntensity = on ? (f ? 4 : 0.2) : 0.4; u.balizas[1].emissiveIntensity = on ? (f ? 0.2 : 4) : 0.4; }
+  if (u.balizas && c.balizaEstado) { // Carabineros: verde patrullaje · verde/rojo búsqueda · rojo persecución
+    const E = c.balizaEstado, rap = E === "rojo" ? 110 : E === "mixto" ? 200 : 420, f = (performance.now() / rap | 0) % 2;
+    if (u.balEst !== E) { u.balEst = E; const cA = E === "rojo" ? "#ff1a1a" : "#20ff50", cB = E === "verde" ? "#20ff50" : "#ff1a1a";
+      u.balizas[0].color.set(cA); u.balizas[0].emissive.set(cA); u.balizas[1].color.set(cB); u.balizas[1].emissive.set(cB); }
+    const alto = E === "verde" ? 2.2 : 4; u.balizas[0].emissiveIntensity = f ? alto : 0.2; u.balizas[1].emissiveIntensity = f ? 0.2 : alto; }
+  else if (u.balizas) { const on = c.sirena || c.balizaOn || (window.CLIMA && CLIMA.noche > 0.5), f = on && (performance.now() / 220 | 0) % 2; u.balizas[0].emissiveIntensity = on ? (f ? 4 : 0.2) : 0.4; u.balizas[1].emissiveIntensity = on ? (f ? 0.2 : 4) : 0.4; }
   // luces de freno
   u.tailMat.emissiveIntensity = c.frenando ? 2.6 : 0.5;
 }

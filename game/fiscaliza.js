@@ -73,6 +73,7 @@
   function verUnidades(dt, inf) {
     const f = player.car || player, t = ahora();
     for (const [u, a] of avist) if (t - a.t > CFG.ventanaAvist || u.dead) avist.delete(u);
+    for (const [, a] of avist) if (a.exp && t - (a.vis || 0) > 0.5) a.exp = Math.max(0, a.exp - dt * 0.6); // sin línea de vista se vacía
     if (!inf && buscado <= 0) return;
     const unidades = [];
     for (const c of cars) if (c.serv === "carab" && !c.dead && (c.npc || c.control)) unidades.push(c);
@@ -82,6 +83,9 @@
       const key = u.grupo || u; let a = avist.get(key); // un control completo cuenta como una sola unidad
       if (!a) { a = { t, aviso: 0 }; avist.set(key, a); }
       if (!inf || buscado > 0) continue;
+      a.vis = t; a.exp = Math.min(1, (a.exp || 0) + dt * (inf === "grave" || inf === "pelea" ? 0.75 : 0.42) * (d < 30 ? 1.3 : 1)); // medidor (carabineros.js)
+      if (window.DETEC) DETEC.reportar(u, a.exp, "aviso");
+      if (a.exp < 1) continue; a.exp = 0;
       if (inf === "grave" || inf === "pelea") { iniciarBusqueda(1, `<b class="az">Carabineros:</b> "${inf === "pelea" ? "¡Alto! ¡Sepárense!" : "¡Deténgase! ¡Va a exceso de velocidad!"}"`); return; }
       if (!a.aviso) { a.aviso = t; if (u.npc) { u.destelloT = 1.5; bocina(u, "toque"); }
         decir(u, "carabAviso", "Carabineros (altoparlante)", true); }

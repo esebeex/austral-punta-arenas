@@ -100,6 +100,7 @@
       if (C) { g.beginPath(); g.arc(X(C.x), Y(C.y), 14 + 6 * pul, 0, 7); g.fillStyle = `rgba(255,${C.estado === "fallo" ? 40 : 160},0,${0.25 * pul + 0.1})`; g.fill(); g.font = '20px "Segoe UI Emoji",sans-serif'; g.fillText("🚧", X(C.x), Y(C.y));
         g.font = "bold 11px Arial"; g.lineWidth = 3; g.strokeStyle = "#000"; const tt = "Control" + (C.nombre ? " · " + C.nombre : ""); g.strokeText(tt, X(C.x), Y(C.y) + 18); g.fillStyle = "#ffb347"; g.fillText(tt, X(C.x), Y(C.y) + 18); } }
     if (capaOn.srv && window.PUNTOS_MAPA) PUNTOS_MAPA.grande(g, X, Y, zm, W, H);
+    if (window.CARAB_MAPA) CARAB_MAPA(g, X, Y, k);
     // ruta GPS y destino
     if (ruta) { g.beginPath(); ruta.pts.forEach(([x, z], i) => i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z))); g.strokeStyle = "#1a0f24"; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#c86bff"; g.lineWidth = 5; g.stroke(); }
     const o = objetivoActual();
