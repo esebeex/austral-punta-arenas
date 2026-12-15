@@ -46,16 +46,6 @@ export const AUTOS = {
     sh: [[-2.7, 1.1], [-1.4, 1.13], [0, 1.13], [0.8, 1.12], [1.3, 1.11], [1.9, 1.07], [2.35, 0.99], [2.62, 0.89]] },
   van: { xf: 2.4, xb: -2.35, W: 1.78, wx: 1.5, rr: 0.335, sill: 0.25, yr: 1.98, cab: [1.82, 1.02, -2.26, -2.14], wb: 0.95, wt: 0.83, pil: [[0.36, 0.1], [-0.95, 0.1]], c: 0.14, pta: [1.42, 0.34], pta2: -0.9, furgon: 1,
     sh: [[-2.4, 1.08], [-1, 1.12], [0.8, 1.12], [1.5, 1.1], [1.85, 1.06], [2.15, 0.96], [2.4, 0.82]] },
-  // micro/colectivo (urbano, ~9 m) y furgón alto (ambulancia SAMU, ~5,9 m): lados rectos, parabrisas y luneta casi verticales
-  // (poca caída), techo plano larguísimo. `pil` trae varios parantes para repartir muchas ventanas iguales, como un bus de verdad.
-  // sh casi plano hasta muy cerca de la punta (la caída sólo en los últimos centímetros): da el frente/cola de panel recto
-  // de un bus de verdad, en vez de un capó de auto que se va angostando de a poco.
-  bus: { xf: 4.6, xb: -4.6, W: 2.5, wx: 2.2, rr: 0.46, sill: 0.42, yr: 2.85, cab: [4.05, 3.68, -4.12, -3.75], wb: 0.97, wt: 0.94,
-    pil: [[2.85, 0.09], [1.55, 0.08], [0.25, 0.08], [-1.05, 0.08], [-2.35, 0.08]], c: 0.16, pta: [3.35, 2.55], pta2: -0.75, furgon: 1, plast: 1, recto: 1,
-    sh: [[-4.6, 0.84], [-4.48, 1.0], [-1, 1.06], [1, 1.06], [4.48, 1.0], [4.6, 0.84]] },
-  sprinter: { xf: 2.95, xb: -2.95, W: 2.0, wx: 1.85, rr: 0.36, sill: 0.3, yr: 2.35, cab: [2.25, 1.35, -2.86, -2.7], wb: 0.95, wt: 0.88,
-    pil: [[0.55, 0.09], [-0.75, 0.08], [-2.05, 0.08]], c: 0.14, pta: [1.95, 1.05], pta2: -1.65, furgon: 1, plast: 1, recto: 1,
-    sh: [[-2.95, 0.86], [-2.82, 1.04], [-0.8, 1.1], [0.8, 1.1], [2.82, 1.04], [2.95, 0.86]] },
 };
 
 // ópticas: faro/piloto = [q adentro, q afuera, alto adentro (abajo, arriba), alto afuera]; q 0 = centro del auto, > 1 dobla al costado.
@@ -68,9 +58,7 @@ const OPT = {
   kaze: { faro: [0.46, 1.3, 0.76, 0.9, 0.82, 0.96], piloto: [0.42, 1.02, 0.63, 0.93, 0.63, 0.93], par: [0.36, 0.68, 0.79], toma: [0.8, 0.12, 0.46], tipoP: "redondo", rx: 8 },
   potro: { faro: [0.62, 1.16, 0.72, 0.92, 0.76, 0.95], piloto: [0.36, 0.96, 0.64, 0.9, 0.64, 0.9], par: [0.6, 0.58, 0.9], toma: [0.8, 0.14, 0.38], tipoP: "barras", rx: 12 },
   pickup: { faro: [0.62, 1.2, 0.7, 0.95, 0.74, 0.96], piloto: [0.86, 1.2, 0.4, 0.94, 0.4, 0.94], par: [0.6, 0.56, 0.95], toma: [0.7, 0.16, 0.36], pat: 0.2, corte: 0.3, rx: 10 },
-  van: { faro: [0.62, 1.3, 0.66, 0.9, 0.8, 0.98], piloto: [0.9, 1.15, 0.4, 0.9, 0.4, 0.9], par: [0.46, 0.5, 0.68], pat: 0.5, corte: 0.3, tapa: 0.84, rx: 10 },
-  bus: { faro: [0.66, 1.0, 0.56, 0.88, 0.6, 0.92], piloto: [0.7, 1.0, 0.3, 0.68, 0.3, 0.68], par: [0.6, 0.56, 0.86], pat: 0.32, corte: 0.2, tapa: 0.9, rx: 6 },
-  sprinter: { faro: [0.64, 1.1, 0.62, 0.92, 0.72, 0.97], piloto: [0.8, 1.1, 0.34, 0.76, 0.34, 0.76], par: [0.5, 0.52, 0.76], pat: 0.4, corte: 0.24, tapa: 0.86, rx: 8 } };
+  van: { faro: [0.62, 1.3, 0.66, 0.9, 0.8, 0.98], piloto: [0.9, 1.15, 0.4, 0.9, 0.4, 0.9], par: [0.46, 0.5, 0.68], pat: 0.5, corte: 0.3, tapa: 0.84, rx: 10 } };
 OPT.dcab = OPT.pickup;
 // dibujos de las ópticas: mapa de color y mapa de lo que enciende
 export function texturas(THREE) {

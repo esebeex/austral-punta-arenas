@@ -2401,7 +2401,7 @@ function defTipo(c) { // modelo del auto (una vez): reparto parecido al parque d
   if (c.tipo === "flatbed" && Math.abs((c.x * 3.7) % 1) < 0.4) c.tipo = "porterDC";
   if (c.serv === "carab" && !c.cTipo) c.cTipo = Math.random() < 0.5 ? "sedan" : "suv"; // patrullas: sedán verde o SUV verde y blanco (fotos)
   if (c.serv === "segciu" && !c.cTipo) c.cTipo = Math.random() < 0.7 ? "dcab" : "van"; // Seguridad Ciudadana: camioneta doble cabina o van (fotos)
-  if (c.serv) c.tipo = { micro: "bus", carab: c.cTipo, segciu: c.cTipo, samu: "sprinter", taxi: "sedan", pdi: "suv", interurbano: "bus" }[c.serv] || c.tipo; // interurbano reusa el molde del bus (misma carrocería nueva, librea morada)
+  if (c.serv) c.tipo = { micro: "bus", carab: c.cTipo, segciu: c.cTipo, samu: "sprinter", taxi: "sedan", pdi: "suv", interurbano: "coach" }[c.serv] || c.tipo;
 }
 function carMesh(c) {
   let m = carMeshes.get(c);

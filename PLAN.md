@@ -610,3 +610,23 @@ existe cae al color liso sin error en consola. Capturas verificadas a ojo.
 polígono genérico OSM del Santuario por geometría propia (chaflán si corresponde, cornisas, zócalo, torre) con UV
 limpio por cara, y aplicarle este material en vez de uno liso. Ahí sí hace falta la ficha de Gemini con proporciones
 exactas: sin eso, el UV queda adivinado y hay que rehacerlo.
+
+### 2026-12-15: revertida la carrocería nueva de micro/interurbano/SAMU (no le gustó al usuario)
+El usuario probó el resultado de `a3feff3`/`0f6d094` (micro, bus interurbano y ambulancia SAMU migrados a la
+carrocería nueva `bus`/`sprinter` de `carroceria.js`, con librea en `autos3d.js`) y dijo textual: "las micros y
+buses quedaron raras, estaban bien como estaban antes en realidad". Se revirtió SOLO eso:
+- `game/vista3d.js`: el mapeo de `defTipo()` vuelve a `interurbano: "coach"` (estaba en `"bus"`).
+- `game/carroceria.js`: se borraron las entradas `bus` y `sprinter` de `AUTOS` y de `OPT` (las que se habían agregado
+  para esta carrocería nueva).
+- `game/autos3d.js`: se borraron los 3 bloques `if (c.serv === "micro"/"interurbano"/"samu")` de librea que dibujaban
+  sobre la carrocería nueva. Se dejó intacto el cartón "$900 AHORA" de colectivos y la patente amarilla
+  (`D.plateTex(c.patente, !!c.colectivo)`), que es de otro pedido y sí le gustó al usuario.
+- Como `AUTOS.bus`/`AUTOS.sprinter` ya no existen, el chequeo `if (A3.AUTOS[c.tipo])` en `carMesh()` (vista3d.js)
+  vuelve a fallar para estos vehículos y caen solos al `carMesh()` viejo, que ya tenía (sin tocar) sus propios
+  bloques `if (c.serv === "micro"/"interurbano"/"samu")` con la librea de antes (micro blanco con banda de ventanas
+  negra, interurbano morado "Buses Hernández" con estrellas, SAMU amarillo limón con damero y "SAMU"/"131"/"L-36").
+  No hizo falta tocar `carMesh()` para nada.
+- Probado visualmente en `http://127.0.0.1:8765/index.html?prueba=918`: se generaron un micro, un interurbano y una
+  SAMU con `newCar()` + `c.serv`, y se confirmó con capturas que volvieron al modelo viejo (no a la "van redondeada"
+  de la carrocería nueva) — se ve la bus morada "Buses Hernández ★★★★★", la SAMU limón boxy con "SAMU"/"131"/"L-36",
+  y el micro blanco. Sin errores en consola (recargando la página desde cero para capturar el log completo).
