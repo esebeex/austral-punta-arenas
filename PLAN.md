@@ -773,15 +773,26 @@ siguen.
 - Carabinero de a pie: nuevo arquetipo de peatón (uniforme verde oscuro, gorra oscura), patrulla el centro como
   cualquier peatón más. Es solo la base visual + presencia en el mundo todavía.
 
-**Pendiente, y necesita una decisión del usuario antes de seguir:** la mecánica de arresto completa (agarrar,
-forcejear/detenerse, perseguir a pie, subirse al auto) se puede construir sobre el sistema de `buscado`/POLI que
-ya existe (muy completo: patrullas en auto con A* por las calles, detección, denuncias de testigos, detención
-automática). El punto que requiere una decisión es "si no te detienes te empiezan a disparar": hoy el juego NO
-tiene ningún sistema de daño/vida para el jugador ni armas de fuego de NPCs (nunca se construyó, es 100% nuevo),
-y el proyecto tiene la regla "sin violencia gráfica" en varias partes (combate.js, gente.js). Falta que el usuario
-confirme CÓMO quiere que se sienta esto sin caer en gore: por ejemplo, que "te disparan" sea solo un efecto de
-sonido + pantalla de aviso + detención automática (como un susto, no una barra de vida bajando a balazos), en vez
-de un sistema de vida/muerte real.
+**Decisión del usuario:** eligió vida real — que te puedan herir de verdad y quedar K.O. (no solo un susto).
+
+**Hecho y probado (commit `5061e57`):** mecánica completa de arresto a pie, sobre el sistema de `buscado`/POLI que
+ya existía. Con `buscado > 0`, un Carabinero de a pie que te alcanza de cerca (≤2,6 m) y a la vista te agarra:
+- **F** para forcejear: probabilidad de zafarte según cuántas estrellas tengas (más estrellas, más difícil).
+- Quedarte quieto (no apretar nada): a los 2,8 s te detienen — reusa `detener()` (la misma multa que ya existía
+  para las patrullas en auto).
+- Si en vez de quedarte quieto te alejas: no te detuviste, te disparan (probabilidad según distancia). Nuevo
+  `player.hp` (100 por defecto, se regenera solo con el tiempo si no estás en apuros): un disparo que pega lo baja
+  de verdad, sin sangre ni gore (mismo criterio que las peleas de `pelea.js`). En 0 quedas "herido", te curan, te
+  sueltan y te reubican cerca de la comisaría — sin pantalla de "game over", el juego sigue sin violencia gráfica.
+- HUD: corazón rojo/naranja con el % de vida cuando baja de 100.
+
+Probado a nivel de función en el navegador (con `buscado` real, sin saltarse el flujo de testigos): confirmados
+los 3 caminos (te detienen / te zafas / te disparan) y el ciclo completo de llegar a 0 de vida y recuperarse.
+
+**Pendiente para después** (no pedido explícitamente todavía, pero es la continuación natural): que un carabinero
+de a pie que te pierde de vista pida refuerzos por radio y esto se note en el sistema de patrullas en auto (hoy
+"se suben al auto y te siguen" ya pasa automáticamente apenas `buscado > 0` gracias al sistema de patrullas
+existente, independiente de si fue un carabinero de a pie el que te vio — no hizo falta código nuevo para eso).
 
 ### Archivos tocados
 - `game/gente.js`: todo el bloque nuevo (mimo, malabaristas, batucada, paro, incendio, el dispatcher).
