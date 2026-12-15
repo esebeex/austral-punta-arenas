@@ -165,7 +165,8 @@ function updateGente(dt) {
       if (c.dead || c.persigue) continue; const v = Math.hypot(c.vx, c.vy); // la patrulla con sirena no atropella
       if (v > 3 && Math.hypot(c.x - p.x, c.y - p.y) < 1.9) {
         p.estado = "caido"; p.timer = 3; p.fall = Math.atan2(c.vy, c.vx);
-        if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++; }
+        if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++;
+          if (window.IA) IA.recordar(p, "lo atropelló"); if (window.EVENTO) EVENTO("choque", p.x, p.y); } // memoria del NPC: te reconoce si te vuelve a ver (ia.js)
         if (p === viaje?.pasajero) cancelarViaje("Atropellaste a tu pasajero. Viaje cancelado.");
       }
     }

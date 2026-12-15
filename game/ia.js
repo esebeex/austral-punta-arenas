@@ -54,9 +54,11 @@
       if (player.car || p.estado !== "camina") continue;
       const d = Math.hypot(p.x - player.x, p.y - player.y); if (d > 14) continue;
       const fi = p.ia;
-      // te reconoce: si le pegaste o le robaste, arranca y grita (y puede que te denuncie)
-      if (fi && fi.recuerdos.some(r => /pegó|robó/.test(r)) && aLaVista(p.x, p.y, player.x, player.y) && !fi.yaTeVio) {
-        fi.yaTeVio = true; p.estado = "huye"; p.timer = 6; sub(`<b class="az">${p.nombre || "Peatón"}:</b> "¡Ese es el que me ${fi.recuerdos.find(r => /pegó|robó/.test(r)).includes("robó") ? "robó" : "pegó"}! ¡Ayuda!"`, 3);
+      // te reconoce: si le pegaste, le robaste o lo atropellaste, arranca y grita (y puede que te denuncie)
+      if (fi && fi.recuerdos.some(r => /pegó|robó|atropelló/.test(r)) && aLaVista(p.x, p.y, player.x, player.y) && !fi.yaTeVio) {
+        fi.yaTeVio = true; p.estado = "huye"; p.timer = 6;
+        const que = fi.recuerdos.find(r => /pegó|robó|atropelló/.test(r)), grito = /robó/.test(que) ? "¡Ese es el que me robó! ¡Ayuda!" : /atropelló/.test(que) ? "¡Ese es el aweonao que me atropelló! ¡Casi me mata!" : "¡Ese es el que me pegó! ¡Ayuda!";
+        sub(`<b class="az">${p.nombre || "Peatón"}:</b> "${grito}"`, 3);
         if (typeof buscado !== "undefined" && Math.random() < 0.5) buscado = Math.max(buscado, 1); continue; }
       // saludo espontáneo al pasar (más si antes lo saludaste)
       if (d < 4 && saludoT <= 0 && Math.random() < (fi && fi.recuerdos.includes("lo saludó") ? 0.5 : 0.04)) {
@@ -95,13 +97,15 @@
       jugador: `persona con parka ${RJ.jacket || ""}${RJ.cara ? ", con la cara tapada" : ""}${window.ARMAS && ARMAS.actual !== "mano" ? ", con un " + ARMAS.DEF[ARMAS.actual].n.toLowerCase() + " en la mano" : ""}${typeof buscado !== "undefined" && buscado > 0 ? ", lo anda buscando Carabineros" : ""}` };
   }
   const OFFLINE = { tranquilo: ["Ya po, ¿y qué más?", "Mmm, puede ser.", "Hace frío pa' estar conversando en la calle, ¿no?", "Pucha, no sé qué decirte."],
-    simpatico: ["¡Jaja, buena! Que te vaya bien.", "Oye, qué buena onda. ¡Cuídate del viento!"], molesto: ["Oye, no me molestí.", "¿Y qué querís conmigo?"] };
+    simpatico: ["¡Jaja, buena! Que te vaya bien.", "Oye, qué buena onda. ¡Cuídate del viento!"], molesto: ["Oye, no me molestí.", "¿Y qué querís conmigo?"],
+    atropellado: ["¿Qué querís ahora? ¿Venir a atropellarme de nuevo?", "No tengo nada que hablar contigo después de lo que me hiciste.", "Anda a manejar a otro lado, aweonao."] };
   async function enviar() {
     const txt = $i.value.trim(); if (!txt || !charla || esperando) return; const p = charla, f = conocer(p);
     $i.value = ""; linea("Tú", txt, "#ffd84a"); esperando = true; $n.textContent = `${p.nombre} está pensando…`;
     let r = null;
     if (hayIA) try { r = await fetch(API + "/ia/hablar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personaje: ficha(p), historial: f.historial.slice(-10), mensaje: txt }) }).then(x => x.json()); } catch (e) { r = null; }
-    if (!r || !r.ok) { const malo = f.recuerdos.some(x => /pegó|robó|molestó/.test(x)); r = { texto: pick(malo ? OFFLINE.molesto : Math.random() < 0.3 ? OFFLINE.simpatico : OFFLINE.tranquilo), animo: malo ? "molesto" : "tranquilo", offline: true, motivo: r && r.motivo }; }
+    if (!r || !r.ok) { const atropello = f.recuerdos.some(x => /atropelló/.test(x)), malo = atropello || f.recuerdos.some(x => /pegó|robó|molestó/.test(x));
+      r = { texto: pick(atropello ? OFFLINE.atropellado : malo ? OFFLINE.molesto : Math.random() < 0.3 ? OFFLINE.simpatico : OFFLINE.tranquilo), animo: malo ? "molesto" : "tranquilo", offline: true, motivo: r && r.motivo }; }
     esperando = false; if (charla !== p) return;
     f.historial.push({ rol: "user", texto: txt }, { rol: "assistant", texto: r.texto }); if (f.historial.length > 20) f.historial.splice(0, 2);
     linea(p.nombre, r.texto, "#9fe07a"); recordar(p, "conversó contigo");
