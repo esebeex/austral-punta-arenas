@@ -1255,7 +1255,11 @@ function emblematicos(M) {
   const ma = buscar("Catedral de Punta Arenas"); // el Santuario María Auxiliadora es la Catedral de Punta Arenas (ese es su nombre en el mapa; "Maria Auxiliadora" sola es la estatua de al lado, no el edificio)
   if (ma >= 0) map.set(ma, (b) => {
     let base = 1e9; for (const q of b.p) base = Math.min(base, H(q[0], q[1]));
-    const crema = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
+    // La foto real (más abajo) solo entra en el único borde con vista despejada (el edificio queda pegado a sus
+    // vecinos casi en todo el resto del perímetro); para que el resto no se vea como "un bloque blanco liso" desde
+    // cualquier otro ángulo, el cuerpo general usa una textura de fachada con ventanas (igual que otros hitos), no
+    // un color plano.
+    const crema = new THREE.MeshStandardMaterial({ map: texFachada({ muro: "#e4dcc2", vidrio: "#2a3440", marco: "#efe7d6", juntas: "#cfc4a0" }), roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
     extruirConFachada(b.p, base, base + Hmax, crema, 4, 4, "#8a3e38");
     // El borde más largo del polígono (lo que usábamos antes) puede dar de lleno contra un vecino pegado:
     // en este bloque real el edificio queda hombro con hombro casi en todo su perímetro, y una foto ahí
