@@ -757,6 +757,32 @@ necesita pensarse como un edificio normal del mapa (geometría + NPCs + render c
 los interiores actuales) — probablemente conviene generarla como un `__emb` grande (como María Auxiliadora u otros
 hitos) con varias salas/sectores dentro del mismo volumen, no como un interior tipo Casino.
 
+## 2026-12-15 (noche) · Atropellos realistas + Carabineros de a pie (pedido nuevo)
+
+Pedido: (1) que atropellar a un NPC (o que atropellen al jugador) sea realista según la velocidad, no solo "se cae
+al piso"; (2) Carabineros de a pie, modelados tal cual son, con mecánica de arresto: si te agarran/pegan mucho te
+caes y te arrestan, puedes forcejear o detenerte, si no te detienes te disparan, si escapas se suben al auto y te
+siguen.
+
+**Hecho y probado (commits `16ed8e2` y `75149b8`):**
+- Atropellos: el peatón (y ahora también el jugador, que antes ni siquiera podía ser atropellado — los autos solo
+  lo empujaban como un obstáculo) sale lanzado en la dirección del golpe a una fracción de la velocidad real del
+  auto, desliza con fricción (rebota un poco si choca contra un muro) hasta pararse, y el tiempo tirado también
+  escala con la velocidad (2.2 s a baja velocidad, hasta 9 s a más de 60 km/h). Mientras el jugador está tirado no
+  puede moverse hasta pararse solo.
+- Carabinero de a pie: nuevo arquetipo de peatón (uniforme verde oscuro, gorra oscura), patrulla el centro como
+  cualquier peatón más. Es solo la base visual + presencia en el mundo todavía.
+
+**Pendiente, y necesita una decisión del usuario antes de seguir:** la mecánica de arresto completa (agarrar,
+forcejear/detenerse, perseguir a pie, subirse al auto) se puede construir sobre el sistema de `buscado`/POLI que
+ya existe (muy completo: patrullas en auto con A* por las calles, detección, denuncias de testigos, detención
+automática). El punto que requiere una decisión es "si no te detienes te empiezan a disparar": hoy el juego NO
+tiene ningún sistema de daño/vida para el jugador ni armas de fuego de NPCs (nunca se construyó, es 100% nuevo),
+y el proyecto tiene la regla "sin violencia gráfica" en varias partes (combate.js, gente.js). Falta que el usuario
+confirme CÓMO quiere que se sienta esto sin caer en gore: por ejemplo, que "te disparan" sea solo un efecto de
+sonido + pantalla de aviso + detención automática (como un susto, no una barra de vida bajando a balazos), en vez
+de un sistema de vida/muerte real.
+
 ### Archivos tocados
 - `game/gente.js`: todo el bloque nuevo (mimo, malabaristas, batucada, paro, incendio, el dispatcher).
 - `game/vida.js`: 2 líneas (exclusión de `p.evento` del despacho por lejanía; delegación de los 3 estados nuevos a
