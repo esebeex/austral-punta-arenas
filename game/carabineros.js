@@ -16,20 +16,51 @@
   function espacial(x, y) { const L = oyente(), dx = x - L.x, dy = y - L.y, d = Math.hypot(dx, dy) || 0.001;
     return { d, pan: clamp((dx * -Math.sin(L.yaw) + dy * Math.cos(L.yaw)) / d, -1, 1) * 0.85, ux: dx / d, uy: dy / d, L }; }
   let A = null, M = null, voces = [];
+  // --- audio real de Carabineros (grabaciones del usuario, game/assets/sonido/carabineros/): bocina de escolta
+  // (llamar la atención), bocina para pedir el paso (despejar tránsito) y sirena de persecución. Se precargan una
+  // vez que hay AudioContext; mientras tanto (y si por algo no cargan) todo sigue sonando con el sintetizador de
+  // abajo, así que nunca queda mudo. La sirena de persecución reemplaza en caliente a las 2 voces osciladoras una
+  // vez lista (mismo cableo de pan/filtro/ganancia, solo cambia la fuente).
+  const ARCH = { escolta: "assets/sonido/carabineros/bocina_escolta.mp3", pedirPaso: "assets/sonido/carabineros/bocina_pedir_paso.mp3", persecucion: "assets/sonido/carabineros/sirena_persecucion.mp3" };
+  const bufs = {};
+  function precargarArchivos() {
+    for (const k in ARCH) { if (k in bufs) continue; bufs[k] = null;
+      fetch(ARCH[k]).then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(d => { bufs[k] = d; if (k === "persecucion") voces.forEach(usarSirenaReal); }).catch(() => { delete bufs[k]; }); }
+  }
+  function usarSirenaReal(v) { // cambia la voz osciladora por la grabación real, una vez cargada (loop, mismo cableo)
+    if (v.usaReal || !bufs.persecucion) return;
+    const s = A.createBufferSource(); s.buffer = bufs.persecucion; s.loop = true;
+    try { v.o.disconnect(); v.lfo.disconnect(); } catch (e) {}
+    s.connect(v.f); s.start(); v.real = s; v.usaReal = true;
+  }
+  function reproducirArchivo(nombre, fuente, vol = 1) { // sonido corto posicional desde un archivo real (fallback: false)
+    const buf = bufs[nombre]; if (!buf || !ctx() || A.state !== "running") return false;
+    const E = espacial(fuente.x, fuente.y); if (E.d > 260) return false;
+    const v = Math.pow(1 - E.d / 260, 1.6) * vol * (dentro() ? 0.35 : 1);
+    const s = A.createBufferSource(); s.buffer = buf; const p = A.createStereoPanner(); p.pan.value = E.pan;
+    const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = dentro() ? 650 : 2600 + 4000 * (1 - E.d / 260);
+    const g = A.createGain(); g.gain.value = v;
+    s.connect(lp); lp.connect(g); g.connect(p); p.connect(M); s.start(0);
+    s.onended = () => { try { s.disconnect(); lp.disconnect(); g.disconnect(); p.disconnect(); } catch (e) {} };
+    return true;
+  }
   function ctx() { if (A) return A; if (!window.SND || !SND._ctx) return null; A = SND._ctx(); M = SND._master(); if (!A || !M) { A = null; return null; }
     for (let i = 0; i < 2; i++) { // voces de sirena posicionales
       const o = A.createOscillator(), lfo = A.createOscillator(), lg = A.createGain(), f = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner();
       o.type = "square"; o.frequency.value = 950; lfo.type = "triangle"; lfo.frequency.value = 0.4; lg.gain.value = 330; lfo.connect(lg); lg.connect(o.frequency);
       f.type = "lowpass"; f.frequency.value = 2200; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(p); p.connect(M); o.start(); lfo.start();
-      voces.push({ o, lfo, f, g, p, c: null, dop: 1 }); }
+      voces.push({ o, lfo, f, g, p, c: null, dop: 1, usaReal: false, real: null }); }
+    precargarArchivos();
     return A; }
   // --- sonidos cortos posicionales con pausas (por unidad y global)
   const cd = new WeakMap(); let globalT = 0, activos = 0;
-  const PAUSA = { bocinaPol: 2.5, yelp: 4, altavoz: 3, hilo: 6, segciu: 4, radio: 14 };
+  const PAUSA = { bocinaPol: 2.5, pedirPaso: 3, yelp: 4, altavoz: 3, hilo: 6, segciu: 4, radio: 14 };
   function emitir(fuente, tipo, fuerza = 1) {
     if (!ctx() || A.state !== "running") return false; const t = ahora();
     const m = cd.get(fuente) || {}; if (t < (m[tipo] || 0) || t < globalT || activos >= 4) return false;
     m[tipo] = t + (PAUSA[tipo] || 2); cd.set(fuente, m); globalT = t + 0.35;
+    if (tipo === "bocinaPol" && reproducirArchivo("escolta", fuente, 0.6 * fuerza)) return true; // grabación real si ya cargó
+    if (tipo === "pedirPaso") { if (reproducirArchivo("pedirPaso", fuente, 0.6 * fuerza)) return true; tipo = "bocinaPol"; } // sin archivo listo: la bocina sintética de abajo
     const E = espacial(fuente.x, fuente.y); if (E.d > 260) return false;
     const vol = Math.pow(1 - E.d / 260, 1.6) * 0.32 * fuerza * (dentro() ? 0.35 : 1), t0 = A.currentTime;
     const p = A.createStereoPanner(); p.pan.value = E.pan; const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = dentro() ? 650 : 2600 + 4000 * (1 - E.d / 260);
@@ -77,14 +108,14 @@
         const [c, d] = q, E = espacial(c.x, c.y); if (v.c !== c) { v.c = c; v.dop = 1; }
         const vr = ((c.vx || 0) - L.vx) * E.ux + ((c.vy || 0) - L.vy) * E.uy; // >0 se aleja
         v.dop += (clamp(343 / (343 + vr * 1.6), 0.9, 1.1) - v.dop) * Math.min(1, dt * 4);
-        v.o.detune.setTargetAtTime(1200 * Math.log2(v.dop), now, 0.08);
-        v.lfo.frequency.setTargetAtTime(d < 45 ? 3.2 : 0.4, now, 0.3); // cerca: yelp rápido
+        if (v.usaReal) v.real.playbackRate.setTargetAtTime(v.dop, now, 0.08); // grabación real: Doppler por velocidad de reproducción
+        else { v.o.detune.setTargetAtTime(1200 * Math.log2(v.dop), now, 0.08); v.lfo.frequency.setTargetAtTime(d < 45 ? 3.2 : 0.4, now, 0.3); } // sintetizador: cerca = yelp rápido
         const vol = Math.pow(1 - d / 350, 1.7) * (player.car ? 0.085 : 0.12) * (dentro() ? 0.3 : 1) * (i ? 0.6 : 1);
         v.g.gain.setTargetAtTime(vol, now, 0.12); v.p.pan.setTargetAtTime(E.pan, now, 0.08);
         v.f.frequency.setTargetAtTime(dentro() ? 600 : 1400 + 2200 * (1 - d / 350), now, 0.2); });
-      // despejar tránsito: patrulla con sirena trabada detrás de un auto → bocina policial
+      // despejar tránsito: patrulla con sirena trabada detrás de un auto → bocina pidiendo el paso
       for (const c of cars) if (c.sirena && !c.dead && Math.hypot(c.vx || 0, c.vy || 0) < 4) { const fx = Math.cos(c.a), fy = Math.sin(c.a);
-        if (cars.some(o => o !== c && !o.dead && Math.hypot(o.x - c.x, o.y - c.y) < 12 && ((o.x - c.x) * fx + (o.y - c.y) * fy) > 2)) emitir(c, "bocinaPol"); }
+        if (cars.some(o => o !== c && !o.dead && Math.hypot(o.x - c.x, o.y - c.y) < 12 && ((o.x - c.x) * fx + (o.y - c.y) * fy) > 2)) emitir(c, "pedirPaso"); }
       // patrulla en movimiento cerca: radio de la patrulla de vez en cuando
       for (const c of cars) if (c.serv === "carab" && !c.dead && !c.sirena && Math.hypot(c.x - L.x, c.y - L.y) < 35 && Math.random() < dt * 0.15) emitir(c, "radio", 0.8);
     }
