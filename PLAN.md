@@ -551,3 +551,50 @@ Dreams (la ficha de más detalle que hay hasta ahora) pero llevado al máximo: `
 completa, las 2 fachadas, el invernadero de fierro y vidrio de la esquina (rasgo más característico), techumbre con
 torreones/mansardas azul pizarra, reja y jardín, interior si se puede, e historia (arquitecto Numa Mayer, 1895-1899,
 hoy Club de la Unión + Hotel Nogueira, monumento nacional).
+
+## 2026-12-15 (noche) · Fachadas foto-realistas (shader PBR desde una foto) + Santuario María Auxiliadora
+
+### Pedido del usuario (texto original completo, lo generó Gemini, el usuario lo valida)
+> Queremos elevar radicalmente el realismo arquitectónico de la Plaza y los edificios patrimoniales de Punta Arenas
+> —empezando por el Monumento / Santuario María Auxiliadora (edificio en esquina) y los edificios históricos
+> alrededor de la plaza— usando fotos reales de fachadas combinadas con shaders PBR para mantener el detalle
+> neoclásico sin destruir los FPS.
+> **FASE 1** (sistema reutilizable): carpeta `assets/fachadas/`, cargador de edificios patrimoniales, material/shader
+> que desde UNA foto genere en canvas: albedo (foto corregida en contraste), normal/bump procedural (bordes/relieves
+> vía Sobel), roughness/specular (vidrio de ventanas vs. piedra/estuco mate), emissive nocturno (ventanas cálidas de
+> noche); con fallback automático si falta una foto.
+> **FASE 2**: reemplazar el bloque genérico de María Auxiliadora (y después otros hitos clave de la plaza) por
+> geometría fiel pero optimizada: esquina en ochava/chaflán real, cornisas, zócalo, techumbre/torre según corresponda,
+> UV limpio por cara (front/side/corner) para que las fotos calcen sin estirarse. Presupuesto: no bajar de 60 fps.
+El usuario aclaró después: quiere **combinar** esto con el sistema ya existente (no reemplazarlo) — usar fotos reales
+donde hay buena foto, sacarles ahí mismo normal/roughness/emissive, y seguir con `texFachada()` procedural (colores
+hex de las fichas de investigación) donde no hay foto. Encaja natural: `texFachada()` ya pinta la fachada en un
+canvas; meterle una foto real de fondo en vez de rectángulos de color es extender esa misma función, no un sistema
+paralelo.
+
+### Auditoría (respondida, sin tocar código de juego)
+- Materiales/shaders hoy: los ~3.000 edificios OSM genéricos usan `MeshLambertMaterial` + textura de canvas genérica
+  de ventanas (tintada por color de vértice). Los hitos ya hechos a mano (Mall, Dreams, etc.) usan `MeshStandardMaterial`
+  + `texFachada()`, canvas **procedural** (no foto). Ninguno carga hoy una foto JPG como textura.
+- Carga de assets: `tools/servidor_juego.py` sirve TODO `game/` como estático sin caché, mismo origen — cero problema
+  de CORS. Ya hay precedente (`game/modelos/vehiculos/*.glb`). La carpeta de fotos va en `game/assets/fachadas/`
+  (dentro de `game/`, no en la raíz), así el server ya la sirve sin tocarlo.
+- Ubicación: el Santuario María Auxiliadora **no está modelado a mano todavía** — es uno más de los polígonos reales
+  de OSM (`M.buildings`, cada uno su contorno real `p:[[x,y],...]` + altura; no son cajas con rotación). Si OSM mapeó
+  bien el chaflán de la esquina, esa forma ya viene gratis en el polígono; falta revisarlo cuando toque la Fase 2.
+
+### Encargo María Auxiliadora para Gemini (escrito, esperando respuesta)
+El usuario ya tenía 5 fotos en su carpeta de referencias (no hizo falta pedir nuevas): 1 en Avenida Bulnes + 4 en una
+carpeta nueva "(PLAZA) Monumento maria auxiliadora edifico en la plaza", una de ellas marcada "vista lateral" (clave:
+es la única que muestra el costado con el techo rojo a dos aguas). `investigacion/09_maria_auxiliadora_PROMPT.md`
+(escrito, sin respuesta todavía). De las fotos ya se ve a ojo: torre única con chapitel rojo puntiagudo + cruz y
+4 florones en las esquinas de la base del chapiter, cuerpo de 2 relojes, campanario de arcos, óculo circular; fachada
+con frontón triangular, ventanal de abanico grande, pilastras, 2 óculos, puerta central; muro crema/blanco con fajas
+ocre-amarillas marcando pilastras y marcos (no parejo); nave lateral con fila de ventanas de arco y techo rojo a dos
+aguas; reja de fierro negro; un monumento con columna y estatua justo al lado, dentro de la misma reja (sin
+identificar todavía). Se pidió a Gemini medidas en metros Y en fracción del ancho/alto de cada cara, para el mapeo UV.
+
+### Pendiente (no empezado): escribir el sistema de shader de fachadas en sí
+Falta literalmente todo el código (Fase 1 del pedido): el cargador que combine foto + Sobel + fallback. Se hace recién
+cuando llegue la respuesta de Gemini con las proporciones exactas (si se escribe antes, hay que adivinar el mapeo UV
+y después hay que rehacerlo).
