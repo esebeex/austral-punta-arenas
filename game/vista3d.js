@@ -656,6 +656,40 @@ function updateSkid() {
     P.set([x0 + nx, y0, z0 + nz, x0 - nx, y0, z0 - nz, x1 + nx, y1, z1 + nz, x0 - nx, y0, z0 - nz, x1 - nx, y1, z1 - nz, x1 + nx, y1, z1 + nz], o); }
   skidN = MK.n; skid.geometry.attributes.position.needsUpdate = true; skid.geometry.setDrawRange(0, Math.min(MK.n, MK.N) * 6);
 }
+// ------------------------------------------------------------------ sangre: decals de sangre en el suelo
+// window.sangrar(x, y, fuerza) la llaman vida.js (atropellos, disparos de Carabineros), combate.js y pelea.js
+// (golpes) cada vez que un golpe/disparo/atropello pega de verdad. fuerza 0-1: más fuerza = mancha más grande.
+// Buffer FIFO en window.SANGRE (cap SANGRE_N); se reconstruye entero cada vez que cambia (es poco frecuente: no
+// pasa cada cuadro como las marcas de derrape, así que no hace falta el truco de "solo escribir lo nuevo").
+const SANGRE_N = 220;
+let sangreIM = null, sangreTex = null, sangreLen = -1;
+window.sangrar = function (x, y, fuerza = 0.5) {
+  const S = window.SANGRE = window.SANGRE || [];
+  S.push({ x, y, f: Math.max(0.15, Math.min(1, fuerza)), r: Math.random() * Math.PI * 2 });
+  if (S.length > SANGRE_N) S.shift();
+};
+function texSangre() {
+  if (sangreTex) return sangreTex;
+  const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128; const g = cv.getContext("2d");
+  let k = 11; const rnd = () => (k = (k * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 10; i++) { const a = rnd() * Math.PI * 2, d = rnd() * 36, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 7 + rnd() * 24;
+    const grad = g.createRadialGradient(x, y, 0, x, y, rad); grad.addColorStop(0, `rgba(96,6,6,${0.88 - rnd() * 0.2})`); grad.addColorStop(1, "rgba(96,6,6,0)");
+    g.fillStyle = grad; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+  for (let i = 0; i < 4; i++) { const a = rnd() * Math.PI * 2, x0 = 64 + Math.cos(a) * 18, y0 = 64 + Math.sin(a) * 18; // hilos de goteo
+    g.strokeStyle = "rgba(76,4,4,.75)"; g.lineWidth = 2 + rnd() * 2.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a) * (28 + rnd() * 26), y0 + Math.sin(a) * (28 + rnd() * 26)); g.stroke(); }
+  sangreTex = new THREE.CanvasTexture(cv); sangreTex.colorSpace = THREE.SRGBColorSpace; return sangreTex;
+}
+function updateSangre() {
+  const S = window.SANGRE; if (!S) return;
+  if (!sangreIM) { const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: texSangre(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+    sangreIM = new THREE.InstancedMesh(geo, mat, SANGRE_N); sangreIM.frustumCulled = false; scene.add(sangreIM); }
+  if (S.length === sangreLen) return; sangreLen = S.length;
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), esc = new THREE.Vector3();
+  for (let i = 0; i < S.length; i++) { const d = S[i]; e.set(0, d.r, 0); q.setFromEuler(e); v.set(d.x, H(d.x, d.y) + 0.02, d.y);
+    const s = 0.6 + d.f * 1.5; esc.set(s, 1, s); M.compose(v, q, esc); sangreIM.setMatrixAt(i, M); }
+  sangreIM.count = S.length; sangreIM.instanceMatrix.needsUpdate = true;
+}
 function updateMarcadores(t) {
   const L = window.MARCADORES || [];
   while (marcas.length < L.length) {
@@ -2974,6 +3008,7 @@ function render(dt) {
   actualizarPersonas(dt, camera.position);
   updateMarcadores(performance.now() / 1000);
   updateSkid();
+  updateSangre();
   updateObjetos();
   updateArmas(performance.now() / 1000);
   if (window.CIUDAD_EXTRA_FRAME) { try { window.CIUDAD_EXTRA_FRAME(dt, camera); } catch (e) {} }

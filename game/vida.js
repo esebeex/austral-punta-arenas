@@ -161,14 +161,15 @@ function updateGente(dt) {
     const p = gente[k];
     if (p !== viaje?.pasajero && p !== oferta?.pas && !p.evento && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
     // atropellos: el peatón sale disparado según la velocidad real del auto (de a poco si viene lento, lanzado si
-    // viene rápido), desliza con fricción hasta pararse y recién ahí empieza a contar el tiempo tirado (sin
-    // violencia gráfica: no hay sangre ni gore, solo la física del golpe).
+    // viene rápido), desliza con fricción hasta pararse y recién ahí empieza a contar el tiempo tirado. Deja sangre
+    // en el impacto y otra mancha donde termina de deslizar (vista3d.js, window.sangrar).
     if (p.estado === "camina" || p.estado === "espera" || p.estado === "paradero" || p.estado === "charla" || p.estado === "saluda" || p.estado === "cruza" || p.estado === "pelea" || p.estado === "control") for (const c of cars) {
       if (c.dead || c.persigue) continue; const v = Math.hypot(c.vx, c.vy); // la patrulla con sirena no atropella
       if (v > 3 && Math.hypot(c.x - p.x, c.y - p.y) < 1.9) {
         const ang = Math.atan2(c.vy, c.vx);
         p.estado = "caido"; p.fall = ang; p.vx = Math.cos(ang) * v * 0.6; p.vy = Math.sin(ang) * v * 0.6;
-        p.timer = Math.min(9, 2.2 + v * 0.22); // a baja velocidad: un rato tirado; a 60+ km/h: varios segundos
+        p.timer = Math.min(9, 2.2 + v * 0.22); p.sangrado = false; // a baja velocidad: un rato tirado; a 60+ km/h: varios segundos
+        if (window.sangrar) sangrar(p.x, p.y, Math.min(1, v / 18));
         if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++;
           if (window.IA) IA.recordar(p, "lo atropelló"); if (window.EVENTO) EVENTO("choque", p.x, p.y); } // memoria del NPC: te reconoce si te vuelve a ver (ia.js)
         if (p === viaje?.pasajero) cancelarViaje("Atropellaste a tu pasajero. Viaje cancelado.");
@@ -184,7 +185,7 @@ function updateGente(dt) {
         p.x += p.vx * dt; p.y += p.vy * dt;
         const h = collideWorld(p.x, p.y, 0.35); if (h) { p.x += h[0]; p.y += h[1]; p.vx *= -0.25; p.vy *= -0.25; }
         const fr = Math.max(0, 1 - dt * 5.5); p.vx *= fr; p.vy *= fr;
-      } else p.vx = p.vy = 0;
+      } else { p.vx = p.vy = 0; if (!p.sangrado) { p.sangrado = true; if (window.sangrar) sangrar(p.x, p.y, 0.7); } } // charco donde quedó tendido
       p.timer -= dt; if (p.timer <= 0) { if (p.pelear && p.hp > 0) { p.pelear = false; p.estado = "pelea"; p.timer = 30; p.atkT = 1; } else { p.estado = "huye"; p.timer = 5; p.base = null; } } continue;
     }
     if (p.estado === "pelea") { if (window.PELEA) PELEA.peaton(p, dt); else p.estado = "huye"; continue; } // te está peleando (pelea.js)
@@ -516,7 +517,7 @@ function hacer(a) {
     if (Math.random() < 0.3) { buscado = Math.max(buscado, 1); buscadoT = 20; }
   } else if (a === "3") { // pegar
     golpeT = 0.35;
-    setTimeout(() => { p.estado = "caido"; p.timer = 3; p.fall = Math.atan2(p.y - player.y, p.x - player.x); }, 150);
+    setTimeout(() => { p.estado = "caido"; p.timer = 3; p.fall = Math.atan2(p.y - player.y, p.x - player.x); p.sangrado = false; }, 150);
     sub(`<b class="az">Peatón:</b> "¡Auch! ¡Carabineros!"`, 3);
     buscado = Math.min(5, buscado + 1); buscadoT = 30;
   } else if (a === "4") { // robar
@@ -796,8 +797,9 @@ function updatePolicia(dt) {
 // Con buscado > 0, un Carabinero de a pie (gente.js, p.ropa.carabinero) que te alcanza de cerca y a la vista te
 // agarra: tienes una ventana corta para forcejear (F) o quedarte quieto y que te detengan (igual que detener(),
 // multa incluida). Si en vez de quedarte quieto te alejas, no te detuviste: te disparan (probabilidad según
-// distancia). Un disparo que pega baja player.hp de verdad — sin sangre ni gore (mismo criterio que las peleas,
-// pelea.js): en 0 quedas K.O. un rato, te curan y te sueltan, sin pantalla de "game over".
+// distancia). La herida usa la MISMA vida del jugador que las peleas a golpes (PELEA.vida, pelea.js — antes esto
+// tenía su propio player.hp separado; se unificó para no tener dos barras de vida distintas) y deja sangre en el
+// suelo (vista3d.js, window.sangrar). En 0 de vida te llevan al hospital, como en cualquier pelea.
 const FOOT = { grab: null, grabT: 0, disparoT: new WeakMap() };
 function carabinerosPie() { return (window.gente || []).filter(p => p.ropa && p.ropa.carabinero && (p.estado === "camina" || p.estado === "espera")); }
 function sonarDisparo() {
@@ -807,13 +809,12 @@ function sonarDisparo() {
   s.connect(bp); bp.connect(g); g.connect(SND._master()); s.start(t, Math.random()); s.stop(t + 0.22);
 }
 function heridoJugador(dano) {
-  player.hp = Math.max(0, (player.hp ?? 100) - dano); flash("¡TE DISPARARON!", "#ff2a2a"); sonarDisparo();
-  if (player.hp <= 0) {
-    const c = player.car; if (c) { c.vx = c.vy = 0; c.av = 0; c.parked = true; player.car = null; }
-    player.hp = 100; buscado = 0; buscadoT = 0; POLI.prev = 0; FOOT.grab = null; terminarPersecucion();
-    const q = puntoComisaria(); player.x = q.x; player.y = q.y; player.a = look.yaw = q.a; player.jz = 0; player.vz = 0;
-    POLI.px = q.x; POLI.py = q.y; POLI.vel = 0; guardar();
-    flash("HERIDO", "#ff2a2a"); sub(`Te dejaron malherido cerca de <b class="am">${q.n}</b>. Te atendieron y te soltaron, pero quedaste muy débil.`, 6);
+  flash("¡TE DISPARARON!", "#ff2a2a"); sonarDisparo();
+  if (window.sangrar) sangrar(player.x, player.y, 0.5 + dano / 24);
+  if (window.PELEA) {
+    const grave = PELEA.vida - dano <= 0; // te van a mandar al hospital con este disparo
+    PELEA.herir(dano);
+    if (grave) { FOOT.grab = null; buscado = 0; buscadoT = 0; POLI.prev = 0; terminarPersecucion(); } // quedaste tendido: se acaba la persecución
   }
 }
 addEventListener("keydown", e => {
@@ -824,8 +825,6 @@ addEventListener("keydown", e => {
   else { sub("No pudiste zafarte. Te redujeron.", 2.5); detener(); }
 });
 function updateCarabinerosPie(dt) {
-  if (player.hp === undefined) player.hp = 100;
-  if (player.hp < 100 && !FOOT.grab) player.hp = Math.min(100, player.hp + dt * 2.2); // se repone solo con el tiempo, sin estar en apuros
   const f = player.car || player;
   if (FOOT.grab && !gente.includes(FOOT.grab)) FOOT.grab = null;
   if (FOOT.grab) {
@@ -859,5 +858,4 @@ function updateCarabinerosPie(dt) {
 const _upd = window.VIDA.update, _hud = window.VIDA.hud;
 window.VIDA.update = (dt) => { _upd(dt); updateAcciones(dt); updatePolicia(dt); updateCarabinerosPie(dt); };
 window.VIDA.hud = () => _hud() + (buscado ? `<span style="color:#ff4a3a">BUSCADO ${"★".repeat(buscado)}${"☆".repeat(5 - buscado)}</span>` +
-  (POLI.contacto ? ` <span style="color:#6ea8ff">· ${POLI.n} patrulla${POLI.n === 1 ? "" : "s"}</span>` : ` <span style="color:#bbb">· te pierden en ${Math.max(0, Math.ceil(buscadoT))} s</span>`) + "<br>" : "") +
-  (player.hp !== undefined && player.hp < 99.5 ? `<span style="color:${player.hp < 30 ? "#ff4a3a" : "#ffb347"}">❤ ${Math.round(player.hp)}%</span><br>` : "");
+  (POLI.contacto ? ` <span style="color:#6ea8ff">· ${POLI.n} patrulla${POLI.n === 1 ? "" : "s"}</span>` : ` <span style="color:#bbb">· te pierden en ${Math.max(0, Math.ceil(buscadoT))} s</span>`) + "<br>" : "");

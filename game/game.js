@@ -538,7 +538,7 @@ function updateCaidoJugador(dt) {
     player.x += player.vx * dt; player.y += player.vy * dt;
     const h = collideWorld(player.x, player.y, 0.45); if (h) { player.x += h[0]; player.y += h[1]; player.vx *= -0.25; player.vy *= -0.25; }
     const fr = Math.max(0, 1 - dt * 5.5); player.vx *= fr; player.vy *= fr;
-  } else { player.vx = player.vy = 0; }
+  } else { player.vx = player.vy = 0; if (!player.sangrado) { player.sangrado = true; if (window.sangrar) sangrar(player.x, player.y, 0.7); } }
   player.timer -= dt;
   if (player.timer <= 0) { player.estado = null; player.vx = player.vy = 0; }
 }
@@ -580,7 +580,8 @@ function updatePlayer(dt) {
       if (v > 3) { // atropello real: la física la sigue updateCaidoJugador
         const ang = Math.atan2(c.vy, c.vx);
         player.estado = "caido"; player.fall = ang; player.vx = Math.cos(ang) * v * 0.6; player.vy = Math.sin(ang) * v * 0.6;
-        player.timer = Math.min(9, 2.2 + v * 0.22); player.walk = 0;
+        player.timer = Math.min(9, 2.2 + v * 0.22); player.walk = 0; player.sangrado = false;
+        if (window.sangrar) sangrar(player.x, player.y, Math.min(1, v / 18));
         flash("¡TE ATROPELLARON!", "#ff4a3a"); if (window.sub) sub("Un auto te pasó por encima. Vas a tardar un poco en pararte.", 4);
         return;
       }
