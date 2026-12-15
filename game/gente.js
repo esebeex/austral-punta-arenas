@@ -20,8 +20,12 @@
     turista: () => ({ jacket: P(["#d83a2a", "#ff8a1a", "#1aa0b8", "#e8c81a", "#3a7ad8", "#2a8a4a"]), patron: P([0, 0, 3]), nylon: 0.75,
       pants: P(["#3a3a3a", "#4a4a40", "#5a5a5a"]), zapas: P(["#6a6a6a", "#3a4a5a", "#8a5a2a"]), beanie: Math.random() < 0.6 ? P(["#d83a2a", "#1aa0b8", "#e8e8e8", "#2a2a2a"]) : null,
       mochila: P(["#d83a2a", "#2a4a6a", "#4a5a3a", "#e8a01a"]), spd: R(0.85, 1.15), mira: 1 }),
+    // Carabinero de a pie: patrulla el centro como un peatón más (mismo sistema de arquetipos). Uniforme verde
+    // carabinero (la gorra se aproxima con el gorro/beanie, no hay pieza de visera en el sistema de ropa actual).
+    carabinero: () => ({ jacket: "#39432c", pants: "#39432c", patron: 0, zapas: "#17140f", beanie: "#1f2419",
+      scarf: null, coat: false, spd: R(1.0, 1.15), cuero: 1 }),
   };
-  const NOMBRE = { tradicional: "Vecino", cuico: "Caballero de parka", flaite: "Loco de la esquina", curaito: "Curaito", operario: "Operario", turista: "Turista" };
+  const NOMBRE = { tradicional: "Vecino", cuico: "Caballero de parka", flaite: "Loco de la esquina", curaito: "Curaito", operario: "Operario", turista: "Turista", carabinero: "Carabinero" };
   // --- zonas
   const segs = (re) => { const out = []; for (const r of MAP.roads) if (re.test(r.n || "")) for (let i = 0; i + 1 < r.p.length; i++) out.push([r.p[i], r.p[i + 1]]); return out; };
   const dSeg = (x, y, S) => { let b = 1e9; for (const [a, c] of S) { const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L));
@@ -36,23 +40,23 @@
     const b = window.currentBarrio ? currentBarrio(x, y) : ""; if (/Croata/i.test(b)) return "croata";
     return "barrio";
   }
-  // pesos [tradicional, cuico, flaite, curaito, operario, turista] y densidad (fracción de GENTE_MAX) según zona y hora
-  const ORD = ["tradicional", "cuico", "flaite", "curaito", "operario", "turista"];
+  // pesos [tradicional, cuico, flaite, curaito, operario, turista, carabinero] y densidad (fracción de GENTE_MAX) según zona y hora
+  const ORD = ["tradicional", "cuico", "flaite", "curaito", "operario", "turista", "carabinero"];
   function mezcla(z, h) {
     const noche = h >= 21 || h < 6, madrug = h >= 5 && h < 9;
     const M = {
-      centro:    noche ? [[3, 1, 2, 3, 0, 1], 0.45] : [[5, 2, 1, 0, 1, 3], 1],
-      croata:    noche ? [[3, 4, 1, 0.5, 0, 0], 0.4] : [[3, 6, 0.5, 0, 0.3, 0.5], 0.75],
-      errazuriz: noche ? [[1, 0.5, 4, 5, 0, 0.3], 0.9] : [[5, 2, 1, 0.3, 1, 1], 0.8],
-      costanera: madrug ? [[2, 1, 0.3, 0.2, 5, 1], 0.6] : noche ? [[2, 1, 2, 1.5, 0.5, 1.5], 0.55] : [[3, 2, 1, 0, 1.5, 5], 0.9],
-      ripio:     [[4, 0.3, 0.5, 0.3, 2, 0.5], 0.12],
-      barrio:    noche ? [[5, 1, 2, 1, 0.3, 0], 0.35] : [[7, 2, 1.5, 0.2, 0.7, 0.3], 0.7],
+      centro:    noche ? [[3, 1, 2, 3, 0, 1, 0.4], 0.45] : [[5, 2, 1, 0, 1, 3, 0.5], 1],
+      croata:    noche ? [[3, 4, 1, 0.5, 0, 0, 0], 0.4] : [[3, 6, 0.5, 0, 0.3, 0.5, 0], 0.75],
+      errazuriz: noche ? [[1, 0.5, 4, 5, 0, 0.3, 0.3], 0.9] : [[5, 2, 1, 0.3, 1, 1, 0.4], 0.8],
+      costanera: madrug ? [[2, 1, 0.3, 0.2, 5, 1, 0.2], 0.6] : noche ? [[2, 1, 2, 1.5, 0.5, 1.5, 0.2], 0.55] : [[3, 2, 1, 0, 1.5, 5, 0.3], 0.9],
+      ripio:     [[4, 0.3, 0.5, 0.3, 2, 0.5, 0], 0.12],
+      barrio:    noche ? [[5, 1, 2, 1, 0.3, 0, 0], 0.35] : [[7, 2, 1.5, 0.2, 0.7, 0.3, 0], 0.7],
     }[z];
     return M;
   }
   function elegir(z) { const [w] = mezcla(z, hora()); let s = w.reduce((a, b) => a + b, 0), r = Math.random() * s; for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return ORD[i]; return "tradicional"; }
   function vestir(arq) { const o = ARQ[arq](); o.arq = arq; o.skin = o.skin || P(PIEL); o.hair = o.hair || P(PELO); o.largo = o.largo ?? Math.random() < 0.4; o.alto = o.alto || R(0.9, 1.1); o.ancho = o.ancho || R(0.9, 1.2);
-    if (arq === "flaite") o.flaite = true; return o; }
+    if (arq === "flaite") o.flaite = true; if (arq === "carabinero") o.carabinero = true; return o; }
   // ropaNueva sin posición (conductores que se bajan, etc.): usa la zona del jugador
   window.ropaNueva = ropaNueva = () => vestir(elegir(zona(player.x, player.y)));
   window.GENTE = { zona, mezcla, vestir, ARQ, NOMBRE };
