@@ -171,6 +171,7 @@ function updateGente(dt) {
         p.timer = Math.min(9, 2.2 + v * 0.22); p.sangrado = false; // a baja velocidad: un rato tirado; a 60+ km/h: varios segundos
         if (window.sangrar) sangrar(p.x, p.y, Math.min(1, v / 18));
         if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++;
+          DELITOS.atropellados++; if (v > 15) DELITOS.muertos++; // prontuario, para la audiencia con el juez (detener())
           if (window.IA) IA.recordar(p, "lo atropelló"); if (window.EVENTO) EVENTO("choque", p.x, p.y); } // memoria del NPC: te reconoce si te vuelve a ver (ia.js)
         if (p === viaje?.pasajero) cancelarViaje("Atropellaste a tu pasajero. Viaje cancelado.");
       }
@@ -291,6 +292,8 @@ const LS = new URLSearchParams(location.search).has("prueba") ? "prueba_austral_
 const leerNum = (k, def) => { const v = parseFloat(localStorage.getItem(LS + k)); return Number.isFinite(v) ? v : def; };
 let dinero = leerNum("dinero", 0), viajesHechos = leerNum("viajes", 0);
 let estrellas = Math.max(1, Math.min(5, leerNum("estrellas", 5)));
+// --- prontuario del jugador, de por vida (para la audiencia con el juez, más abajo en detener())
+const DELITOS = window.DELITOS = { choques: leerNum("delChoques", 0), atropellados: leerNum("delAtropellados", 0), muertos: leerNum("delMuertos", 0), robados: leerNum("delRobados", 0) };
 let celAbierto = false, oferta = null, viaje = null, charlaT = 0;
 window.viajeActual = () => viaje;
 const $cel = document.getElementById("cel"), $sub = document.getElementById("sub");
@@ -349,6 +352,8 @@ function descartarOferta() { // la oferta venció o su pasajero ya no espera
 function guardar() {
   localStorage.setItem(LS + "dinero", dinero); localStorage.setItem(LS + "viajes", viajesHechos);
   localStorage.setItem(LS + "estrellas", estrellas.toFixed(2));
+  localStorage.setItem(LS + "delChoques", DELITOS.choques); localStorage.setItem(LS + "delAtropellados", DELITOS.atropellados);
+  localStorage.setItem(LS + "delMuertos", DELITOS.muertos); localStorage.setItem(LS + "delRobados", DELITOS.robados);
 }
 addEventListener("keydown", e => {
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -524,7 +529,7 @@ function hacer(a) {
     golpeT = 0.25;
     if (Math.random() < 0.65) {
       const botin = Math.round((1500 + Math.random() * 14000) / 100) * 100;
-      dinero += botin; guardar();
+      dinero += botin; DELITOS.robados++; guardar();
       flash(`+${fmt(botin)}`, "#9fe07a");
       sub(`Le robaste ${fmt(botin)}. <b class="az">Peatón:</b> "${pick(ROBADO)}"`, 4);
       p.estado = "huye"; p.timer = 6;
@@ -727,6 +732,18 @@ function puntoComisaria() { // dónde reapareces detenido: vereda frente a la 1�
   return COMI;
 }
 function terminarPersecucion() { for (const c of cars) if (c.persigue) soltarPatrulla(c); POLI.activo = false; POLI.contacto = false; POLI.lentoT = 0; POLI.pedir = false; POLI.n = 0; }
+// --- audiencia con el juez: satiriza las condenas chilenas. Lee el prontuario de toda la partida (DELITOS, arriba)
+// y dicta una pena irrisoriamente leve comparada con lo que hiciste. Pura ambientación: no te quita nada más.
+const SENTENCIAS = ["arresto domiciliario nocturno con firma mensual", "firma mensual por seis meses ante Gendarmería",
+  "reclusión nocturna de 22:00 a 06:00", "libertad vigilada intensiva por un año", "suspensión condicional del procedimiento",
+  "trabajos comunitarios, a elección del condenado"];
+function audienciaJuez() {
+  const D = DELITOS, sentencia = pick(SENTENCIAS);
+  setTimeout(() => sub(`<b class="az">Juez:</b> "Según los partes acumulados de Carabineros, procedo a leer su prontuario..."`, 3.5), 500);
+  setTimeout(() => sub(`<b class="az">Juez:</b> "Choques provocados: <b class="am">${D.choques}</b> · Personas atropelladas: <b class="am">${D.atropellados}</b> · Posibles fallecidos: <b class="am">${D.muertos}</b> · Robos: <b class="am">${D.robados}</b>."`, 5), 4200);
+  setTimeout(() => sub(`<b class="az">Juez:</b> "Conforme a la legislación vigente, la condena es: <b class="am">${sentencia}</b>."`, 5), 9400);
+  setTimeout(() => { flash("¡LIBRE!", "#9fe07a"); sub("Queda usted en libertad. Que le vaya bien.", 4); }, 14600);
+}
 function detener() {
   const debe = MULTA[Math.max(0, Math.min(5, buscado))], multa = Math.max(0, Math.min(Math.floor(dinero), debe));
   if (viaje) cancelarViaje("Te detuvieron. Viaje cancelado.");
@@ -739,6 +756,7 @@ function detener() {
   if ($menu.style.display === "block") cerrarMenu();
   flash("DETENIDO", "#6ea8ff");
   sub(`Carabineros te llevó a <b class="am">${q.n}</b>. ` + (debe ? `Multa: <b class="am">${fmt(multa)}</b>` + (multa < debe ? " (era " + fmt(debe) + ", no tenías más)." : ".") : ""), 7);
+  setTimeout(audienciaJuez, 4500); // audiencia, después del aviso de arriba
 }
 function updatePolicia(dt) {
   const f = player.car || player;
