@@ -792,7 +792,72 @@ function updatePolicia(dt) {
     if (POLI.lentoT >= 2) detener();
   } else { POLI.lentoT = 0; if (cerca) { POLI.avisoT -= dt; if (POLI.avisoT <= 0) { POLI.avisoT = 4; sub(`<b class="az">Carabineros:</b> "¡Deténgase! ¡Oríllese!"`, 2.5); } } }
 }
+// ------------------------------------------------------------------ Carabineros de a pie: agarre, forcejeo y disparo
+// Con buscado > 0, un Carabinero de a pie (gente.js, p.ropa.carabinero) que te alcanza de cerca y a la vista te
+// agarra: tienes una ventana corta para forcejear (F) o quedarte quieto y que te detengan (igual que detener(),
+// multa incluida). Si en vez de quedarte quieto te alejas, no te detuviste: te disparan (probabilidad según
+// distancia). Un disparo que pega baja player.hp de verdad — sin sangre ni gore (mismo criterio que las peleas,
+// pelea.js): en 0 quedas K.O. un rato, te curan y te sueltan, sin pantalla de "game over".
+const FOOT = { grab: null, grabT: 0, disparoT: new WeakMap() };
+function carabinerosPie() { return (window.gente || []).filter(p => p.ropa && p.ropa.carabinero && (p.estado === "camina" || p.estado === "espera")); }
+function sonarDisparo() {
+  const A = window.SND && SND._ctx(); if (!A) return; const t = A.currentTime, g = A.createGain(), bp = A.createBiquadFilter();
+  bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 0.7; const s = A.createBufferSource(); s.buffer = SND._ruido();
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  s.connect(bp); bp.connect(g); g.connect(SND._master()); s.start(t, Math.random()); s.stop(t + 0.22);
+}
+function heridoJugador(dano) {
+  player.hp = Math.max(0, (player.hp ?? 100) - dano); flash("¡TE DISPARARON!", "#ff2a2a"); sonarDisparo();
+  if (player.hp <= 0) {
+    const c = player.car; if (c) { c.vx = c.vy = 0; c.av = 0; c.parked = true; player.car = null; }
+    player.hp = 100; buscado = 0; buscadoT = 0; POLI.prev = 0; FOOT.grab = null; terminarPersecucion();
+    const q = puntoComisaria(); player.x = q.x; player.y = q.y; player.a = look.yaw = q.a; player.jz = 0; player.vz = 0;
+    POLI.px = q.x; POLI.py = q.y; POLI.vel = 0; guardar();
+    flash("HERIDO", "#ff2a2a"); sub(`Te dejaron malherido cerca de <b class="am">${q.n}</b>. Te atendieron y te soltaron, pero quedaste muy débil.`, 6);
+  }
+}
+addEventListener("keydown", e => {
+  if (e.code !== "KeyF" || e.repeat || !FOOT.grab || window.MENU_ABIERTO) return;
+  const p = FOOT.grab, chance = Math.max(0.15, 0.6 - buscado * 0.08);
+  FOOT.grab = null;
+  if (Math.random() < chance) { sub("Te zafaste del agarre.", 2.5); flash("¡TE ZAFASTE!", "#9fe07a"); p.estado = "huye"; p.timer = 3; }
+  else { sub("No pudiste zafarte. Te redujeron.", 2.5); detener(); }
+});
+function updateCarabinerosPie(dt) {
+  if (player.hp === undefined) player.hp = 100;
+  if (player.hp < 100 && !FOOT.grab) player.hp = Math.min(100, player.hp + dt * 2.2); // se repone solo con el tiempo, sin estar en apuros
+  const f = player.car || player;
+  if (FOOT.grab && !gente.includes(FOOT.grab)) FOOT.grab = null;
+  if (FOOT.grab) {
+    const p = FOOT.grab, d = Math.hypot(p.x - f.x, p.y - f.y); FOOT.grabT -= dt;
+    if (d > 4.2) { // no te quedaste quieto: trataste de arrancar en vez de entregarte
+      FOOT.grab = null; const prob = Math.max(0.12, 0.6 - d / 70);
+      if (Math.random() < prob) heridoJugador(6 + Math.random() * 10);
+      else { sonarDisparo(); sub(`<b class="az">Carabinero:</b> "¡Alto o disparo!"`, 2); }
+      return;
+    }
+    if (FOOT.grabT <= 0) { sub("Te detuvo Carabineros.", 3); FOOT.grab = null; detener(); }
+    return;
+  }
+  if (buscado <= 0 || player.car) return; // a pie nomás; en auto te persiguen las patrullas (arriba)
+  let best = null, bd = 2.6;
+  for (const p of carabinerosPie()) { const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < bd && aLaVista(p.x, p.y, f.x, f.y)) { bd = d; best = p; } }
+  if (best) { FOOT.grab = best; FOOT.grabT = 2.8;
+    sub(`<b class="az">Carabinero:</b> "¡Alto! ¡Manos donde pueda verlas!" — <b>F</b> forcejear, o quédate quieto`, 3);
+    flash("¡TE AGARRARON!", "#ff9a3a"); return;
+  }
+  // a distancia media, armado, si no te acercas a entregarte: disparo de advertencia o real (según suerte y distancia)
+  for (const p of carabinerosPie()) {
+    const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < 9 || d > 32 || !aLaVista(p.x, p.y, f.x, f.y)) continue;
+    const t = (FOOT.disparoT.get(p) || 0) - dt; if (t > 0) { FOOT.disparoT.set(p, t); continue; }
+    FOOT.disparoT.set(p, 1.1 + Math.random() * 0.6);
+    const prob = Math.max(0.1, 0.55 - d / 70);
+    if (Math.random() < prob) heridoJugador(6 + Math.random() * 10);
+    else { sonarDisparo(); if (Math.random() < 0.4) sub(`<b class="az">Carabinero:</b> "¡Alto o disparo!"`, 2); }
+  }
+}
 const _upd = window.VIDA.update, _hud = window.VIDA.hud;
-window.VIDA.update = (dt) => { _upd(dt); updateAcciones(dt); updatePolicia(dt); };
+window.VIDA.update = (dt) => { _upd(dt); updateAcciones(dt); updatePolicia(dt); updateCarabinerosPie(dt); };
 window.VIDA.hud = () => _hud() + (buscado ? `<span style="color:#ff4a3a">BUSCADO ${"★".repeat(buscado)}${"☆".repeat(5 - buscado)}</span>` +
-  (POLI.contacto ? ` <span style="color:#6ea8ff">· ${POLI.n} patrulla${POLI.n === 1 ? "" : "s"}</span>` : ` <span style="color:#bbb">· te pierden en ${Math.max(0, Math.ceil(buscadoT))} s</span>`) + "<br>" : "");
+  (POLI.contacto ? ` <span style="color:#6ea8ff">· ${POLI.n} patrulla${POLI.n === 1 ? "" : "s"}</span>` : ` <span style="color:#bbb">· te pierden en ${Math.max(0, Math.ceil(buscadoT))} s</span>`) + "<br>" : "") +
+  (player.hp !== undefined && player.hp < 99.5 ? `<span style="color:${player.hp < 30 ? "#ff4a3a" : "#ffb347"}">❤ ${Math.round(player.hp)}%</span><br>` : "");
