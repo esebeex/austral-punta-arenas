@@ -1208,7 +1208,22 @@ for (let i = 0; i < 6; i++) { // algunos estacionados cerca de la plaza
   const c = newCar(GN[n][0] - Math.sin(a) * 3.2 + Math.cos(a) * 8, GN[n][1] + Math.cos(a) * 3.2 + Math.sin(a) * 8, a); c.parked = true; cars.push(c);
 }
 for (let i = 0; i < NPC_MAX; i++) spawnNPC(player);
-document.getElementById("carga").remove();
-flash("PUNTA ARENAS", "#ffd84a");
 setTimeout(() => { $ayuda.style.display = "none"; }, 20000); // la H la vuelve a mostrar
-requestAnimationFrame(frame);
+requestAnimationFrame(frame); // vista desde arriba (2D) de fondo, detrás del loading: ya se puede jugar mientras carga el 3D
+// pantalla de carga (estilo GTA): construye el mundo 3D y, listo, entra directo en tercera persona
+const TIPS = ["El viento en Punta Arenas puede superar los 100 km/h: cuidado al doblar.", "Mantén F junto a un auto para subirte, o para robarlo si tiene dueño.",
+  "Si dejas el auto atravesado en la calle, los conductores se van a enojar.", "C cambia la cámara: desde arriba, en tercera persona o en primera.",
+  "De noche hay más curaos al volante: ojo con las luces que vienen cruzadas.", "M abre el mapa con GPS para llegar a tus viajes y trabajos.",
+  "Carabineros revisa la patente en los controles: un auto robado te complica.", "T abre el celular: ahí están los viajes de Ruta Austral."];
+const $carga = document.getElementById("carga"), $crTip = document.getElementById("crTip");
+if ($crTip) $crTip.textContent = TIPS[Math.random() * TIPS.length | 0];
+function esperaVista3D(intentos = 0) {
+  if (window.VISTA3D) {
+    requestAnimationFrame(() => requestAnimationFrame(() => { // dos cuadros: que alcance a pintarse el loading antes de la construcción (que traba el hilo)
+      try { VISTA3D.show(true); setView(1); } catch (e) { console.error(e); view = 0; cv.style.display = ""; flash("3D no cargó: sigues desde arriba", "#ff6a5a"); }
+      if ($carga) { $carga.classList.add("fuera"); setTimeout(() => $carga.remove(), 650); }
+    }));
+  } else if (intentos < 400) setTimeout(() => esperaVista3D(intentos + 1), 50); // ~20 s de margen
+  else { if ($carga) { $carga.classList.add("fuera"); setTimeout(() => $carga.remove(), 650); } flash("3D no cargó: sigues desde arriba", "#ff6a5a"); }
+}
+esperaVista3D();
