@@ -736,3 +736,35 @@ usuario) y con qué evidencia
   `GENTE.tickEvento`).
 - `game/vista3d.js`: nueva función `updateFuegoExtra()` + `window.FUEGOS_EXTRA`, su llamada junto a `updateFuego()`,
   y se agregaron los 3 estados nuevos a la lista de poses "de pie quieto" del renderizado de peatones.
+
+## 2026-12-15 (noche) · Fachadas María Auxiliadora: encontrada y arreglada la causa real de "no se ve"
+
+El usuario reportó varias veces que el Santuario/Catedral se veía "igual" después de meterle las fotos reales.
+Diagnóstico a fondo (con mucho ensayo y error en el navegador, puppeteando al jugador):
+
+1. Primero se encontró y arregló un bug más chico: el código buscaba el POI `"Maria Auxiliadora"` (la estatua suelta
+   de al lado, que no está dentro de ningún edificio) en vez de `"Catedral de Punta Arenas"` (el edificio real, índice
+   59 en `blds`, es como el mapa le dice al Santuario). Eso ya estaba arreglado antes de esta sesión.
+2. Con el nombre correcto, los 2 paneles con foto SÍ cargaban y se posicionaban bien sobre el polígono real (verificado
+   con scene-graph, matrixWorld, muestreo de píxeles de la textura: todo perfecto). El problema real era otro:
+   **los dos bordes más largos del polígono real (39 m y 33.5 m, elegidos por ser "el borde más largo" = la fachada
+   principal) dan de lleno contra edificios vecinos pegados**, confirmado recorriendo los 6 bordes del polígono y
+   probando `collideWorld` hacia afuera de cada uno: 5 de los 6 bordes están bloqueados incluso a 2 metros (sin
+   espacio ni para una vereda), solo un borde chico (3.8 m) tiene vista despejada. O sea: la foto nunca se podía ver
+   caminando, por más vueltas que uno le diera, porque literalmente no hay por dónde pararse a mirarla.
+3. Esto probablemente es un problema de cómo se generaron/separaron los edificios vecinos en esa manzana específica del
+   centro (quedaron pegados sin espacio), no un bug del sistema de fachadas en sí — queda para revisar en otra sesión
+   si vale la pena (tocaría la generación de edificios/calles, no las fachadas).
+4. **Arreglo aplicado ahora**: en vez de elegir el "frente" y el "lateral" por ser los bordes más largos, se eligen por
+   `collideWorld` real (cuál de los 6 bordes tiene vista despejada hacia afuera), priorizando el más largo ENTRE los
+   despejados; si no hay un segundo borde despejado y no paralelo, no se pone panel lateral (mejor nada que una foto
+   tapada). Nueva función chica `edgeFrame(p, v)` junto a `marcoEdif` (igual que esa, pero por índice de borde en vez
+   de por puntaje).
+5. **Verificado de verdad**: con colisión real (no modo fantasma, no hackeos de cámara), caminando normal hasta el
+   punto alcanzable, se ve clarísima la foto real de la torre/reloj/fachada blanca de la iglesia, con el relieve del
+   normal map reaccionando a la luz. Sin errores de consola.
+6. El panel quedó más chico de lo soñado (el único borde libre mide 3.8 m, se ve un "cartel" con la foto, no la
+   fachada completa a escala) — es lo que hay mientras no se revise por qué ese bloque quedó tan apretado. Cuando
+   llegue la respuesta de Gemini (`investigacion/09_maria_auxiliadora.md`) y se haga el modelado real con geometría
+   propia (no un polígono genérico + 2 fotos), conviene retomar este hallazgo para no repetir el mismo error de
+   elegir "el borde más largo" a ciegas.

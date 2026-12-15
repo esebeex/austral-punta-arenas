@@ -1257,9 +1257,17 @@ function emblematicos(M) {
     let base = 1e9; for (const q of b.p) base = Math.min(base, H(q[0], q[1]));
     const crema = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
     extruirConFachada(b.p, base, base + Hmax, crema, 4, 4, "#8a3e38");
-    const Ff = marcoEdif(b.p, (p, q) => -Math.hypot(q[0] - p[0], q[1] - p[1])); // borde más largo: fachada principal
-    const Fl = marcoEdif(b.p, (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L;
-      return Math.abs(ux * Ff.ux + uz * Ff.uz) > 0.5 ? 1e9 : -L; }); // el más largo que no sea casi paralelo al frente: la nave lateral
+    // El borde más largo del polígono (lo que usábamos antes) puede dar de lleno contra un vecino pegado:
+    // en este bloque real el edificio queda hombro con hombro casi en todo su perímetro, y una foto ahí
+    // nunca se ve caminando. Por eso elegimos por despeje real (collideWorld hacia afuera), no solo por largo.
+    const verCTE = typeof collideWorld === "function";
+    const despejado = (mx, mz, nx, nz) => { if (!verCTE) return true;
+      for (let d = 1; d <= 6; d++) if (collideWorld(mx + nx * d, mz + nz * d, 0.6)) return false; return true; };
+    const bordes = b.p.map((a, v) => { const F = edgeFrame(b.p, v); const [mx, mz] = F.W(F.L / 2, 0);
+      return { F, L: F.L, libre: despejado(mx, mz, F.nx, F.nz) }; });
+    const porLargoLibre = bordes.filter(e => e.libre).sort((x, y) => y.L - x.L);
+    const Ff = (porLargoLibre[0] || bordes.slice().sort((x, y) => y.L - x.L)[0]).F; // el más largo que de verdad se vea; si ninguno, el más largo nomás
+    const Fl = porLargoLibre.slice(1).find(e => Math.abs(e.F.ux * Ff.ux + e.F.uz * Ff.uz) <= 0.5); // 2do borde, de verdad despejado y no paralelo al frente
     const panel = (F, url, tapaHasta) => { // tapaHasta: 1 = toda la altura del polígono (frente, incluye la torre); <1 = solo hasta ahí (nave, sin torre)
       const w = Math.max(5, Math.min(F.L, 36)), g = grupoLocal(F, base), ph = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 });
       const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, 0.08); me.castShadow = true; g.add(me);
@@ -1267,7 +1275,7 @@ function emblematicos(M) {
         const hr = Math.min(Hmax, w / (mat.userData.aspecto || 0.82)) * tapaHasta; me.geometry.dispose(); me.geometry = new THREE.PlaneGeometry(w, hr); me.position.y = hr / 2; });
     };
     panel(Ff, "assets/fachadas/maria_auxiliadora_frente.jpg", 1);
-    if (Fl.L > 4) panel(Fl, "assets/fachadas/maria_auxiliadora_lateral.jpg", 0.46);
+    if (Fl && Fl.L > 4) panel(Fl.F, "assets/fachadas/maria_auxiliadora_lateral.jpg", 0.46);
   });
   // Plaza de Armas: lo único construido dentro es el quiosco octogonal vidriado de techo verde (Street View)
   M.buildings.forEach((b, i) => {
@@ -1353,6 +1361,13 @@ function marcoEdif(p, puntaje) {
   if ((cx - a[0]) * -uz + (cz - a[1]) * ux < 0) { [a, c] = [c, a]; ux = -ux; uz = -uz; }
   const nx = -uz, nz = ux, loc = (q) => [(q[0] - a[0]) * ux + (q[1] - a[1]) * uz, (q[0] - a[0]) * nx + (q[1] - a[1]) * nz];
   return { a, L, ux, uz, nx, nz, loc, W: (s, t) => [a[0] + ux * s + nx * t, a[1] + uz * s + nz * t], ry: Math.atan2(-uz, ux) };
+}
+function edgeFrame(p, v) { // como marcoEdif, pero para UN borde elegido por índice v (no por puntaje)
+  const a = p[v], c = p[(v + 1) % p.length]; const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cz = p.reduce((s, q) => s + q[1], 0) / p.length;
+  const L = Math.hypot(c[0] - a[0], c[1] - a[1]); let aa = a, cc = c, ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L;
+  if ((cx - a[0]) * -uz + (cz - a[1]) * ux < 0) { [aa, cc] = [c, a]; ux = -ux; uz = -uz; }
+  const nx = -uz, nz = ux, loc = (q) => [(q[0] - aa[0]) * ux + (q[1] - aa[1]) * uz, (q[0] - aa[0]) * nx + (q[1] - aa[1]) * nz];
+  return { a: aa, L, ux, uz, nx, nz, loc, W: (s, t) => [aa[0] + ux * s + nx * t, aa[1] + uz * s + nz * t], ry: Math.atan2(-uz, ux) };
 }
 function cvTex(w, h, dibujar, srgb = true) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; dibujar(cv.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }

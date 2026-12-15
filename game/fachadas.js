@@ -58,7 +58,8 @@ export function crearFachadas(THREE) {
       const mat = new THREE.MeshStandardMaterial({ map: texDe(albedo, true), normalMap: texDe(normal, false), roughnessMap: texDe(roughness, false), roughness: 1,
         emissiveMap: texDe(emissive, true), emissive: new THREE.Color(opt.emisivoColor || "#ffd9a0"), emissiveIntensity: 0 });
       mat.normalScale.set(opt.normalScale ?? 1, opt.normalScale ?? 1);
-      mat.userData.esFachada = true; activos.add(mat); return mat;
+      mat.userData.esFachada = true; mat.userData.aspecto = im.width / im.height; // ancho/alto REAL de la foto (el navegador ya corrigió el giro EXIF): para que quien la use calce el plano sin estirarla
+      activos.add(mat); return mat;
     }).catch((e) => { console.warn(`fachada: no cargó "${url}", sigo con color liso`, e); const m = respaldo(opt); return m; });
     cache[url] = p; return p;
   }
