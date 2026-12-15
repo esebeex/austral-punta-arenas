@@ -2769,11 +2769,13 @@ function aplicarCalidad() {
   renderer.setPixelRatio(CALIDAD === 2 ? Math.min(devicePixelRatio || 1, 1.5) : CALIDAD === 0 ? 0.85 : 1); renderer.setSize(innerWidth, innerHeight);
   { const med = [60, 85, 115][CALIDAD], sc = sun.shadow.camera; sc.left = sc.bottom = -med; sc.right = sc.top = med; sc.far = 480; sc.updateProjectionMatrix();
     sun.shadow.radius = CALIDAD === 2 ? 2.5 : 1.6; sun.shadow.normalBias = [0.05, 0.035, 0.03][CALIDAD]; }
-  if (post) { post.ao.enabled = CALIDAD >= 1; post.ao.updateGtaoMaterial({ samples: CALIDAD === 2 ? 16 : 8 }); post.ao.updatePdMaterial({ samples: CALIDAD === 2 ? 16 : 8 }); post.bloom.enabled = CALIDAD >= 1; post.composer.setPixelRatio(renderer.getPixelRatio()); post.composer.setSize(innerWidth, innerHeight); }
+  // el GTAO (oclusión ambiental) es, con mucho, lo más caro del postproceso: vuelve a dibujar las normales de toda la escena
+  // (28 fps -> 50 fps en la plaza al apagarlo). Por eso corre solo en ALTOS; en MEDIOS basta el bloom + la gradación de color.
+  if (post) { post.ao.enabled = CALIDAD === 2; post.ao.updateGtaoMaterial({ samples: 16 }); post.ao.updatePdMaterial({ samples: 16 }); post.bloom.enabled = CALIDAD >= 1; post.composer.setPixelRatio(renderer.getPixelRatio()); post.composer.setSize(innerWidth, innerHeight); }
   scene.traverse(o => { if (o.userData.pasto) o.visible = CALIDAD > 0; });
 }
 addEventListener("keydown", (e) => { if (e.code !== "F2") return; e.preventDefault(); CALIDAD = (CALIDAD + 1) % 3; localStorage.setItem(LSQ, CALIDAD); aplicarCalidad();
-  if (window.flash) flash("GRÁFICOS: " + ["BAJOS (sin oclusión ni bloom)", "MEDIOS (oclusión y bloom ligeros)", "ALTOS (sombras 4K, oclusión completa)"][CALIDAD], "#ffd84a"); });
+  if (window.flash) flash("GRÁFICOS: " + ["BAJOS (sin oclusión ni bloom)", "MEDIOS (bloom, sin oclusión)", "ALTOS (sombras 4K, oclusión completa)"][CALIDAD], "#ffd84a"); });
 let casinoEsc = null, casinoCargando = false; let intEsc = null;
 function render(dt) {
   if (!built) return;
@@ -2983,4 +2985,4 @@ function proyectar(x, z, h) { // mundo -> pantalla (null si queda detrás de la 
 }
 const _rd = new THREE.Vector3();
 function rayo() { camera.getWorldDirection(_rd); return { o: [camera.position.x, camera.position.y, camera.position.z], d: [_rd.x, _rd.y, _rd.z] }; }
-window.VISTA3D = { show, render, proyectar, rayo, reconstruirBloque, sincronizarBorrados, info: () => (renderer ? renderer.info : null), _dbg: () => ({ renderer, scene, camera, sun }) };
+window.VISTA3D = { show, render, proyectar, rayo, reconstruirBloque, sincronizarBorrados, info: () => (renderer ? renderer.info : null), _dbg: () => ({ renderer, scene, camera, sun, post }) };
