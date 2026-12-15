@@ -730,6 +730,33 @@ usuario) y con qué evidencia
 - No se afinó a mano el balance de frecuencia/duración de los eventos esporádicos (paro e incendio): son valores
   razonables a ojo, no vistos corriendo una sesión larga real.
 
+## 2026-12-15 (noche) · Nuevo pedido: Zona Franca Módulo Central como zona jugable (sin pantalla de carga)
+
+El usuario pidió explícitamente que el Módulo Central de la Zona Franca NO sea un interior aparte (a diferencia del
+Casino, que sí usa el patrón de escena separada en pausa de `interiores.js`): quiere que sea parte del mundo abierto,
+caminable sin transición, con: NPCs "vitrineando" (mirando vitrinas, estado nuevo), pista de patinaje en hielo, el
+cine cerca de la entrada, el patio de comidas, y las tiendas alrededor de esos puntos.
+
+Busqué en la web (no encontré plano oficial, zonaustral.cl no está indexado con esa info):
+- [Chócale — historia de la Zona Franca](https://chocale.cl/2025/09/zona-franca-de-punta-arenas-la-historia-del-corazon-comercial-del-extremo-austral-de-chile/)
+- [Adrian Barabino — guía de compras 2026](https://adrianbarabino.com/2026/09/compras-punta-arenas-precios-zona-franca-centro/)
+- [Chilopina — reseñas del Módulo Central](https://chilopina.com/centro-comercial/punta-arenas/modulo-central-zona-franca/)
+- [Zonaustral — sitio oficial](https://zonaustral.cl/zona-franca/)
+Datos sueltos encontrados: 2 pisos + ampliación con cine y pista de patinaje; patio de comidas con KFC/Juan
+Maestro/Tommy Beans; Sánchez y Sánchez cerca de la entrada; Newark y Mega con isla propia; zona de juegos/bowling
+"Peterland". Sin plano ni distribución exacta en ninguna fuente.
+
+Escrito `investigacion/10_zona_franca_modulo_central_PROMPT.md` (mismo patrón que los encargos anteriores: el
+usuario pega en AI Studio, adjunta sus propias fotos si tiene, Gemini responde con un "mapa hablado" aproximado del
+recorrido). **Pendiente**: que el usuario responda si tiene fotos del interior y pegue el encargo en Gemini; recién
+con esa respuesta (`investigacion/10_zona_franca_modulo_central.md`) conviene empezar a modelar la zona, para no
+inventar una distribución que no se parezca al lugar real.
+
+Nota técnica para cuando se construya: al ser parte del mundo abierto (no una escena en pausa aparte), esta zona
+necesita pensarse como un edificio normal del mapa (geometría + NPCs + render con costo FPS real, no gratis como
+los interiores actuales) — probablemente conviene generarla como un `__emb` grande (como María Auxiliadora u otros
+hitos) con varias salas/sectores dentro del mismo volumen, no como un interior tipo Casino.
+
 ### Archivos tocados
 - `game/gente.js`: todo el bloque nuevo (mimo, malabaristas, batucada, paro, incendio, el dispatcher).
 - `game/vida.js`: 2 líneas (exclusión de `p.evento` del despacho por lejanía; delegación de los 3 estados nuevos a
