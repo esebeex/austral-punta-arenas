@@ -160,11 +160,15 @@ function updateGente(dt) {
   for (let k = gente.length - 1; k >= 0; k--) {
     const p = gente[k];
     if (p !== viaje?.pasajero && p !== oferta?.pas && !p.evento && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
-    // atropellos: el peatón cae y luego se levanta y arranca (sin violencia gráfica)
+    // atropellos: el peatón sale disparado según la velocidad real del auto (de a poco si viene lento, lanzado si
+    // viene rápido), desliza con fricción hasta pararse y recién ahí empieza a contar el tiempo tirado (sin
+    // violencia gráfica: no hay sangre ni gore, solo la física del golpe).
     if (p.estado === "camina" || p.estado === "espera" || p.estado === "paradero" || p.estado === "charla" || p.estado === "saluda" || p.estado === "cruza" || p.estado === "pelea" || p.estado === "control") for (const c of cars) {
       if (c.dead || c.persigue) continue; const v = Math.hypot(c.vx, c.vy); // la patrulla con sirena no atropella
       if (v > 3 && Math.hypot(c.x - p.x, c.y - p.y) < 1.9) {
-        p.estado = "caido"; p.timer = 3; p.fall = Math.atan2(c.vy, c.vx);
+        const ang = Math.atan2(c.vy, c.vx);
+        p.estado = "caido"; p.fall = ang; p.vx = Math.cos(ang) * v * 0.6; p.vy = Math.sin(ang) * v * 0.6;
+        p.timer = Math.min(9, 2.2 + v * 0.22); // a baja velocidad: un rato tirado; a 60+ km/h: varios segundos
         if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++;
           if (window.IA) IA.recordar(p, "lo atropelló"); if (window.EVENTO) EVENTO("choque", p.x, p.y); } // memoria del NPC: te reconoce si te vuelve a ver (ia.js)
         if (p === viaje?.pasajero) cancelarViaje("Atropellaste a tu pasajero. Viaje cancelado.");
@@ -174,7 +178,15 @@ function updateGente(dt) {
     // "espera" solo para el pasajero/oferta, el menú abierto o el aviso de Interactuar.
     if (p.estado === "subiendo" && p !== viaje?.pasajero) reposo(p);
     if (p.estado === "espera" && p !== viaje?.pasajero && p !== oferta?.pas && p !== menuP && p !== avisoP) reposo(p);
-    if (p.estado === "caido") { p.timer -= dt; if (p.timer <= 0) { if (p.pelear && p.hp > 0) { p.pelear = false; p.estado = "pelea"; p.timer = 30; p.atkT = 1; } else { p.estado = "huye"; p.timer = 5; p.base = null; } } continue; }
+    if (p.estado === "caido") {
+      const sp = Math.hypot(p.vx || 0, p.vy || 0);
+      if (sp > 0.15) { // deslizando/rodando por el golpe: la fricción lo va frenando
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const h = collideWorld(p.x, p.y, 0.35); if (h) { p.x += h[0]; p.y += h[1]; p.vx *= -0.25; p.vy *= -0.25; }
+        const fr = Math.max(0, 1 - dt * 5.5); p.vx *= fr; p.vy *= fr;
+      } else p.vx = p.vy = 0;
+      p.timer -= dt; if (p.timer <= 0) { if (p.pelear && p.hp > 0) { p.pelear = false; p.estado = "pelea"; p.timer = 30; p.atkT = 1; } else { p.estado = "huye"; p.timer = 5; p.base = null; } } continue;
+    }
     if (p.estado === "pelea") { if (window.PELEA) PELEA.peaton(p, dt); else p.estado = "huye"; continue; } // te está peleando (pelea.js)
     if (p.estado === "cruza") { cruzar(p, dt); continue; } // cruzando la calle
     if (p.estado === "charla") { p.walk += dt * 2; continue; } // grupo conversando en la vereda

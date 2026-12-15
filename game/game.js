@@ -530,9 +530,22 @@ function respawn(t) {
   player.car = null; player.x = START.x; player.y = START.y;
   if (!cars.some(c => !c.npc && !c.dead && Math.hypot(c.x - START.x, c.y - START.y) < 60)) placeStartCar();
 }
+// atropello del jugador: igual que a los peatones (abajo), lo tira al suelo y lo desliza según la velocidad real del
+// auto que lo pegó, con fricción hasta pararse; mientras tanto no camina (lo retoma updatePlayer con el early-return).
+function updateCaidoJugador(dt) {
+  const sp = Math.hypot(player.vx || 0, player.vy || 0);
+  if (sp > 0.15) {
+    player.x += player.vx * dt; player.y += player.vy * dt;
+    const h = collideWorld(player.x, player.y, 0.45); if (h) { player.x += h[0]; player.y += h[1]; player.vx *= -0.25; player.vy *= -0.25; }
+    const fr = Math.max(0, 1 - dt * 5.5); player.vx *= fr; player.vy *= fr;
+  } else { player.vx = player.vy = 0; }
+  player.timer -= dt;
+  if (player.timer <= 0) { player.estado = null; player.vx = player.vy = 0; }
+}
 function updatePlayer(dt) {
   if (window.ROBO) { ROBO.mundo(dt); if (ROBO.frame(dt)) { if (player.car) updateDriving(player.car, dt); return; } } // subiendo, bajando o forzando una puerta (robo.js)
   if (player.car) return updateDriving(player.car, dt);
+  if (player.estado === "caido") return updateCaidoJugador(dt);
   let mx = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
   let my = (K("KeyS", "ArrowDown") ? 1 : 0) - (K("KeyW", "ArrowUp") ? 1 : 0);
   const pd = PADV(), pm = pd && !mx && !my ? Math.min(1, Math.hypot(pd.lx, pd.ly)) : 0; // el teclado manda sobre el stick
@@ -558,10 +571,21 @@ function updatePlayer(dt) {
   player.x += (mx * run + Math.cos(wind.a) * ws) * dt;
   player.y += (my * run + Math.sin(wind.a) * ws) * dt;
   const h = collideWorld(player.x, player.y, 0.45); if (h) { player.x += h[0]; player.y += h[1]; }
-  for (const c of cars) { // no atravesar autos
+  for (const c of cars) { // no atravesar autos (o, si viene rápido, te atropella de verdad)
+    if (c.dead || c === player.car) continue;
     const dx = player.x - c.x, dy = player.y - c.y; if (dx * dx + dy * dy > 64) continue; // rectángulo real del auto + 0,35 m de cuerpo
     const [l, w, o] = FISICA.medidas(c), ca = Math.cos(c.a), sa = Math.sin(c.a), lx = dx * ca + dy * sa - o, lz = -dx * sa + dy * ca, px = l + 0.35 - Math.abs(lx), pz = w + 0.35 - Math.abs(lz);
-    if (px > 0 && pz > 0) { if (px < pz) { const k = Math.sign(lx || 1) * px; player.x += ca * k; player.y += sa * k; } else { const k = Math.sign(lz || 1) * pz; player.x -= sa * k; player.y += ca * k; } }
+    if (px > 0 && pz > 0) {
+      const v = c.persigue ? 0 : Math.hypot(c.vx || 0, c.vy || 0); // la patrulla persiguiendo no atropella (igual que a los peatones)
+      if (v > 3) { // atropello real: la física la sigue updateCaidoJugador
+        const ang = Math.atan2(c.vy, c.vx);
+        player.estado = "caido"; player.fall = ang; player.vx = Math.cos(ang) * v * 0.6; player.vy = Math.sin(ang) * v * 0.6;
+        player.timer = Math.min(9, 2.2 + v * 0.22); player.walk = 0;
+        flash("¡TE ATROPELLARON!", "#ff4a3a"); if (window.sub) sub("Un auto te pasó por encima. Vas a tardar un poco en pararte.", 4);
+        return;
+      }
+      if (px < pz) { const k = Math.sign(lx || 1) * px; player.x += ca * k; player.y += sa * k; } else { const k = Math.sign(lz || 1) * pz; player.x -= sa * k; player.y += ca * k; }
+    }
   }
   if (alAgua(player.x, player.y)) respawn("¡AL ESTRECHO!");
   else if (player.jz < 0.25) { const rv = enRio(player.x, player.y); if (rv) respawn("¡AL " + (rv.n || "RÍO").toUpperCase() + "!"); }

@@ -2915,7 +2915,8 @@ function render(dt) {
   pedMesh.userData.px = player.x; pedMesh.userData.py = player.y;
   pedMesh.userData.spd = (pedMesh.userData.spd || 0) * 0.85 + mv * 0.15;
   pedMesh.position.set(player.x, H(player.x, player.y) + (player.jz || 0) + altPie(player, player.x, player.y) - (player.sube || 0) * 0.5, player.y); pedMesh.rotation.y = -player.a;
-  pedMesh.userData.walk(player.walk, pedMesh.userData.spd > 0.5 ? pedMesh.userData.spd / 4 : 0);
+  if (player.estado === "caido") { pedMesh.rotation.set(0, -(player.fall || 0), -Math.PI / 2, "YXZ"); pedMesh.position.y += 0.25; } // atropellado: tendido, igual que la gente (game.js)
+  else pedMesh.userData.walk(player.walk, pedMesh.userData.spd > 0.5 ? pedMesh.userData.spd / 4 : 0);
   if (window.TRABAJANDO > 0 && pedMesh.userData.golpe) pedMesh.userData.golpe(Math.sin((1 - window.TRABAJANDO / 0.35) * Math.PI)); // hachazo / brochazo (pololos.js)
   { const ac = window.accionJugador ? window.accionJugador() : null;
     if (ac && ac.golpe > 0) pedMesh.userData.golpe(Math.sin(Math.min(1, ac.golpe / 0.35) * Math.PI));
