@@ -594,7 +594,19 @@ ocre-amarillas marcando pilastras y marcos (no parejo); nave lateral con fila de
 aguas; reja de fierro negro; un monumento con columna y estatua justo al lado, dentro de la misma reja (sin
 identificar todavía). Se pidió a Gemini medidas en metros Y en fracción del ancho/alto de cada cara, para el mapeo UV.
 
-### Pendiente (no empezado): escribir el sistema de shader de fachadas en sí
-Falta literalmente todo el código (Fase 1 del pedido): el cargador que combine foto + Sobel + fallback. Se hace recién
-cuando llegue la respuesta de Gemini con las proporciones exactas (si se escribe antes, hay que adivinar el mapeo UV
-y después hay que rehacerlo).
+### Fase 1 del sistema de fachadas: HECHA y commiteada (no hacía falta esperar a Gemini, es infraestructura genérica)
+`game/fachadas.js` (nuevo, módulo ES): `crearFachadas(THREE).deFoto(url, opts)` devuelve una `Promise<MeshStandardMaterial>`
+con 4 mapas sacados de UNA sola foto en canvas: albedo (foto con más contraste y un poco más fría), normal (filtro
+Sobel sobre la luminancia: las molduras/cornisas/arcos de la foto hacen sombra de verdad), roughness (lo oscuro de
+la foto -ventanas, huecos de campana- queda brillante como vidrio; lo claro -piedra/estuco- mate) y emissive (las
+mismas zonas oscuras, cálidas, para las ventanas encendidas de noche — `F.actualizarNoche(nivel)` lo sube con
+CLIMA.noche). Si la foto no carga, devuelve un material liso de respaldo: no truena. `game/assets/fachadas/` (nueva
+carpeta, la sirve el server sin tocarlo) con 2 fotos de prueba copiadas de la carpeta de referencias del usuario:
+`maria_auxiliadora_frente.jpg` y `maria_auxiliadora_lateral.jpg`. Probado en `game/fachadas_test.html` (banco de
+pruebas nuevo, como `estudio.html` pero para fachadas): se ve el relieve de las cornisas/frontón reaccionando a la
+luz, de noche se encienden el reloj/óculos/vitral Y HASTA el farol de fondo (estaba en la foto), y la 3ª foto que no
+existe cae al color liso sin error en consola. Capturas verificadas a ojo.
+**Pendiente (Fase 2, esperando la respuesta de Gemini en `investigacion/09_maria_auxiliadora.md`):** reemplazar el
+polígono genérico OSM del Santuario por geometría propia (chaflán si corresponde, cornisas, zócalo, torre) con UV
+limpio por cara, y aplicarle este material en vez de uno liso. Ahí sí hace falta la ficha de Gemini con proporciones
+exactas: sin eso, el UV queda adivinado y hay que rehacerlo.
