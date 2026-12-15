@@ -3,6 +3,13 @@
 Juego original de mundo abierto visto desde arriba, sobre el mapa REAL de Punta Arenas (OpenStreetMap).
 Nombre de trabajo: "Austral". (No usar nombre/logo/arte de GTA: inspiración de género, identidad propia.)
 
+**2026-12-15: se levantó la regla de "sin violencia gráfica".** El usuario la sacó explícitamente ("no es un juego
+para niños"). De ahora en adelante el combate, los atropellos, las peleas y los disparos de Carabineros SÍ pueden
+tener sangre/heridas visibles y ser gráficos — ya no hay que suavizarlos ni evitarlos a propósito. Las menciones de
+"sin violencia gráfica" en entradas viejas de este archivo (y comentarios en el código de combate.js, pelea.js,
+gente.js, vida.js) reflejan el criterio ANTERIOR y quedan obsoletas; no hace falta reescribir cada una, pero no
+seguir ese criterio en código nuevo.
+
 ## Cómo correrlo
 - Doble clic en `abrir.bat` (levanta servidor local en 127.0.0.1:8765 y abre el navegador).
 - Regenerar mapa: `python tools/bajar_mapa.py` (Overpass, ~5 MB) y luego `python tools/armar_mapa.py` (~4 s) -> `game/map.js`.
