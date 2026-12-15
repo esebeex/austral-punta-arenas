@@ -2310,18 +2310,19 @@ function patente() {
   const L = "BCDFGHJKLPRSTVWXYZ", r = () => L[Math.random() * L.length | 0];
   return `${r()}${r()}·${r()}${r()}·${10 + Math.random() * 89 | 0}`;
 }
-function plateTex(txt) {
+function plateTex(txt, amarilla) { // colectivos en Punta Arenas llevan patente de fondo amarillo (taxis/colectivos, no particulares)
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 84;
   const g = cv.getContext("2d");
-  g.fillStyle = "#f4f4f0"; g.fillRect(0, 0, 256, 84); g.strokeStyle = "#111"; g.lineWidth = 6; g.strokeRect(3, 3, 250, 78);
+  g.fillStyle = amarilla ? "#f0c020" : "#f4f4f0"; g.fillRect(0, 0, 256, 84); g.strokeStyle = "#111"; g.lineWidth = 6; g.strokeRect(3, 3, 250, 78);
   g.fillStyle = "#111"; g.font = "bold 46px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 128, 50);
   g.font = "bold 13px Arial"; g.fillText("CHILE", 128, 14);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function signTex(num) { // letrero de techo del colectivo
+function signTex(num) { // letrero de techo del colectivo: color real de su línea si está en COLECTIVOS_REAL, si no el genérico de antes
   const cv = document.createElement("canvas"); cv.width = 128; cv.height = 48;
-  const g = cv.getContext("2d"); const linea = +num, fondo = linea === 13 ? "#ffffff" : linea % 2 ? "#d81b78" : "#d8232a"; g.fillStyle = fondo; g.fillRect(0, 0, 128, 48);
-  g.fillStyle = linea === 13 ? "#111" : "#fff"; g.font = "bold 34px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(num, 64, 26);
+  const g = cv.getContext("2d"); const linea = +num, real = (window.COLECTIVOS_REAL || []).find(L => L.n === num);
+  const fondo = real ? real.bg : linea === 13 ? "#ffffff" : linea % 2 ? "#d81b78" : "#d8232a"; g.fillStyle = fondo; g.fillRect(0, 0, 128, 48);
+  g.fillStyle = real ? real.fg : linea === 13 ? "#111" : "#fff"; g.font = "bold 34px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(num, 64, 26);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 // ------------------------------------------------------------------ CAMIONES (camiones.js): modelos de Sculta en modelos/vehiculos/*.glb.

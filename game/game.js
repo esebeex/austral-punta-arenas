@@ -324,6 +324,20 @@ function placeStartCar() {
 }
 
 // tráfico
+// colectivos reales de Punta Arenas (capturas con ficha de línea/patente/empresa, investigacion/ carpeta de fotos del usuario):
+// 8 líneas de verdad, cada una con su auto, color y letrero de techo tal cual se ven en la calle (nada inventado).
+const COLECTIVOS_REAL = [
+  { n: "011", col: "#1b2030", tipo: "sedan", bg: "#f4f4f0", fg: "#141414" }, // Chevrolet Optra azul marino — Tacopa
+  { n: "12", col: "#121214", tipo: "chico", bg: "#1a7a34", fg: "#ffffff" },  // Chevrolet Chevy negro — Libertad
+  { n: "14", col: "#121214", tipo: "sedan", bg: "#101010", fg: "#ffd34a" }, // Renault Symbol negro — Libertad
+  { n: "111", col: "#3a3d42", tipo: "hatch", bg: "#f4f4f0", fg: "#c81e1e" }, // Hyundai Accent gris carbón — Esfuerzo y Unidad
+  { n: "120", col: "#141416", tipo: "hatch", bg: "#e05a10", fg: "#ffffff" }, // Chevrolet Corsa negro — Los Glaciares
+  { n: "130", col: "#161a26", tipo: "sedan", bg: "#f4f4f0", fg: "#141414" }, // Chevrolet Optra azul oscuro — Los Glaciares
+  { n: "220", col: "#4a4d52", tipo: "sedan", bg: "#c81e1e", fg: "#ffffff" }, // Nissan V16 gris grafito — Renacer
+  { n: "300", col: "#121214", tipo: "hatch", bg: "#c81e1e", fg: "#ffffff" }, // Nissan V16 / Corsa negro — Esfuerzo y Unidad
+  { n: "714", col: "#121214", tipo: "sedan", bg: "#e0c020", fg: "#141414" }, // Chevrolet Optra negro — Transportes Estrecho de Magallanes
+];
+window.COLECTIVOS_REAL = COLECTIVOS_REAL;
 const NPC_MAX = 70;
 function spawnNPC(near) {
   for (let tries = 0; tries < 40; tries++) {
@@ -343,7 +357,7 @@ function spawnNPC(near) {
       else if (r < 0.115) { c.serv = "segciu"; c.L = 5.3; c.col = "#f3f4f4"; c.spd = 8 + Math.random() * 3; } // Seguridad Ciudadana (municipal)
       else if (r < 0.15) { c.serv = "taxi"; c.col = "#121214"; }
       else if (window.CAMIONES && r < 0.18) CAMIONES.armar(c, r < 0.155 ? "bomberos" : r < 0.17 ? "basurero" : "aljibe"); } // camiones (camiones.js)
-    if (!c.serv && Math.random() < 0.14) { c.colectivo = String([1, 2, 3, 4, 5, 6, 8, 10, 11, 14, 15, 17, 20][Math.random() * 13 | 0]); c.col = "#121214"; }
+    if (!c.serv && Math.random() < 0.14) { const L = COLECTIVOS_REAL[Math.random() * COLECTIVOS_REAL.length | 0]; c.colectivo = L.n; c.col = L.col; c.tipo = L.tipo; }
     c.a = Math.atan2(GN[j][1] - GN[i][1], GN[j][0] - GN[i][0]);
     cars.push(c); return;
   }

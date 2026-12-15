@@ -118,7 +118,7 @@ export function crearAutos(D) {
     const encima = (x0, x1, z0, z1, mat, alza = 0.008, k = 14) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, k, 4).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + (x0 + x1) / 2, Z = p.getZ(i) + (z0 + z1) / 2; p.setXYZ(i, X, Q.alto(X, Z) + alza, Z); } g.computeVertexNormals(); const me = new THREE.Mesh(g, mat); chasis.add(me); detalles.push(me); return me; };
     const caja = (sx, sy, sz, mat, x, y, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); me.position.set(x, y, z); me.castShadow = true; chasis.add(me); detalles.push(me); return me; };
     // patentes
-    { const pm = new THREE.MeshStandardMaterial({ map: D.plateTex(c.patente), roughness: 0.5 }); for (const w of frenteDe(Q)) { const me = new THREE.Mesh(patGeo, pm); me.applyMatrix4(w); chasis.add(me); detalles.push(me); } }
+    { const pm = new THREE.MeshStandardMaterial({ map: D.plateTex(c.patente, !!c.colectivo), roughness: 0.5 }); for (const w of frenteDe(Q)) { const me = new THREE.Mesh(patGeo, pm); me.applyMatrix4(w); chasis.add(me); detalles.push(me); } }
     const baliza = (a, b, yy = E.yr) => { const an = W * 0.62, xc = (E.cab[1] + E.cab[3]) / 2 + 0.25, mA = new THREE.MeshStandardMaterial({ color: a, emissive: a, emissiveIntensity: 0.4, roughness: 0.3 }), mB = new THREE.MeshStandardMaterial({ color: b, emissive: b, emissiveIntensity: 0.4, roughness: 0.3 });
       caja(0.3, 0.04, an + 0.04, D.rugosoMat, xc, yy + 0.06, 0); for (const s of [1, -1]) caja(0.08, 0.06, 0.05, D.rugosoMat, xc, yy + 0.02, s * (an / 2 - 0.1)); const dom = caja(0.27, 0.1, an, D.micaMat, xc, yy + 0.13, 0); dom.castShadow = false; caja(0.18, 0.06, an * 0.12, D.reflMat, xc, yy + 0.12, 0);
       for (const s of [1, -1]) for (let i = 0; i < 3; i++) caja(0.2, 0.062, an * 0.12, s > 0 ? mA : mB, xc, yy + 0.12, s * (an * 0.12 + i * an * 0.135)); for (const s of [1, -1]) { const p = q.luzF; caja(0.02, 0.04, 0.12, s > 0 ? mA : mB, E.xf + 0.005, q.placaF[0][1] + 0.16, s * 0.26); } u.balizas = [mA, mB]; };
@@ -129,6 +129,10 @@ export function crearAutos(D) {
     if (c.serv === "segciu") { paint.color.set("#f1f2f2"); calco(E.xf - E.xb - 1.4, 0.09, 0, yC - 0.1, azul, 0.005); calco(1.6, 0.16, xm, yC + 0.12, texto("SEGURIDAD CIUDADANA", 1.6, 0.16, "#1f4fb0"), 0.008); baliza("#ff8a00", "#ffb000"); }
     if (c.serv === "taxi") encima(E.cab[3] + 0.02, E.cab[1] - 0.02, -hw * 0.58, hw * 0.58, P({ color: "#f0b21a", roughness: 0.35, clearcoat: 1 }));
     if (c.colectivo) caja(0.34, 0.17, 0.8, D.letrero(c.colectivo), (E.cab[1] + E.cab[3]) / 2 + 0.2, E.yr + 0.09, 0);
+    if (c.colectivo) { // cartón con la tarifa pegado al parabrisas por dentro, se lee desde afuera (detalle real de Punta Arenas)
+      const mt = texto("$900 AHORA", 0.32, 0.12, "#101010"); mt.side = THREE.DoubleSide;
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.1), mt); sign.position.set(E.cab[0] - 0.22, q.sh(E.cab[0]) + 0.06, hw * 0.22); sign.rotation.set(-0.25, Math.PI / 2, 0); chasis.add(sign); detalles.push(sign);
+    }
     if (c.serv === "micro") { // techo claro, letrero LED ámbar arriba del parabrisas (fichas: techo y faja claros, letrero de línea)
       encima(E.cab[0] - 0.1, E.cab[1] + 0.25, -hw * 0.9, hw * 0.9, blanco, 0.01);
       calco(1.1, 0.26, (E.cab[0] + E.cab[2]) / 2, 0.7, texto("RED", 1.1, 0.26, "#ffffff"), 0.01);

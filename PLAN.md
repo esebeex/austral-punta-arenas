@@ -518,3 +518,36 @@ Auditoría (respondida, sin tocar archivos):
 - Interiores: reusar el patrón que ya existe (`interiores.js`+`interiores3d.js`, como el Casino): al cruzar la puerta se pausa la ciudad y se carga una escena 3D aparte, sin costo de FPS en la calle. Hace falta un `tipoFijo` nuevo ("disco"/"bar") con su propio plano.
 - Peleas/Guardias: `pelea.js` ya trata a cualquier `gente` como peleador genérico (vida, combos, bloqueo); un Guardia es la misma máquina de estados con más HP/daño (como ya existe para el flaite: 120 HP). El agarre+expulsión es mecánica nueva, no existe todavía.
 Quedé esperando que el usuario confirme el orden de la Fase 1 (fachadas+letreros → interior disco → gente carreteando afuera) antes de escribir código.
+
+## 2026-12-15 (tarde) · Carpeta de fotos de referencia del usuario + colectivos reales + encargo Palacio Sara Braun
+
+### Carpeta nueva "E:\Austral punta arenas" (fuera del proyecto)
+El usuario fue juntando fotos reales de Punta Arenas ahí, en subcarpetas por tema. Un agente las catalogó todas (sin tocar
+el proyecto). Resumen de lo que hay y prioridad para modelar en 3D, de mayor a menor valor:
+1. **Colectivos** (9 fotos con ficha exacta: línea, destino, modelo/año del auto, patente, color letrero de techo,
+   empresa) → **ya implementado** (ver abajo).
+2. **Barco Lonsdale** (naufragio oxidado en la playa, muy reconocible, proa intacta + costillas de acero expuestas).
+3. **Costanera: letras "Punta Arenas" + estatua de Shackleton + monumento de proa de piedra** (trío icónico, misma plaza).
+4. **Santuario María Auxiliadora** (Av. Bulnes): fachada neogótica, rosetón, 2 torres con pináculos, pórtico de 3 arcos.
+5. **Monumento al Ovejero** (Av. Bulnes): pastor + caballo + rebaño de ovejas en bronce.
+También hay fotos de referencia de ambiente (amanecer, Chapuzón del Estrecho, Estadio Fiscal con vista aérea) para
+atmósfera/skybox, sin modelar como geometría aparte.
+
+### Colectivos reales (terminado, commiteado)
+`game/game.js` (`COLECTIVOS_REAL`), `game/vista3d.js` (`plateTex` con patente amarilla, `signTex` con los colores reales
+por línea), `game/autos3d.js` (cartón de tarifa "$900 AHORA" pegado al parabrisas por dentro, se lee desde afuera).
+9 líneas reales con su auto/color/letrero de techo verificados en las fotos (011 Tacopa azul marino, 12 Libertad negro
+letrero verde, 14 Libertad negro letrero chico, 111 Esfuerzo y Unidad gris carbón letrero blanco/rojo, 120 Los
+Glaciares negro letrero naranja, 130 Los Glaciares azul oscuro, 220 Renacer gris grafito letrero rojo, 300 Esfuerzo y
+Unidad negro letrero rojo/blanco, 714 Transportes Estrecho de Magallanes negro letrero amarillo). Patente de fondo
+amarillo (es lo real para taxis/colectivos en Chile, no la patente blanca de un particular). Probado en el juego: 9
+líneas, sin errores, FPS normal.
+
+### Encargo nuevo: Palacio Sara Braun (esperando que el usuario lo pegue en AI Studio)
+El usuario agregó 2 fotos propias en `E:\Austral punta arenas\Palacio sara braun\`. Pidió el mismo tratamiento que al
+Dreams (la ficha de más detalle que hay hasta ahora) pero llevado al máximo: `investigacion/08_palacio_sara_braun_PROMPT.md`
+(escrito, sin respuesta todavía). Coordenadas reales calculadas desde el Hotel José Nogueira ya presente en `map.js`
+(hoy el hotel funciona adentro del palacio): -53.161862, -70.907884, frente a Plaza Muñoz Gamero. Pide volumetría
+completa, las 2 fachadas, el invernadero de fierro y vidrio de la esquina (rasgo más característico), techumbre con
+torreones/mansardas azul pizarra, reja y jardín, interior si se puede, e historia (arquitecto Numa Mayer, 1895-1899,
+hoy Club de la Unión + Hotel Nogueira, monumento nacional).
