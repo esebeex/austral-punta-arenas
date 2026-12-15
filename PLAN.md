@@ -472,3 +472,49 @@ Falta: micro, furgones de reparto, Porter y ambulancia siguen con el modelo anti
 - `estacionados.js`: en calles chicas quedan con más de medio auto sobre la vereda; nadie se estaciona a menos de 16 m de una avenida; Costanera y Bulnes vacías; España y Colón de repente (`densidad(r)`).
 - `taco.js` (nuevo): si tapas la pista, bocinas → reclamos → puteadas → te adelantan o se bajan. Con Carabineros a la vista: dos avisos y detención por obstruir. Si no hay patrulla, alguien llama. No molesta en luz roja, con autos detenidos delante, en un control ni orillado. También vale para el auto botado en la pista y para ti a pie.
 - Corregido: `transito.js` usaba `c.golpes` como contador y chocaba con la lista de abolladuras (ahora `nGolpes`). Autos en sentido contrario ya no se quedan trabados frente a uno detenido.
+
+## 2026-12-15 · Auditoría + roadmap grande (2 encargos pegados por el usuario)
+
+### A) Roadmap "Austral GTA" (realismo general) — FASE 1 en curso
+Pedido en 4 fases (ejecutar una por turno). **Hecho hoy (commiteado):**
+- `game/index.html` + `game/game.js`: el juego parte directo en tercera persona; mientras arma el mundo 3D se ve una pantalla de carga estilo GTA (radar girando, "AUSTRAL / PUNTA ARENAS", barra y tip al azar) sobre el 2D de fondo; al terminar, entra solo (sin apretar C). Commit `18ee1cf`.
+- `game/vista3d.js`: el GTAO (oclusión ambiental) corre SOLO en gráficos ALTOS (antes corría también en MEDIOS y era casi todo el costo: medido 27→50 fps en la plaza al apagarlo). MEDIOS pasó de ~27 a ~48 fps; ALTOS queda igual (~25 fps, es la calidad máxima a propósito). Commit `9e273aa`.
+- **Terminado y commiteado:** micro/colectivo, interurbano y la ambulancia SAMU ya usan la carrocería nueva. `game/carroceria.js`: perfiles `bus` (9 m) y `sprinter` (furgón alto, 5,9 m) con ópticas en `OPT`. `game/autos3d.js`: librea de los 3 (micro: techo claro + letrero "RED" + LED ámbar; interurbano: morado "Buses Hernández" + estrellas; SAMU: amarillo-damero azul, "SAMU"/"131", baliza azul/roja). `game/vista3d.js`: `interurbano` ahora reusa el molde `bus` (antes apuntaba a un `coach` que no existía).
+  - **Límite real, no arreglado:** el generador (pensado para autos, con nariz/cola redondeada) no logra un frente de bus genuinamente plano por más que se le suban los exponentes — lo intenté dos veces (una dejó el frente con una curva bus-ish pero con las ópticas corridas/dobles) y las dos rompieron la geometría del parachoques (una "sábana" de malla reventada saliendo del paragolpes). Quedó revertido a la forma segura: un frente redondeado tipo "minibús/van larga", no un bus de ciudad con cara plana de verdad. Si se quiere un bus con cara plana en serio, hay que escribir un generador de nariz/cola aparte para vehículos de caja (no reusar `punta()`), no seguir parchando este.
+  - Nota técnica para la próxima vez que se toque: en este generador, `calco()` (los calcos que siguen la carrocería) solo tiene dónde apoyarse hasta la línea de hombro `sh(x)` — más arriba de eso (donde empiezan las ventanas) no sirve. La franja/nombre de empresa y el damero de la SAMU quedaron en la banda baja por eso, no por elección estética.
+- **Ya estaba hecho de sesiones anteriores** (no hay que repetirlo): autos con vidrios físicos/luces funcionales/llantas que giran/pintura metálica (`carroceria.js`+`autos3d.js`), manejo realista con peso/neumáticos/caja automática (`fisica.js`), abolladuras por choque, robo con animación de puerta (`robo.js`), autos estacionados en la calle (`estacionados.js`), reclamos si tapas el tránsito (`taco.js`).
+- **Pendiente, no empezado:** terminar micro/furgón/ambulancia (lo de arriba), y después las fases 2 a 4. Texto ORIGINAL completo del pedido (para no perder ningún detalle):
+
+> **FASE 2 (NPCs con Memoria + Celular "Alerta Magallanes" + TV en Vivo + Eventos Callejeros):**
+> - **NPCs con memoria:** Si el jugador choca, golpea o molesta a un NPC, este recuerda la agresión (estado persistente temporal/zonal), reacciona acorde si el jugador se baja a hablarle y usa líneas de diálogo bien chilenas/magallánicas.
+> - **TV Funcional:** Conectar la señal de ITV Patagonia (`https://www.itvpatagonia.com/senal-en-vivo/`) y noticias de `https://www.elpinguino.com/` en la TV del juego (implementando un reproductor/overlay o iframe con manejo de fallback por si el navegador bloquea el embebido directo).
+> - **Celular + App "Alerta Magallanes":** UI de smartphone funcional con un grupo estilo Facebook ("Alerta Magallanes - 97 mil miembros") que publica alertas dinámicas compartidas de *El Pingüino*, *ITV Patagonia*, *Soberanía Radio* y vecinos (con comentarios chilenos) que generan eventos reales en el mapa y permiten marcar la ruta.
+> - **Eventos y Personajes Locales:** Colisiones auto/moto, incendios aleatorios de casas, manifestaciones/paro de profesores o sindicatos con batucada en Plaza Muñoz Gamero o Zona Franca, malabaristas con fuego en semáforos y el mimo famoso de la Costanera.
+>
+> **FASE 3 (Comisarías y Cárcel a Escala Real):**
+> - Estructurar visualmente las Comisarías de Punta Arenas.
+> - Modelar la Cárcel a escala real con patio y celdas jugables.
+> - Mecánica de arresto escalonado: delitos menores llevan a Comisaría (multa/espera corta); delitos graves llevan encerrado a la Cárcel, donde el jugador debe cumplir condena, hacer tareas o buscar cómo fugarse.
+>
+> **FASE 4 (Puertos, Crucero y Navegación):**
+> - Modelar con detalle Puerto Prat y Puerto Mardones.
+> - Ubicar el crucero chileno *Magellan Explorer* en la bahía.
+> - Implementar físicas básicas de navegación en el agua (lanchas/embarcaciones).
+
+(La Fase 1 de este mismo pedido —rendimiento, autos estacionados, gráficos/físicas de autos— ya está hecha de sesiones anteriores + lo de hoy, salvo micro/furgón/ambulancia que quedó a medio camino, arriba.)
+
+### B) NUEVO: vida nocturna (carrete) — solo auditado, CERO código escrito
+5 locales reales a mapear con interior jugable:
+1. **LUX (Ex Bunker)** — Pdte. Pedro Montt 927 (disco urbano/electrónico).
+2. **Club K** — Gobernador Carlos Bories 655 (disco 2 niveles, perreo/guaracha/retro).
+3. **Muchacha** — Av. Pdte. Manuel Bulnes 0574 (bar/restobar, letrero de sandía, reggaetón, karaoke).
+4. **Broadway** — Av. Pdte. Manuel Bulnes 0603 (frente a Muchacha; música en vivo y pista).
+5. **Pub Dejavu** — Maipú 403 (pub clásico, barra, pista).
+
+Mecánicas pedidas: afuera de noche, gente haciendo fila/carreteando + música amortiguada por distancia; adentro, barra con tragos (piscola/mojito/schop) que suben un estado "curado" (cámara tambaleante, controles desfasados, se baja solo con el tiempo), pista de baile con tecla para bailar, peleas adentro/afuera, y **Guardias de Seguridad** (más vida/daño que un NPC normal) que si arma pelea te persiguen, te agarran y te echan a la calle (afuera tirado, entrada bloqueada un rato).
+
+Auditoría (respondida, sin tocar archivos):
+- Día/noche: `clima.js` → `CLIMA.hora`/`CLIMA.noche` (0-1), ya usado en `vista3d.js` como `encN` para luces; ahí enganchan letreros y spawn nocturno.
+- Interiores: reusar el patrón que ya existe (`interiores.js`+`interiores3d.js`, como el Casino): al cruzar la puerta se pausa la ciudad y se carga una escena 3D aparte, sin costo de FPS en la calle. Hace falta un `tipoFijo` nuevo ("disco"/"bar") con su propio plano.
+- Peleas/Guardias: `pelea.js` ya trata a cualquier `gente` como peleador genérico (vida, combos, bloqueo); un Guardia es la misma máquina de estados con más HP/daño (como ya existe para el flaite: 120 HP). El agarre+expulsión es mecánica nueva, no existe todavía.
+Quedé esperando que el usuario confirme el orden de la Fase 1 (fachadas+letreros → interior disco → gente carreteando afuera) antes de escribir código.

@@ -93,6 +93,9 @@ export function crearAutos(D) {
   const textoTex = {};
   const texto = (txt, w, h, fg) => { const k = txt + w + h + fg; if (textoTex[k]) return textoTex[k]; const cv = document.createElement("canvas"); cv.width = 512; cv.height = Math.round((512 * h) / w); const g = cv.getContext("2d"); g.fillStyle = fg; g.font = `bold ${(cv.height * 0.8) | 0}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, cv.height / 2, 500);
     const t = comp(new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (textoTex[k] = P({ map: t, transparent: true, roughness: 0.4, clearcoat: 0.6, polygonOffset: true, polygonOffsetFactor: -3 })); };
+  const franjaTex = {}; // calco con un patrón pintado a mano (canvas 64x32) que se repite a lo largo de la carrocería
+  const franja = (pintar, rep, id = "") => { const k = "f" + id; if (franjaTex[k]) return franjaTex[k]; const cv = document.createElement("canvas"); cv.width = 64; cv.height = 32; pintar(cv.getContext("2d"));
+    const t = comp(new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; return (franjaTex[k] = P({ map: t, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })); };
   function malla(c) {
     const Q = modelo(c.tipo), E = Q.E, q = Q.q, W = E.W, hw = W / 2, md = c.mod || {}, m = new THREE.Group(), chasis = new THREE.Group(); m.add(chasis);
     if (!c.patente) c.patente = D.patente();
@@ -126,6 +129,29 @@ export function crearAutos(D) {
     if (c.serv === "segciu") { paint.color.set("#f1f2f2"); calco(E.xf - E.xb - 1.4, 0.09, 0, yC - 0.1, azul, 0.005); calco(1.6, 0.16, xm, yC + 0.12, texto("SEGURIDAD CIUDADANA", 1.6, 0.16, "#1f4fb0"), 0.008); baliza("#ff8a00", "#ffb000"); }
     if (c.serv === "taxi") encima(E.cab[3] + 0.02, E.cab[1] - 0.02, -hw * 0.58, hw * 0.58, P({ color: "#f0b21a", roughness: 0.35, clearcoat: 1 }));
     if (c.colectivo) caja(0.34, 0.17, 0.8, D.letrero(c.colectivo), (E.cab[1] + E.cab[3]) / 2 + 0.2, E.yr + 0.09, 0);
+    if (c.serv === "micro") { // techo claro, letrero LED ámbar arriba del parabrisas (fichas: techo y faja claros, letrero de línea)
+      encima(E.cab[0] - 0.1, E.cab[1] + 0.25, -hw * 0.9, hw * 0.9, blanco, 0.01);
+      calco(1.1, 0.26, (E.cab[0] + E.cab[2]) / 2, 0.7, texto("RED", 1.1, 0.26, "#ffffff"), 0.01);
+      caja(0.04, 0.3, W * 0.5, new THREE.MeshStandardMaterial({ color: "#221a08", emissive: "#ffae00", emissiveIntensity: 1.4 }), E.cab[0] + 0.05, E.yr - 0.12, 0);
+    }
+    if (c.serv === "interurbano") { // foto: bus morado con banda clara, nombre de la empresa, letrero LED. `calco()` solo sigue
+      // la carrocería hasta la línea de hombro (donde arranca la ventana), así que la franja y el nombre van en la banda baja,
+      // que es justo donde suele ir en un bus de verdad (no arriba, pegado al techo: ahí `calco()` no tiene dónde apoyarse).
+      paint.color.set("#6a1f8a");
+      calco(E.xf - E.xb - 1.0, 0.14, 0, 0.95, P({ color: "#e9d6f2", roughness: 0.4 }), 0.008);
+      calco(2.2, 0.26, E.xb + 2.3, 0.68, texto("Buses Hernández", 2.2, 0.26, "#ffffff"), 0.009);
+      calco(1.1, 0.16, E.xf - 1.3, 0.68, texto("★★★★★", 1.1, 0.16, "#ffffff"), 0.009);
+      caja(0.04, 0.26, W * 0.5, new THREE.MeshStandardMaterial({ color: "#221a08", emissive: "#ffae00", emissiveIntensity: 1.4 }), E.cab[0] + 0.05, E.yr - 0.12, 0);
+    }
+    if (c.serv === "samu") { // foto: Sprinter amarillo limón, paneles blancos, damero azul/amarillo abajo, SAMU, baliza (misma
+      // razón que arriba: todo esto va en la banda baja, no a la altura del techo).
+      paint.color.set("#d4e21a");
+      for (const dx of [-0.9, 0.3]) calco(0.75, 0.55, dx, 0.68, blanco, 0.006);
+      calco(E.xf - E.xb - 0.6, 0.2, 0, E.sill + 0.14, franja((g) => { g.fillStyle = "#f2e600"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#1f4fb5"; for (let i = 0; i < 4; i++) { g.fillRect(i * 16, 0, 8, 16); g.fillRect(i * 16 + 8, 16, 8, 16); } }, 9, "samu"), 0.006);
+      calco(0.85, 0.28, E.xb + 1.1, 0.95, texto("SAMU", 0.85, 0.28, "#1f4fb5"), 0.009);
+      calco(0.6, 0.24, E.xb + 0.3, 0.95, texto("131", 0.6, 0.24, "#1f4fb5"), 0.009);
+      baliza("#2050ff", "#ff2020");
+    }
     // ------------------------------------------------ tuning (tuning.js)
     const mat2 = md.col2 ? new THREE.MeshPhysicalMaterial({ color: md.col2, metalness: paint.metalness, roughness: paint.roughness, clearcoat: paint.clearcoat }) : null, m2 = mat2 || D.plasticMat, cofre = E.cab[2] - E.xb > 0.4;
     if (md.aleron) { const al = md.aleron === 2 ? 0.36 : 0.18, xa = cofre ? E.xb + 0.28 : E.cab[3] - 0.02, ya = Q.alto(xa, hw * 0.5) - 0.01; for (const s of [1, -1]) caja(0.09, al, 0.03, D.plasticMat, xa, ya + al / 2, s * hw * 0.62); caja(0.3, 0.035, W * (cofre ? 0.9 : 0.72), md.aleron === 2 ? mat2 || paint : D.plasticMat, xa - 0.03, ya + al + 0.01, 0).rotation.z = 0.1; }
