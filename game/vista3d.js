@@ -3,7 +3,9 @@
 import * as THREE from "three";
 import { cargarPersonas, crearPersona, actualizarPersonas, personasListas } from "./personajes.js";
 import { crearAutos, LEJOS as LEJOS_AUTO } from "./autos3d.js";
+import { crearFachadas } from "./fachadas.js";
 let A3 = null; const _qC = new THREE.Quaternion(), _eC = new THREE.Euler(); // autos nuevos (carrocería continua + instancias)
+let FACHADAS = null; // fachadas foto-realistas (fachadas.js): hitos con foto real en vez de textura procedural
 const humano = (o) => (personasListas() && !o.bronze ? crearPersona(o) : makeHuman(o)); // personas Quaternius (si ya cargaron)
 
 const COL = (h) => new THREE.Color(h);
@@ -381,6 +383,7 @@ function build() {
     GALP = ["#9ea3a8", "#7f9a84", "#a9a49a", "#6d8fa5", "#b9b3a4", "#8a8f94"].map(COL);
   const chunks = new Map();
   const tmp = new THREE.Color();
+  if (!FACHADAS) FACHADAS = crearFachadas(THREE);
   const EMB = emblematicos(M); // índice de edificio -> constructor propio
   M.buildings.forEach((b, i) => { if (EMB.has(i)) b.__emb = EMB.get(i); });
   // --- estilo por barrio: en villas y poblaciones las casas son iguales o muy parecidas.
@@ -1244,6 +1247,27 @@ function emblematicos(M) {
     for (let y = 3.5; y < hT; y += 3.5) { const l = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.12, r + 0.12, 0.25, 48, 1, true), losa); l.position.set(cx, base + 8 + y, cz); scene.add(l); }
     const corona = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.6, r + 0.6, 1.6, 48), losa); corona.position.set(cx, base + 8 + hT + 0.8, cz); scene.add(corona);
     window.__dreams = { x: cx, y: cz, r };
+  });
+  // Santuario María Auxiliadora, junto a la Plaza Muñoz Gamero: volumen liso + 2 fotos reales (fachadas.js) como
+  // paneles sobre el frente y el costado, mientras llega la ficha exacta de Gemini (investigacion/09_maria_auxiliadora.md)
+  // para modelarlo bien (chaflán, torre, cornisas) y repartir el UV cara por cara. Esto es un avance visible mientras
+  // tanto: proporciones a ojo desde el polígono real de OSM, no la medida exacta.
+  const ma = buscar("Catedral de Punta Arenas"); // el Santuario María Auxiliadora es la Catedral de Punta Arenas (ese es su nombre en el mapa; "Maria Auxiliadora" sola es la estatua de al lado, no el edificio)
+  if (ma >= 0) map.set(ma, (b) => {
+    let base = 1e9; for (const q of b.p) base = Math.min(base, H(q[0], q[1]));
+    const crema = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
+    extruirConFachada(b.p, base, base + Hmax, crema, 4, 4, "#8a3e38");
+    const Ff = marcoEdif(b.p, (p, q) => -Math.hypot(q[0] - p[0], q[1] - p[1])); // borde más largo: fachada principal
+    const Fl = marcoEdif(b.p, (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L;
+      return Math.abs(ux * Ff.ux + uz * Ff.uz) > 0.5 ? 1e9 : -L; }); // el más largo que no sea casi paralelo al frente: la nave lateral
+    const panel = (F, url, tapaHasta) => { // tapaHasta: 1 = toda la altura del polígono (frente, incluye la torre); <1 = solo hasta ahí (nave, sin torre)
+      const w = Math.max(5, Math.min(F.L, 36)), g = grupoLocal(F, base), ph = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 });
+      const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, 0.08); me.castShadow = true; g.add(me);
+      FACHADAS.deFoto(url, { relieve: 2.2, anchoReal: w }).then((mat) => { me.material = mat;
+        const hr = Math.min(Hmax, w / (mat.userData.aspecto || 0.82)) * tapaHasta; me.geometry.dispose(); me.geometry = new THREE.PlaneGeometry(w, hr); me.position.y = hr / 2; });
+    };
+    panel(Ff, "assets/fachadas/maria_auxiliadora_frente.jpg", 1);
+    if (Fl.L > 4) panel(Fl, "assets/fachadas/maria_auxiliadora_lateral.jpg", 0.46);
   });
   // Plaza de Armas: lo único construido dentro es el quiosco octogonal vidriado de techo verde (Street View)
   M.buildings.forEach((b, i) => {
@@ -2393,6 +2417,30 @@ function updateFuego(cpx, cpz) {
   for (const g of ag) { if (na >= NA) break; if (g.b === undefined) g.b = H(g.x, g.y); A.position.setXYZ(na, g.x, g.b + g.h, g.y); A.color.setXYZ(na++, 0.82, 0.92, 1); }
   fuegoP.agua.visible = na > 0; fuegoP.agua.geometry.setDrawRange(0, na); if (na) { A.position.needsUpdate = true; A.color.needsUpdate = true; }
 }
+// FUEGO genérico en puntos fijos (gente.js): window.FUEGOS_EXTRA = [{x, y, h (alto sobre el suelo), burn (0-18),
+// r (radio del foco, 1 = como un auto), humo (bool)}, ...]. Usado por los malabaristas (antorchas, sin humo) y por
+// los incendios de casas (con humo). Independiente de updateFuego/`cars` a propósito: así no se arriesga a romper
+// nada del fuego de los autos (ver nota en gente.js sobre por qué no se conectó el camión de bomberos real aquí).
+let fuegoEX = null;
+function updateFuegoExtra(cpx, cpz) {
+  const NF = 12 * 22, NH = 4 * 20;
+  if (!fuegoEX) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64; const x = cv.getContext("2d"), gr = x.createRadialGradient(32, 32, 1, 32, 32, 31);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    const map = new THREE.CanvasTexture(cv), mk = (n, o) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setDrawRange(0, 0);
+      const q = new THREE.Points(g, new THREE.PointsMaterial({ map, transparent: true, depthWrite: false, vertexColors: true, ...o })); q.frustumCulled = false; scene.add(q); return q; };
+    fuegoEX = { humo: mk(NH, { size: 3.2, opacity: 0.35 }), fuego: mk(NF, { size: 1.1, blending: THREE.AdditiveBlending, opacity: 0.85 }) };
+  }
+  const t = performance.now() / 1000, L = (window.FUEGOS_EXTRA || []).filter(f => Math.hypot(f.x - cpx, f.y - cpz) < 320).slice(0, 12);
+  const F = fuegoEX.fuego.geometry.attributes, U = fuegoEX.humo.geometry.attributes; let nf = 0, nh = 0;
+  for (const f of L) { const y = H(f.x, f.y) + (f.h || 0), k = Math.min(1, (f.burn ?? 18) / 18), rad = f.r ?? 1, np = Math.min(22, 10 + Math.round(12 * rad));
+    for (let i = 0; i < np && nf < NF; i++) { const r1 = Math.sin(i * 12.9 + f.x) * 43758.5, r2 = Math.sin(i * 78.2 + f.y) * 12345.6, a = r1 - Math.floor(r1), b = r2 - Math.floor(r2), ff = (t * (1 + a * 0.7) + b) % 1;
+      const lx = (a - 0.5) * 1.1 * rad * (1 - ff * 0.5), lz = (b - 0.5) * 1.1 * rad * (1 - ff * 0.5);
+      F.position.setXYZ(nf, f.x + lx, y + ff * 1.1 * rad * k, f.y + lz); const v = (1 - ff) * k; F.color.setXYZ(nf++, v * 1.6, v * (0.75 - ff * 0.45), v * 0.14); }
+    if (f.humo && nh < NH - 20) for (let i = 0; i < 20; i++) { const r1 = Math.sin(i * 45.1 + f.x) * 9871.3, a = r1 - Math.floor(r1), ff = (t * 0.22 + i / 20) % 1, g = 0.05 + ff * 0.22;
+      U.position.setXYZ(nh, f.x + (a - 0.5) * (1.2 + ff * 4), y + 1.4 + ff * 8 * k, f.y + (a * 7 % 1 - 0.5) * (1.2 + ff * 4)); U.color.setXYZ(nh++, g, g, g); } }
+  for (const [q, n] of [[fuegoEX.fuego, nf], [fuegoEX.humo, nh]]) { q.geometry.setDrawRange(0, n); if (n) { q.geometry.attributes.position.needsUpdate = true; q.geometry.attributes.color.needsUpdate = true; } q.visible = n > 0; }
+}
 function defTipo(c) { // modelo del auto (una vez): reparto parecido al parque de la ciudad; los de servicio según su ficha
   const kt = c.serv || 1; if (c._tip === kt) return; c._tip = kt;
   if (!c.tipo) { const r = Math.abs((c.x * 7.3 + c.y * 3.1) % 1); c.tipo = c.colectivo ? "sedan" : r < 0.1 ? "pickup" : r < 0.25 ? "dcab" : r < 0.38 ? "hatch" : r < 0.43 ? "van" : r < 0.47 ? "flatbed" : r < 0.68 ? "suv" : r < 0.77 ? "chico" : r < 0.83 ? "station" : r < 0.855 ? "coupe" : r < 0.87 ? "kaze" : r < 0.88 ? "potro" : "sedan"; // Punta Arenas: muchos SUV y camionetas doble cabina
@@ -2803,7 +2851,7 @@ function render(dt) {
   // autos (MOTOR: malla recién al acercarse a < 420 m; 3 niveles de detalle; se libera la memoria al desaparecer)
   frameN++;
   const cpx = camera.position.x, cpz = camera.position.z;
-  updatePolvo(); updateBaliza(); updateFuego(cpx, cpz);
+  updatePolvo(); updateBaliza(); updateFuego(cpx, cpz); updateFuegoExtra(cpx, cpz);
   ARB_U.uT.value = performance.now() / 1000; if (typeof wind !== "undefined") { ARB_U.uW.value += (Math.min(1.6, wind.s / 18) - ARB_U.uW.value) * 0.05; ARB_U.uDir.value.set(Math.cos(wind.a), Math.sin(wind.a)); }
   A3.inicio(encN); const cdx = camera.matrixWorld.elements, cfx = -cdx[8], cfz = -cdx[10];
   for (const c of cars) {
@@ -2875,7 +2923,7 @@ function render(dt) {
     if (mm.userData.lejos) mm.userData.lejos(dg > 32);
     mm.position.set(p.x, H(p.x, p.y) + (p.alt || (dg < 60 ? altPie(p, p.x, p.y) : 0)), p.y);
     if (p.estado === "caido") { mm.rotation.set(0, -p.fall, -Math.PI / 2, "YXZ"); mm.position.y += 0.25; }
-    else { mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
+    else { mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
       mm.userData.reset(); if (p.estado === "pelea" && p.golpeT > 0 && mm.userData.golpe) mm.userData.golpe(Math.sin((1 - p.golpeT / 0.35) * Math.PI)); else if (p.estado === "llama" || p.estado === "graba") mm.userData.saludo(0); else if (p.estado === "saluda" || (p.estado === "reclama" && p.gritando)) mm.userData.saludo(tSal * (p.estado === "reclama" ? 1.8 : 1));
       if (mm.userData.estado) mm.userData.estado(p.estado === "reclama" && p.gritando ? "saluda" : p.estado); }
   }

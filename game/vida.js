@@ -159,7 +159,7 @@ function updateGente(dt) {
   const f = player.car || player;
   for (let k = gente.length - 1; k >= 0; k--) {
     const p = gente[k];
-    if (p !== viaje?.pasajero && p !== oferta?.pas && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
+    if (p !== viaje?.pasajero && p !== oferta?.pas && !p.evento && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
     // atropellos: el peatón cae y luego se levanta y arranca (sin violencia gráfica)
     if (p.estado === "camina" || p.estado === "espera" || p.estado === "paradero" || p.estado === "charla" || p.estado === "saluda" || p.estado === "cruza" || p.estado === "pelea" || p.estado === "control") for (const c of cars) {
       if (c.dead || c.persigue) continue; const v = Math.hypot(c.vx, c.vy); // la patrulla con sirena no atropella
@@ -185,6 +185,7 @@ function updateGente(dt) {
       p.walk = 0; p.mira = (p.mira || 0) + dt; p.a = p.ba + Math.sin(p.mira * 0.35 + p.spd * 9) * 0.9; continue; }
     if (p.estado === "servicio") continue; // bomberos y recolectores: los mueve camiones.js
     if (p.estado === "sentado" || p.estado === "control") { p.walk = 0; continue; } // control: fiscalizador de pie (fiscaliza.js)
+    if (p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro") { if (window.GENTE && GENTE.tickEvento) GENTE.tickEvento(p, dt); continue; } // eventos y personajes locales (gente.js): mimo, malabarista, manifestación
     if (p.estado === "espera" || p.estado === "subiendo" || p.estado === "saluda") {
       if (p.estado === "subiendo" && viaje && viaje.auto) { // camina hacia el auto
         const dx = viaje.auto.x - p.x, dy = viaje.auto.y - p.y, d = Math.hypot(dx, dy);

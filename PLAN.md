@@ -611,6 +611,17 @@ polígono genérico OSM del Santuario por geometría propia (chaflán si corresp
 limpio por cara, y aplicarle este material en vez de uno liso. Ahí sí hace falta la ficha de Gemini con proporciones
 exactas: sin eso, el UV queda adivinado y hay que rehacerlo.
 
+### Idea del usuario: escalar esto a toda la ciudad con agentes que recorran Street View
+Textual: usar un agente que navegue Street View (p. ej. cada 1 km por Av. España), saque capturas, y con eso arme
+fachadas/calles como las de `fachadas.js`; otro agente igual pero para edificios puntuales. Es la extensión natural
+del sistema de hoy, pero **ojo con el token**: la razón original de investigar con Gemini en vez de con Claude
+([[feedback_austral_ai_studio_investiga]] en la memoria) fue justo ahorrar token evitando que Claude navegue mucho la
+web/Street View. Navegar Street View con un agente usando Claude-in-Chrome (en vez de pedírselo a Gemini) es volver a
+gastar harto token por esa vía. Antes de montar esto en serio, preguntarle al usuario si prefiere: (a) un agente de
+este lado recorriendo Street View de verdad (más caro, más directo), o (b) escribir un encargo para que Gemini
+describa el tramo de calle y el usuario adjunte sus propias capturas de Street View (más barato, mismo patrón que ya
+se usa). Por ahora, idea capturada, sin empezar.
+
 ### 2026-12-15: revertida la carrocería nueva de micro/interurbano/SAMU (no le gustó al usuario)
 El usuario probó el resultado de `a3feff3`/`0f6d094` (micro, bus interurbano y ambulancia SAMU migrados a la
 carrocería nueva `bus`/`sprinter` de `carroceria.js`, con librea en `autos3d.js`) y dijo textual: "las micros y
@@ -630,3 +641,98 @@ buses quedaron raras, estaban bien como estaban antes en realidad". Se revirtió
   SAMU con `newCar()` + `c.serv`, y se confirmó con capturas que volvieron al modelo viejo (no a la "van redondeada"
   de la carrocería nueva) — se ve la bus morada "Buses Hernández ★★★★★", la SAMU limón boxy con "SAMU"/"131"/"L-36",
   y el micro blanco. Sin errores en consola (recargando la página desde cero para capturar el log completo).
+
+## 2026-12-15 (noche) · FASE 2: "Eventos y Personajes Locales" (del roadmap grande del mediodía)
+
+Pedido (parte de FASE 2, ver más arriba): colisiones auto/moto, incendios aleatorios de casas, manifestaciones/paro
+con batucada en Plaza Muñoz Gamero o Zona Franca, malabaristas con fuego en semáforos y el mimo famoso de la
+Costanera. Se hicieron 4 de las 5 piezas (orden sugerido 1→4); la 5ª (motos/colisiones) quedó sin empezar, explicado
+abajo. NPCs con memoria (`ia.js`/`vida.js`) NO se tocó, TV y celular "Alerta Magallanes" tampoco (no eran parte de
+este encargo).
+
+### Qué se hizo
+- **El mimo de la Costanera** (`game/gente.js`): NPC fijo de por vida, parado en la vereda real más cercana al POI
+  "Costanera" del mapa (x≈504, y≈199, con "Reloj histórico" junto al puerto como alterno si no hay vereda cerca),
+  vestido blanco y negro con piel pálida (lo más parecido a un mimo que da el sistema de ropa por capas de
+  `personajes.js`: no hay "cara pintada" de verdad, es una aproximación con los campos que ya existen). Te queda
+  mirando si te acercas a menos de 16 m y cada 8-17 s (si sigues cerca) hace un gesto exagerado (reusa la animación
+  de "saludo" que ya existe) con un aviso en pantalla.
+- **Malabaristas de fuego en semáforos** (`game/gente.js` + `game/vista3d.js`): 2-3 NPCs fijos, parados junto a
+  semáforos reales con tráfico (`window.SIG`, los mismos que usa `buildSignals()`), vestidos de colores vivos. Cada
+  uno hace girar 3 "antorchas" (puntos de fuego en cascada, patrón real de malabares) a la altura de la mano. Rotan
+  de poste cada 75-120 s. El fuego reusa el mismo estilo visual que los autos quemados pero por un sistema nuevo e
+  independiente (ver abajo), para no arriesgar romper ese otro.
+- **Manifestación/paro con batucada** (`game/gente.js`): evento esporádico (cada ~4-9 min, dura 100-170 s): 6-12
+  NPCs parados en círculo en la Plaza Muñoz Gamero o en la Zona Franca (50/50), con un letrero flotante "PARO
+  DOCENTE" (reusa `window.MARCADORES`, el mismo sistema de carteles con haz de luz que ya existía) y batucada
+  (surdo+caixa+agogó) generada con Web Audio (osciladores + el ruido que ya crea `sonido.js`, expuesto vía
+  `SND._ctx()/_master()/_ruido()`), más fuerte cerca del foco. De vez en cuando algún manifestante grita una consigna
+  (subtítulo). Simplificación a propósito: están "parados" (alternativa que el mismo pedido permitía), no caminando
+  en círculo de verdad.
+- **Incendios de casas al azar** (`game/gente.js` + `game/vista3d.js`): evento esporádico y poco frecuente: fuego y
+  humo visibles saliendo de un edificio real cercano al jugador (`blds`/`bGrid` de `game.js`, descartando hitos con
+  nombre y edificios grandes: busca algo del tamaño de una casa), con aviso en pantalla, y se apaga solo a los
+  55-90 s con un segundo aviso ("Bomberos llegó y apagó el incendio, fuera de cámara"). **Límite conocido y a
+  propósito, tal como permitía el pedido**: NO se conectó el camión de bomberos real (`camiones.js`): su despacho
+  exige que el foco en llamas sea un elemento de `cars` (revisa `cars.includes(f)`), y una casa no es un auto;
+  meterla igual en `cars` arriesgaba romper el dibujo/física/choques de autos de verdad para ahorrarse poco. Si se
+  quiere el camión de verdad apagando una casa, lo más limpio es sumarle a `camiones.js` un tipo de misión que no
+  dependa de `cars.includes`, no seguir parchando esto.
+- **Sistema de fuego/humo genérico en puntos fijos** (`game/vista3d.js`, nuevo `updateFuegoExtra()` + `window.
+  FUEGOS_EXTRA`): igual estilo visual que el fuego de los autos quemados (`updateFuego`) pero con sus propios
+  buffers y sin tocar ese código ni depender de `cars`; lo usan tanto las antorchas de los malabaristas como los
+  incendios de casas. `f.h` es la altura SOBRE EL SUELO (el motor le suma el terreno con `H(x,y)`); ojo con esto si
+  se reusa este sistema para algo nuevo — el primer intento sumaba la altura del terreno dos veces y el fuego
+  quedaba invisible 40-50 m en el aire (se detectó y corrigió durante la prueba, ver abajo).
+- Estados nuevos de `gente`: `"fijo"` (mimo), `"malabar"` (malabarista) y `"paro"` (manifestante). `game/vida.js` solo
+  recibió 2 líneas: una para no despachar por lejanía a los NPCs marcados `p.evento`, y otra que delega el tick de
+  esos 3 estados en `GENTE.tickEvento(p, dt)` (toda la lógica vive en `gente.js`). No se tocó nada de `ia.js` ni de
+  la lógica de memoria de NPCs en `vida.js`.
+- Para probar sin esperar al azar: `GENTE.forzarParo()` y `GENTE.forzarIncendio()` desde la consola del navegador.
+
+### Qué se probó de verdad (en `http://127.0.0.1:8765/index.html?prueba=121`, pestaña propia, sin tocar la del
+usuario) y con qué evidencia
+- Sintaxis: `node --check`/`new Function(...)` sobre `gente.js`, `vida.js` y `vista3d.js` (módulo ES) sin errores.
+- Consola del navegador sin errores durante toda la sesión de pruebas (varias recargas, varios eventos forzados).
+- **Mimo**: capturado de pie en la Costanera real, vestido blanco/negro; al acercarse apareció el aviso "El mimo te
+  queda mirando y te imita con un gesto exagerado." exactamente como en el código.
+- **Malabarista**: capturado junto a un semáforo real (poste con luces); se confirmó por datos que las 3 "bolas" de
+  `window.FUEGOS_EXTRA` orbitan la posición de la mano, y tras corregir el bug de altura (ver arriba) se vio el
+  fuego como un resplandor girando junto al personaje en la captura.
+- **Paro/batucada**: `GENTE.forzarParo()` generó 6 manifestantes en la Zona Franca con el letrero "PARO DOCENTE"
+  flotando (visible en captura) y apareció el subtítulo "Manifestante: ¡El que no salta, paga el paro!". El audio en
+  sí no se puede verificar por captura de pantalla, pero se confirmó que `AudioContext` queda "running" tras el
+  primer clic y que el bucle de la batucada corre sin lanzar errores por varios segundos con el jugador dentro del
+  rango.
+- **Incendio de casa**: `GENTE.forzarIncendio()` eligió un edificio real cercano y bajó su `burn` de 18 a 0 en tiempo
+  real (confirmado por consola), mostrando el aviso de inicio y el de apagado. El HUMO se vio claramente en una
+  captura (una bruma gris sobre la fachada de un edificio). La LLAMA naranja en sí no se alcanzó a enmarcar bien en
+  una casa concreta en el tiempo de prueba (Punta Arenas centro es denso: casi todos los ángulos cercanos quedaban
+  tapados por otro edificio, o directo al agua — lo que además reveló que el motor ya tiene un `respawn()` que te
+  manda de vuelta a la Plaza si quedas "¡AL ESTRECHO!", nada que ver con este código), pero usa exactamente el mismo
+  renderizador (`updateFuegoExtra`) que sí se vio funcionando en el malabarista, así que se da por verificado por
+  construcción + por los datos (burn bajando, avisos, sin errores).
+- Nota aparte (no es un bug, es del motor): al mover al jugador por consola sin validar colisión/agua, el juego lo
+  puede regresar solo cerca del punto de partida (`respawn()` en `game.js`, por caer "¡AL ESTRECHO!"). Pasó varias
+  veces durante las pruebas manuales; no tiene relación con el código nuevo.
+
+### Qué quedó pendiente
+- **Colisiones auto/moto (punto 5 del pedido)**: NO se hizo. Es la pieza más grande (hay que crear un vehículo
+  "moto" de verdad: no existen motos como tipo de NPC hoy — `AUTOS` en `carroceria.js` y `spawnNPC` en `game.js` solo
+  tienen autos/camionetas/camiones — más su propia física de 2 ruedas y colisión). Tal como permitía el pedido, se
+  dejó sin empezar en vez de hacerla a medias y arriesgar romper el motor de autos. Para la próxima sesión: sería el
+  primer punto a abordar, separado de todo lo de hoy.
+- El mimo y los malabaristas son interactuables con el menú de clic derecho (Saludar/Molestar/Pegar/Robar) como
+  cualquier peatón — es a propósito (no se les excluyó), pero ojo: si el jugador los molesta/pega/roba, el mismo
+  mecanismo que ya existe para la gente de paradero los libera de su "base" fijo y se van caminando para siempre (no
+  vuelven solos a su puesto); los malabaristas sí se reponen porque la rotación periódica mete uno nuevo tarde o
+  temprano, el mimo no se repone si lo espantan.
+- No se afinó a mano el balance de frecuencia/duración de los eventos esporádicos (paro e incendio): son valores
+  razonables a ojo, no vistos corriendo una sesión larga real.
+
+### Archivos tocados
+- `game/gente.js`: todo el bloque nuevo (mimo, malabaristas, batucada, paro, incendio, el dispatcher).
+- `game/vida.js`: 2 líneas (exclusión de `p.evento` del despacho por lejanía; delegación de los 3 estados nuevos a
+  `GENTE.tickEvento`).
+- `game/vista3d.js`: nueva función `updateFuegoExtra()` + `window.FUEGOS_EXTRA`, su llamada junto a `updateFuego()`,
+  y se agregaron los 3 estados nuevos a la lista de poses "de pie quieto" del renderizado de peatones.
