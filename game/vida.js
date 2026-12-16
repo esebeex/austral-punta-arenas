@@ -545,7 +545,10 @@ function hacer(a) {
   }
 }
 addEventListener("contextmenu", e => { e.preventDefault(); if (window.CASINO && CASINO.dentro) return; if ($menu.style.display === "block") cerrarMenu(); else abrirMenu(e); });
-addEventListener("keydown", e => { if (e.code === "KeyE" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && $menu.style.display !== "block" && !player.car && !(window.CASINO && CASINO.dentro) && !(window.POLOLOS && POLOLOS.trabajo && POLOLOS.trabajo.fase === "trabajo")) abrirMenu(null); });
+// dentro del Complejo Penitenciario (carcel.js, Módulo 3) la tecla E es de carcel.js (dormir/comer/entrenar/hablar/
+// fugarte...), no del menú genérico de peatones: si no, el menú genérico siempre gana la carrera (se registra antes)
+// y "abrirMenu" se dispara con cualquier reo/gendarme cercano, dejando sin efecto las interacciones de la cárcel.
+addEventListener("keydown", e => { if (e.code === "KeyE" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && $menu.style.display !== "block" && !player.car && !(window.CASINO && CASINO.dentro) && !(window.POLOLOS && POLOLOS.trabajo && POLOLOS.trabajo.fase === "trabajo") && !(window.CARCEL && CARCEL.dentro)) abrirMenu(null); });
 $menu.addEventListener("click", e => { const a = e.target.closest("[data-a]")?.dataset.a; if (a) hacer(a); });
 addEventListener("keydown", e => {
   if ($menu.style.display !== "block" || e.repeat) return;

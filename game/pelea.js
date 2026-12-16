@@ -23,7 +23,8 @@
   P.golpear = (p, w) => {
     vidaDe(p);
     combo = comboT > 0 ? combo + 1 : 1; comboT = 0.7;
-    const remate = combo >= 3, base = 10 + w.dano * 4, abierto = p.abiertoT > 0;
+    // FUERZA_EXTRA: multiplicador opcional del daño base (entrenamiento en la cárcel, carcel.js); 1 fuera de ahí.
+    const remate = combo >= 3, base = (10 + w.dano * 4) * (window.FUERZA_EXTRA || 1), abierto = p.abiertoT > 0;
     let dano = base * (1 + (combo - 1) * 0.3) * (abierto ? 1.5 : 1) * (p.estado === "pelea" && p.guardia > 0 ? 0.4 : 1);
     p.hp -= dano; p.fall = Math.atan2(p.y - player.y, p.x - player.x);
     if (window.sangrar) sangrar(p.x, p.y, Math.min(1, dano / 30));

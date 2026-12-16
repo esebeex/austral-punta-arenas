@@ -24,8 +24,25 @@
     // carabinero (la gorra se aproxima con el gorro/beanie, no hay pieza de visera en el sistema de ropa actual).
     carabinero: () => ({ jacket: "#39432c", pants: "#39432c", patron: 0, zapas: "#17140f", beanie: "#1f2419",
       scarf: null, coat: false, spd: R(1.0, 1.15), cuero: 1 }),
+    // Interno del Complejo Penitenciario (carcel.js, Módulo 3): CERO overoles naranjos — ropa casual desordenada,
+    // como se ve en una cárcel chilena real (poleras de fútbol a rayas, buzos, polerones con capucha, gorro jockey,
+    // a veces un cuello/pañuelo tapando media cara). Un set de colores al azar entre varias combinaciones.
+    reo: () => { const set = P([
+        { jacket: "#c9ced6", pants: "#232327", raya: "#15151a" },  // polera a rayas blanco/negro
+        { jacket: "#1b2a5a", pants: "#20233a", raya: "#e9e9ea" },  // polera a rayas azul
+        { jacket: "#7a1420", pants: "#262626", raya: "#e9e9ea" },  // polera a rayas roja
+        { jacket: "#3a3a3a", pants: "#2a2a2a", raya: null },       // polerón gris liso
+        { jacket: "#2e3a28", pants: "#2a2a2a", raya: null },       // buzo deportivo verde oliva
+        { jacket: "#4a4036", pants: "#33302a", raya: null },       // polerón café
+      ]);
+      return { jacket: set.jacket, pants: set.pants, raya: set.raya, zapas: "#1b1b1b",
+        beanie: Math.random() < 0.55 ? P(["#1b1b1b", "#2a2a2a", "#3a3a3a", "#7a1420", "#1b2a5a"]) : null,
+        scarf: null, coat: false, mascara: Math.random() < 0.2 ? "#1d1d1f" : null, spd: R(0.95, 1.1), cuero: 0 }; },
+    // Gendarme: uniforme gris-oliva (distinto del verde de Carabineros, para no confundirlos a simple vista).
+    gendarme: () => ({ jacket: "#4c5248", pants: "#3a3e37", patron: 0, zapas: "#171410", beanie: "#2e322c",
+      scarf: null, coat: false, spd: R(1.0, 1.15), cuero: 1 }),
   };
-  const NOMBRE = { tradicional: "Vecino", cuico: "Caballero de parka", flaite: "Loco de la esquina", curaito: "Curaito", operario: "Operario", turista: "Turista", carabinero: "Carabinero" };
+  const NOMBRE = { tradicional: "Vecino", cuico: "Caballero de parka", flaite: "Loco de la esquina", curaito: "Curaito", operario: "Operario", turista: "Turista", carabinero: "Carabinero", reo: "Interno", gendarme: "Gendarme" };
   // --- zonas
   const segs = (re) => { const out = []; for (const r of MAP.roads) if (re.test(r.n || "")) for (let i = 0; i + 1 < r.p.length; i++) out.push([r.p[i], r.p[i + 1]]); return out; };
   const dSeg = (x, y, S) => { let b = 1e9; for (const [a, c] of S) { const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L));
@@ -56,7 +73,8 @@
   }
   function elegir(z) { const [w] = mezcla(z, hora()); let s = w.reduce((a, b) => a + b, 0), r = Math.random() * s; for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return ORD[i]; return "tradicional"; }
   function vestir(arq) { const o = ARQ[arq](); o.arq = arq; o.skin = o.skin || P(PIEL); o.hair = o.hair || P(PELO); o.largo = o.largo ?? Math.random() < 0.4; o.alto = o.alto || R(0.9, 1.1); o.ancho = o.ancho || R(0.9, 1.2);
-    if (arq === "flaite") o.flaite = true; if (arq === "carabinero") o.carabinero = true; return o; }
+    if (arq === "flaite") o.flaite = true; if (arq === "carabinero") o.carabinero = true;
+    if (arq === "reo") o.reo = true; if (arq === "gendarme") o.gendarme = true; return o; }
   // ropaNueva sin posición (conductores que se bajan, etc.): usa la zona del jugador
   window.ropaNueva = ropaNueva = () => vestir(elegir(zona(player.x, player.y)));
   window.GENTE = { zona, mezcla, vestir, ARQ, NOMBRE };

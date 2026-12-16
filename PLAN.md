@@ -1031,3 +1031,94 @@ Lección para la próxima vez que se toque este edificio (o cualquier otro con u
 viejo): BORRAR el bloque anterior en vez de dejarlo dormido detrás de un `!map.has()`, para no tener que acordarse
 de que existe. `investigacion/09_maria_auxiliadora.md` sigue pendiente si en algún momento se quiere retomar la
 idea de la foto real — pero por ahora el pedido explícito del usuario es dejarlo así, sin foto.
+
+## 2026-12-15 (noche) · Módulo 3: Complejo Penitenciario de Punta Arenas (carcel.js), jugable de verdad
+
+Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (estilo Hard Time III) al que
+`game/arrestoUI.js` (Módulo 2, de otra sesión de esta misma tarde) manda al jugador cuando el juez lo condena.
+
+1. **Ubicación real**: "Av. Circunvalación / Gral. Ramón Cañas Montalva 2080" no existe como *building* en los
+   datos OSM que trae `map.js` (se confirmó con un script Node aparte que carga `map.js` y busca el nombre) — solo
+   existe la AVENIDA, como calle (`"Avenida Circunvalación General Ramón Cañas Montalva"`, 29 tramos). Se tomó un
+   tramo real de esa avenida y se desplazó el recinto 75 m hacia el lado despejado (se midió la densidad de
+   edificios OSM alrededor de varios tramos candidatos; el lado elegido tiene 0 edificios y 0 calles con auto en
+   90 m a la redonda, a diferencia del lado opuesto que es residencial denso). Las coordenadas quedaron fijas en
+   el código (no se recalculan buscando el nombre de la calle en tiempo real, para no depender de que `map.js`
+   conserve exactamente ese tramo si se regenera el mapa). Cualquier building OSM que caiga dentro del polígono del
+   recinto se borra (`b.p=[]; b.h=0`), igual que hace `bencineras.js` con sus estaciones.
+2. **Arquitectura = otro lugar del mundo abierto**, no el patrón de `interiores.js`: el jugador se mueve con el
+   WASD de siempre (`game.js` sigue corriendo el loop completo, `VIDA.update` nunca se pausa estando adentro) y
+   choca con muros reales registrados vía `agregarSolido` (perímetro con el hueco del portón + 3 muros del
+   pabellón de celdas + 3 del comedor, verificado con `collideWorld` en varios puntos). Lo visual (muros de
+   hormigón, alambre de púas, 4 garitas, portón de 2 hojas que se abren en fuga/liberación, patio, pesas/barra de
+   dominadas, pabellón de 6 celdas con litera+colchoneta+WC, comedor con mesas, caseta de visitas) se agrega una
+   sola vez al cargar vía `window.EXTRAS3D` (el mismo gancho que usa `bencineras.js`), dentro de un `THREE.Group`
+   rotado para alinearse con la avenida.
+3. **Reos y gendarmes son peds normales de `gente`** (vida.js los anima/dibuja solos, sin tocar `vista3d.js`): se
+   agregaron los arquetipos `reo` (CERO overoles naranjos — poleras a rayas blanco/negro/azul/rojo, buzos,
+   polerones, gorro jockey, a veces pañuelo tapando la cara, 6 combinaciones al azar) y `gendarme` (uniforme
+   gris-oliva, deliberadamente distinto del verde de Carabineros) en `game/gente.js` (`ARQ`, `NOMBRE`, `vestir()`),
+   siguiendo el mismo patrón que ya usa `carabinero`. 10 reos + 4 gendarmes se crean una vez al cargar el módulo.
+   **Gotcha encontrado investigando** (no estaba documentado antes): un ped sin `estado` reconocido por
+   `updateGente()` de `vida.js` cae en el camino de "vereda real" (`anclarPeaton`/`quitarPeaton`), que puede
+   teletransportar al ped a la vereda real más cercana de la ciudad o borrarlo del array `gente` para siempre —
+   nada de esto es evidente mirando el código una sola vez. Se resolvió dejando a todos los míos siempre en
+   `estado:"sentado"` (uno de los pocos estados que `vida.js` trata con un `continue` inofensivo antes de llegar
+   a ese camino) y moviéndolos a mano (x/y/a/walk) en mi propio `update(dt)`, que se engancha a `window.VIDA.update`
+   AL FINAL de la cadena (carcel.js se carga último) — y además, por si algo externo (`EVENTO()` de combate/choques
+   cercanos, el propio `decidir()` de `pelea.js` al perder una pelea) le cambia el `estado` a otra cosa, una función
+   `safe()` lo revierte a `"sentado"` ANTES de que le toque correr ese camino de vereda (whitelist: solo
+   `"sentado"`/`"pelea"`/`"caido"` sobreviven sin tocar). También se les puso `ia:{}` (evita que el culling de
+   `ia.js` por exceso de gente los borre) y `evento:true` (evita el culling por lejanía).
+4. **Bug de integración real encontrado y arreglado** (no en `arrestoUI.js`, que no se tocó): `vida.js` ya tenía su
+   propio listener global de `KeyE` (línea ~548) que abre el menú genérico "Saludar/Conversar/Molestar/Pegar/Robar"
+   sobre cualquier `gente` a menos de 7.5 m — como se registra ANTES que el de `carcel.js` (se carga antes en
+   `index.html`), siempre ganaba la carrera y dejaba sin efecto TODAS las interacciones de la cárcel (dormir, comer,
+   entrenar, hablar) cada vez que había un reo/gendarme cerca, que es casi siempre en un patio con 14 personas. Se
+   agregó `&& !(window.CARCEL && CARCEL.dentro)` a esa condición en `vida.js`, exactamente con el mismo patrón que
+   ya usaba para excluir `CASINO.dentro`/`POLOLOS.trabajo`. Encontrado jugando de verdad en el navegador (el mensaje
+   de diálogo nunca aparecía hasta aplicar este fix).
+5. **Mecánicas completas**: HUD propio (`DÍA X DE Y`, reloj acelerado 1h=6s independiente del de `CLIMA`,
+   PATIO LIBRE/ENCIERRO EN CELDA, barras vida/energía/respeto), interacciones con E (dormir en la litera → avanza a
+   las 08:00 y resta 1 día, cumplida la condena libera solo; comer; entrenar → sube `window.FUERZA_EXTRA`
+   permanentemente, leído por `pelea.js` en el cálculo de daño del golpe, `1` fuera de la cárcel; tomar una silla
+   del patio → buff temporal de daño; hablar con un reo → frase canera al azar), IA de gendarmes (patrullan rutas
+   fijas; si te pillan fuera de tu celda en toque de queda, peleando o con un arma de improviso, y tienen línea de
+   vista, te agarran — ventana de 2.6 s para forcejear con F o te capturan: +1 día — si te alejas, te persiguen un
+   rato en vez de dispararte, no hay armas de fuego), dos salidas reales (cumplir la condena, o fugarte noqueando a
+   un gendarme — hp≤0 por el `PELEA.golpear` normal del juego — y tomando la llave que suelta, o forzando la puerta
+   de visitas con E sostenido 3.5 s sin que te vea ningún gendarme — ambas abren el portón, te sacan a la avenida,
+   y si es fuga: `buscado=4`, `registrarDelito("FUGA DE RECINTO PENITENCIARIO","alto")`). `F10` teletransporta al
+   patio (si no estás preso, te mete con 1 día de condena para poder probar el flujo completo rápido; si ya estás
+   adentro, solo reposiciona).
+6. **Verificado jugando en el navegador de verdad** (pestañas `?prueba=650`/`651` nuevas, cerradas al terminar):
+   cero errores de consola en una corrida limpia; `F10` funciona y muestra el HUD con el patio, los muros, una
+   garita y el hueco del portón con la avenida real (incluso el cartel de calle del juego dice "AVENIDA
+   CIRCUNVALACIÓN GENERAL RAMÓN CAÑAS MONTALVA" al pararse ahí, confirmando la ubicación); se ve población con ropa
+   de reo (rayas blanco/negro) y de gendarme caminando/paradas en el patio; `collideWorld` bloquea los 4 muros y el
+   costado del portón pero deja pasar el hueco central (probado en 6 puntos distintos); hablar con un reo (E cerca)
+   muestra el diálogo; dormir en la litera resta el día y, al llegar a 0, dispara "CONDENA CUMPLIDA — EN LIBERTAD"
+   y saca al jugador afuera del portón; entrenar en las pesas sube `FUERZA_EXTRA` (confirmado leyendo la variable);
+   noquear a un gendarme (`PELEA.golpear` repetido) deja la llave en el suelo, tomarla y usarla en el portón dispara
+   "¡FUGA!", sube el nivel de búsqueda (el sistema de testigos/Carabineros de la ciudad reaccionó solo, sin tocar
+   nada de `vida.js` más que el fix del punto 4) y agrega el delito al prontuario; el forcejeo (agarre de gendarme
+   por pelear cerca) se probó end-to-end incluyendo la ruta de captura por tiempo agotado.
+   **Gotcha de esta sesión de pruebas, no del juego**: en una prueba anterior usé `Math.random = () => X` y después
+   un `delete Math.random` para "restaurarlo", lo que en realidad lo dejó `undefined` y tiró ~600 excepciones en
+   consola — no es un bug de `carcel.js`, fue un error mío de la propia prueba en una pestaña descartable; se
+   confirmó cerrando esa pestaña y repitiendo todo en una pestaña nueva y limpia (cero errores).
+7. **Lo que quedó simplificado a propósito** (prototipo, no producción): la IA de gendarmes es muy simple (rutas
+   fijas punto a punto, sin A*, igual que pidió el encargo); un ped mío que pierde una pelea y "debería arrancar"
+   en vez de eso se queda parado donde estaba (se bloqueó la fuga real por la razón del punto 3 — visualmente se
+   nota como que "se calma" de golpe en vez de huir, no hay forma simple de arreglar eso sin exponerlos al mismo
+   riesgo de vereda real); la llave del gendarme caído es solo un marcador de interacción (aviso flotante + recoger
+   con E), no un objeto 3D brillante en el suelo (la nota del encargo decía "opcionalmente"); el aviso flotante
+   "E interactuar" es uno propio (mismo patrón de proyección `VISTA3D.proyectar` que usa `vida.js`, no el mismo
+   `<div>` compartido, para no interferir con su sistema de menú); el piso del patio quedó con un hormigón bastante
+   plano/claro (sin el nivel de detalle de textura que tienen los hitos reales del centro); el suelo de la cárcel
+   no tiene colisión interior detallada dentro de cada celda (las 6 celdas comparten el volumen abierto del
+   pabellón); RESPETO solo sube al noquear reos/gendarmes y al dormir, no tiene más usos todavía (el encargo no
+   pedía una mecánica específica para gastarlo). Archivos tocados: `game/carcel.js` (reescrito completo),
+   `game/gente.js` (arquetipos `reo`/`gendarme`), `game/pelea.js` (una línea: `FUERZA_EXTRA` en el daño base),
+   `game/vida.js` (una línea: excluir `CARCEL.dentro` del listener de `KeyE` genérico) — `game/index.html` y
+   `game/arrestoUI.js` no se tocaron (el `<script>` de `carcel.js` ya estaba agregado por el encargo).
