@@ -946,3 +946,51 @@ encontró que **había un segundo bug, más grave, debajo del primero**:
 7. Nota para el futuro: `edgeFrame()`/`marcoEdif()` no se tocaron (el fix quedó local, en el único lugar que los usa
    así). Si se reusa este patrón de "normal hacia afuera de un borde elegido" en otro hito, conviene probar el signo
    con `collideWorld` antes de confiar en `nx,nz` tal cual — no es un normal "hacia afuera" por default.
+
+### Corrección de rumbo: el panel plano no alcanzaba, había que modelar un volumen de verdad
+
+El arreglo de arriba (puntos 1-7) dejó la foto donde corresponde, pero el usuario vio el resultado y lo rechazó por
+el enfoque, no por un bug: *"de verdad pego un cubo y le pego la imagen de la catedral? HORRIBLE muy mal hecho, la
+idea es hacer una forma 3D de la catedral, cortar la imagen y pegarla parte por parte, si hay partes que no tienen
+[foto] se aproximan con el mismo color"*. Con razón: lo de arriba era literalmente eso — un panel plano con la foto
+completa clavado sobre un bloque liso con ventanas sintéticas. El bug de signo (puntos 1-4) sigue siendo válido y se
+mantiene (es la base para que cualquier geometría nueva quede orientada bien), pero el resto se rehizo:
+
+8. **Volumen nuevo** (reemplaza `extruirConFachada` + panel plano para este edificio): nave extruida desde el
+   polígono real hasta `Hnave=13 m` + techo plano, y una **torre aparte** (`BoxGeometry` angosto de `Htorre=20 m` +
+   chapitel piramidal de 4 caras `ConeGeometry` de `spireH=5 m`) **centrada en el borde del frente** — en la foto
+   real la torre está al medio de la fachada, no en una esquina (se vio clarísimo recortando la foto con líneas guía
+   cada 10% directo en el navegador: la torre va de x=37%-57%, no en un extremo). Primer intento la puso pegada a
+   `Ff.a` (una punta del borde) y quedaba rara; se corrigió a `Ff.L/2` (el centro).
+9. **Fotos cortadas en pedazos y repartidas por cara**, no una sola imagen estirada: `recorteTex(im, x0,x1,y0,y1)`
+   recorta franjas de la foto real tanto a lo ancho como a lo alto (antes solo se cortaba a lo ancho, con el cielo y
+   la vereda de la foto completa estirados en toda la altura del muro — por eso en las primeras pruebas de este
+   mismo cambio se veía "mitad cielo, mitad vereda" en vez de la fachada). Con las líneas guía se midió a ojo: la
+   torre (reloj + campanario, sin el chapitel) va de 8%-48% de alto y 37%-57% de ancho; la nave (fachada + rosetón +
+   puerta, sin cielo ni vereda) va de 28%-82% de alto y 12%-92% de ancho. Cada recorte se aplica como textura propia
+   a la cara 3D que corresponde: la cara `-Z` (afuera) de la torre, y el muro completo del borde `Ff` (nave). El
+   lateral (`Fl`) sigue usando `FACHADAS.deFoto()` completo (con su normal map de relieve), sin cortar — es una sola
+   foto ya recortada de antes.
+10. **Caras sin foto con color liso de la MISMA foto, no textura sintética**: se eliminó `texFachada()`/`crema`
+    (ventanas sintéticas) de este edificio por completo. `colorMuro(im)` muestrea un parche de 24×24 de una zona de
+    muro liso real de la foto (junto a la puerta, sin vidrio del rosetón ni cielo ni vereda: x=15%-30%, y=52%-70%) y
+    promedia su color; ESE color (no un valor inventado) se usa en un solo `MeshStandardMaterial` (`muroProm`) que
+    comparten TODAS las paredes genéricas del polígono (las que no tienen vista despejada) y las 5 caras de la torre
+    sin foto — al cargar la imagen se le cambia el color una vez y se actualiza solo en todos lados porque es el
+    mismo objeto de material. El techo sigue con el tono rojizo-teja de siempre (`#7d4a3a`), igual que otros hitos.
+11. **Verificado de verdad** (navegador, colisión real, sin hackear nada): desde varios puntos alrededor del
+    edificio se ve una silueta reconocible — torre blanca angosta con campanario y chapitel oscuro a un lado, nave
+    ancha con pediment, rosetón y puerta arqueada al centro, lateral con su propia foto al otro lado — ya no un cubo
+    con una foto pegada ni franjas de cielo/vereda fuera de lugar. Sin errores de consola. Esta zona de la ciudad es
+    de calles angostas con edificios pegados: varios puntos de prueba terminaron dentro de un zaguán o pegados a un
+    vecino (cámara casi sin aire, imagen borrosa) antes de dar con un ángulo despejado — no es un bug, es lo apretado
+    que quedó esa manzana (ver punto 3 de la entrada original).
+12. Pendiente real: la cara lateral de la torre (la que no es `-Z`, o sea sus costados y el `+Z` interior) sigue con
+    el color promedio liso, igual que antes — no tiene foto propia porque no se fotografió ese ángulo. El chapitel
+    (cono) no lleva textura, solo el color rojizo del techo — una cruz o veleta encima quedaría mejor pero no se hizo
+    (alcance mínimo pedido: "así de simple"). Las proporciones (13 m nave / 20 m torre / 5 m chapitel, ancho de torre
+    ~22% del frente) son a ojo desde la foto, no una medida real; cuando llegue la ficha de Gemini
+    (`investigacion/09_maria_auxiliadora.md`) conviene revisar si conviene ajustarlas.
+13. Archivo tocado: solo `game/vista3d.js` (bloque de María Auxiliadora dentro de `emblematicos()`); no se tocó
+    `fachadas.js` ni ningún otro hito — `recorteTex`/`colorMuro` quedaron locales a este bloque, no se generalizaron
+    (si otro edificio necesita lo mismo, conviene sacarlos a una función compartida recién ahí, no antes).
