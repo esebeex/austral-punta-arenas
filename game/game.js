@@ -543,6 +543,7 @@ function updateCaidoJugador(dt) {
   if (player.timer <= 0) { player.estado = null; player.vx = player.vy = 0; }
 }
 function updatePlayer(dt) {
+  if (window.ARRESTO && ARRESTO.activo) return; // esposas/prontuario/juez (arrestoUI.js): movimiento y manejo bloqueados
   if (window.ROBO) { ROBO.mundo(dt); if (ROBO.frame(dt)) { if (player.car) updateDriving(player.car, dt); return; } } // subiendo, bajando o forzando una puerta (robo.js)
   if (player.car) return updateDriving(player.car, dt);
   if (player.estado === "caido") return updateCaidoJugador(dt);
@@ -709,7 +710,8 @@ function carCollide(c) {
         if (o.npc) o.stun = Math.max(o.stun || 0, 0.9); // el NPC sale empujado y queda deslizándose
         if (-rv > 2.5) { FISICA.golpe(c, K.px, K.py, nx, ny, -rv * 0.8); FISICA.golpe(o, K.px, K.py, -nx, -ny, -rv * 0.8); if (o.estac && !o.alarmaT && window.ROBO) ROBO.alarma(o); }
         if (-rv > 2 && -rv <= 5 && c === player.car && window.SND) SND.choque(-rv * 2);
-        if (-rv > 5) { if ((c === player.car || o === player.car) && window.DELITOS) DELITOS.choques++; // prontuario, para la audiencia con el juez (vida.js detener())
+        if (-rv > 5) { if ((c === player.car || o === player.car) && window.DELITOS) { DELITOS.choques++; // prontuario, para la audiencia con el juez (vida.js detener())
+            if (window.registrarDelito) registrarDelito(-rv > 15 ? "DAÑOS GRAVES A LA PROPIEDAD" : "CHOQUE MENOR", -rv > 15 ? "alto" : "bajo"); }
           damage(c, (-rv - 3) * 1.6); damage(o, (-rv - 3) * 2.2); if (o.npc) o.stun = 3; if (c.npc) c.stun = Math.max(c.stun || 0, 3);
           if (window.SND && c !== player.car && o !== player.car && Math.hypot(c.x - (player.car || player).x, c.y - (player.car || player).y) < 90) SND.choque(-rv * 2);
           if (c === player.car && o.npc && window.CHOQUES) CHOQUES.choque(o, -rv); }

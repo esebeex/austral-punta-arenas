@@ -172,6 +172,7 @@ function updateGente(dt) {
         if (window.sangrar) sangrar(p.x, p.y, Math.min(1, v / 18));
         if (c === player.car) { flash("¡CUIDADO!", "#ff4a3a"); if (viaje && viaje.fase === "llevar") viaje.malos++;
           DELITOS.atropellados++; if (v > 15) DELITOS.muertos++; // prontuario, para la audiencia con el juez (detener())
+          if (window.registrarDelito) registrarDelito(v > 15 ? "ATROPELLO / CHOQUE MÚLTIPLE" : "LESIONES MENOS GRAVES", v > 15 ? "alto" : "bajo");
           if (window.IA) IA.recordar(p, "lo atropelló"); if (window.EVENTO) EVENTO("choque", p.x, p.y); } // memoria del NPC: te reconoce si te vuelve a ver (ia.js)
         if (p === viaje?.pasajero) cancelarViaje("Atropellaste a tu pasajero. Viaje cancelado.");
       }
@@ -531,6 +532,7 @@ function hacer(a) {
     if (Math.random() < 0.65) {
       const botin = Math.round((1500 + Math.random() * 14000) / 100) * 100;
       dinero += botin; DELITOS.robados++; guardar();
+      if (window.registrarDelito) registrarDelito("HURTO SIMPLE", "bajo");
       flash(`+${fmt(botin)}`, "#9fe07a");
       sub(`Le robaste ${fmt(botin)}. <b class="az">Peatón:</b> "${pick(ROBADO)}"`, 4);
       p.estado = "huye"; p.timer = 6;
@@ -757,7 +759,9 @@ function detener() {
   if ($menu.style.display === "block") cerrarMenu();
   flash("DETENIDO", "#6ea8ff");
   sub(`Carabineros te llevó a <b class="am">${q.n}</b>. ` + (debe ? `Multa: <b class="am">${fmt(multa)}</b>` + (multa < debe ? " (era " + fmt(debe) + ", no tenías más)." : ".") : ""), 7);
-  setTimeout(audienciaJuez, 4500); // audiencia, después del aviso de arriba
+  // secuencia completa de esposas + prontuario + juez (arrestoUI.js); si por algo no cargó ese script, no te quedas
+  // sin audiencia: cae al texto simple de antes.
+  if (window.ArrestoUI) setTimeout(() => ArrestoUI.iniciar(), 1800); else setTimeout(audienciaJuez, 4500);
 }
 function updatePolicia(dt) {
   const f = player.car || player;
@@ -801,7 +805,9 @@ function updatePolicia(dt) {
   else { buscadoT -= dt; if (buscadoT <= 0) {
     buscado = Math.max(0, Math.ceil(buscado) - 1); buscadoT = 25;
     if (buscado > 0) sub(`Te perdieron el rastro: <b class="am">BUSCADO ${"★".repeat(buscado)}</b>`, 3.5);
-    else { flash("LOS PERDISTE", "#9fe07a"); sub("Carabineros dejó de buscarte.", 3.5); terminarPersecucion(); }
+    else { flash("LOS PERDISTE", "#9fe07a"); sub("Carabineros dejó de buscarte.", 3.5);
+      if (POLI.activo && window.registrarDelito) registrarDelito("PERSECUCIÓN POLICIAL CON FUGA", "alto");
+      terminarPersecucion(); }
   } }
   POLI.prev = buscado;
   if (buscado <= 0) return;

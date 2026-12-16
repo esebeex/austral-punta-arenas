@@ -60,5 +60,8 @@
     if (a !== enAuto) { enAuto = a; if (a) mostrar(EMISORAS[idx].n); sonando = -2; aplicar(); }
   }, 250);
   setTimeout(() => { for (const e of EMISORAS) if (e.logo) { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = e.logo[0]; } }, 4000);
-  window.RADIO = { EMISORAS, get actual() { return EMISORAS[idx].n; } };
+  // corte duro: pausa la radio ya mismo (lo llama stopAllGameplayAudio, sonido.js, al arrestarte). No hace falta
+  // "restaurar" nada: el setInterval de arriba la vuelve a prender solo si corresponde (quedaste en auto otra vez).
+  function detenerForzado() { audio.pause(); sonando = -1; }
+  window.RADIO = { EMISORAS, get actual() { return EMISORAS[idx].n; }, detener: detenerForzado };
 })();

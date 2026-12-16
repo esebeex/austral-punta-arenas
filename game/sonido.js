@@ -86,8 +86,23 @@
     marcha() { tono(150, 0.08, "sine", 0.12, 90); },
     sirena: () => sirV, // volumen actual de la sirena (0 = no se oye), para depurar
     _ctx: () => A, _master: () => master, _ruido: () => S.ruidoBuf,
+    // corte duro de los loops de este módulo (motor/viento/mar/ruedas/tráfico/lluvia/sirena sintética): sin rampa,
+    // para que no quede nada "pegado" sonando al arrestarte. Los valores vuelven solos la próxima vuelta del loop
+    // de mezcla según el estado real del juego (no hace falta "restaurar" nada a mano).
+    pararTodo() { if (!A) return; const t = A.currentTime;
+      for (const g of [S.motorG, S.vientoG, S.marG, S.rueG, S.traG, S.lluG, S.sirG]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); } },
   };
   window.SND = SND;
+  // --- controlador central: corta TODO sonido en loop del juego (motor, sirenas reales y sintéticas, radio del
+  // auto). Lo llama la secuencia de arresto (arrestoUI.js) apenas empieza, para que nada quede pegado mientras
+  // dura la pantalla de esposas/prontuario/juez. No hay que "restaurar" audio al volver a la calle o entrar a la
+  // cárcel: los loops de mezcla de cada módulo recalculan su volumen cada cuadro según el estado real (sin auto,
+  // sin sirena cerca, etc.), así que simplemente vuelven a sonar solos cuando corresponda.
+  window.stopAllGameplayAudio = function () {
+    SND.pararTodo();
+    if (window.CARAB_AUDIO && CARAB_AUDIO.pararTodo) CARAB_AUDIO.pararTodo();
+    if (window.RADIO && RADIO.detener) RADIO.detener();
+  };
 
   // --- enganches a eventos del juego (sin tocar su lógica)
   const _flash = window.flash;

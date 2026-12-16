@@ -29,6 +29,7 @@
     if (window.sangrar) sangrar(p.x, p.y, Math.min(1, dano / 30));
     if (p.hp <= 0 || remate) { // al suelo: K.O. si no le queda vida, si no, se para y sigue
       p.estado = "caido"; p.timer = p.hp <= 0 ? 12 : 2.2; p.base = null; combo = 0; p.sangrado = true; if (p.hp <= 0 && window.sangrar) sangrar(p.x, p.y, 0.85);
+      if (window.registrarDelito) registrarDelito("LESIONES MENOS GRAVES", "bajo");
       if (p.hp <= 0) { sub(`<b class="az">${p.nombre || "Peatón"}</b> quedó K.O.`, 2.5); if (P.rival === p) P.rival = null; }
       else p.pelear = true; // se para y sigue peleando
     } else { // aturdido: retrocede un poco

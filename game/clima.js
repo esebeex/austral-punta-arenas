@@ -14,6 +14,9 @@
   let cambio = 180 + Math.random() * 120;
   const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function update(dt) {
+    // reloj en pausa durante la secuencia de arresto (esposas/prontuario/juez) y mientras estás en la cárcel
+    // (que lleva su propio reloj acelerado, carcel.js) — así el mundo de afuera no sigue avanzando sin ti.
+    if ((window.ARRESTO && ARRESTO.activo) || (window.CARCEL && CARCEL.dentro)) return;
     C.hora = (C.hora + dt / 75) % 24;                    // 1 hora de juego = 75 s (día completo = 30 min)
     // Sol: sale por el este, pasa por el NORTE (hemisferio sur) con ~45° de altura máxima, se pone por el oeste
     const th = (C.hora - 6) / 12 * Math.PI;

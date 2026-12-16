@@ -78,7 +78,12 @@
     if (tipo === "radio") { ruido(0, 0.08, 2400, vol * 0.35); ruido(0.5, 0.25, 1500, vol * 0.2); tono(1100, 0, 0.85, 0.04, "sine", vol * 0.3); }
     return true;
   }
-  window.CARAB_AUDIO = { emitir };
+  window.CARAB_AUDIO = { emitir,
+    // corte duro de las 2 voces de sirena (sintética o grabación real): a 0 sin rampa, y se olvida del auto que
+    // seguían para que la próxima vuelta de bucle() no las vuelva a prender de inmediato si ese auto sigue con
+    // sirena encendida cerca (lo llama stopAllGameplayAudio, sonido.js, al arrestarte).
+    pararTodo() { if (!A) return; const t = A.currentTime;
+      for (const v of voces) { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(0, t); v.c = null; } } };
   // bocina de patrullas y Seguridad Ciudadana: la policial (los civiles siguen con transito.js)
   if (window.SND) { const b0 = SND.bocina; SND.bocina = (c, pat) => (c && (c.serv === "carab" || c.serv === "segciu")) ? emitir(c, c.serv === "carab" ? "bocinaPol" : "segciu") : b0(c, pat); }
   // frases de Carabineros / controles: altoparlante, yelp y hi-lo
