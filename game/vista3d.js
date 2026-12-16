@@ -1282,44 +1282,11 @@ function emblematicos(M) {
     const corona = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.6, r + 0.6, 1.6, 48), losa); corona.position.set(cx, base + 8 + hT + 0.8, cz); scene.add(corona);
     window.__dreams = { x: cx, y: cz, r };
   });
-  // Santuario María Auxiliadora, junto a la Plaza Muñoz Gamero: volumen liso + 2 fotos reales (fachadas.js) como
-  // paneles sobre el frente y el costado, mientras llega la ficha exacta de Gemini (investigacion/09_maria_auxiliadora.md)
-  // para modelarlo bien (chaflán, torre, cornisas) y repartir el UV cara por cara. Esto es un avance visible mientras
-  // tanto: proporciones a ojo desde el polígono real de OSM, no la medida exacta.
-  // (Revertido a esta versión a pedido del usuario: el intento de volumen con torre separada + foto cortada en
-  // franjas, hecho por un agente, no convenció visualmente. Esta es la versión simple de panel+foto, con el único
-  // arreglo real que vale la pena conservar: elegir frente/lateral por vista despejada real, no por borde más largo.)
-  const ma = buscar("Catedral de Punta Arenas"); // el Santuario María Auxiliadora es la Catedral de Punta Arenas (ese es su nombre en el mapa; "Maria Auxiliadora" sola es la estatua de al lado, no el edificio)
-  if (ma >= 0) map.set(ma, (b) => {
-    let base = 1e9; for (const q of b.p) base = Math.min(base, H(q[0], q[1]));
-    // La foto real (más abajo) solo entra en el único borde con vista despejada (el edificio queda pegado a sus
-    // vecinos casi en todo el resto del perímetro); para que el resto no se vea como "un bloque blanco liso" desde
-    // cualquier otro ángulo, el cuerpo general usa una textura de fachada con ventanas (igual que otros hitos), no
-    // un color plano.
-    const crema = new THREE.MeshStandardMaterial({ map: texFachada({ muro: "#e4dcc2", vidrio: "#2a3440", marco: "#efe7d6", juntas: "#cfc4a0" }), roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
-    extruirConFachada(b.p, base, base + Hmax, crema, 4, 4, "#8a3e38");
-    // El borde más largo del polígono (lo que usábamos antes) puede dar de lleno contra un vecino pegado:
-    // en este bloque real el edificio queda hombro con hombro casi en todo su perímetro, y una foto ahí
-    // nunca se ve caminando. Por eso elegimos por despeje real (collideWorld hacia afuera), no solo por largo.
-    const verCTE = typeof collideWorld === "function";
-    const despejado = (mx, mz, nx, nz) => { if (!verCTE) return true;
-      for (let d = 1; d <= 6; d++) if (collideWorld(mx + nx * d, mz + nz * d, 0.6)) return false; return true; };
-    // ojo: F.nx/F.nz de edgeFrame() apunta hacia el CENTROIDE del polígono (adentro del edificio), no hacia afuera
-    // (confirmado con collideWorld: a 1-6 m en +n siempre choca y más profundo mientras más lejos; en -n, nunca choca).
-    const bordes = b.p.map((a, v) => { const F = edgeFrame(b.p, v); const [mx, mz] = F.W(F.L / 2, 0);
-      return { F, L: F.L, libre: despejado(mx, mz, -F.nx, -F.nz) }; });
-    const porLargoLibre = bordes.filter(e => e.libre).sort((x, y) => y.L - x.L);
-    const Ff = (porLargoLibre[0] || bordes.slice().sort((x, y) => y.L - x.L)[0]).F; // el más largo que de verdad se vea; si ninguno, el más largo nomás
-    const Fl = porLargoLibre.slice(1).find(e => Math.abs(e.F.ux * Ff.ux + e.F.uz * Ff.uz) <= 0.5); // 2do borde, de verdad despejado y no paralelo al frente
-    const panel = (F, url, tapaHasta) => { // tapaHasta: 1 = toda la altura del polígono (frente, incluye la torre); <1 = solo hasta ahí (nave, sin torre)
-      const w = Math.max(5, Math.min(F.L, 36)), g = grupoLocal(F, base), ph = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 });
-      const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, -0.08); me.rotation.y = Math.PI; me.castShadow = true; g.add(me);
-      FACHADAS.deFoto(url, { relieve: 2.2, anchoReal: w }).then((mat) => { me.material = mat;
-        const hr = Math.min(Hmax, w / (mat.userData.aspecto || 0.82)) * tapaHasta; me.geometry.dispose(); me.geometry = new THREE.PlaneGeometry(w, hr); me.position.y = hr / 2; });
-    };
-    panel(Ff, "assets/fachadas/maria_auxiliadora_frente.jpg", 1);
-    if (Fl && Fl.L > 4) panel(Fl.F, "assets/fachadas/maria_auxiliadora_lateral.jpg", 0.46);
-  });
+  // Nota María Auxiliadora: ya NO hay un bloque custom acá para "Catedral de Punta Arenas" (se sacó el panel con
+  // foto real, que el usuario probó dos veces — panel plano, después volumen con torre + foto cortada — y las dos
+  // veces prefirió sin foto). Como nada más registra ese índice primero, vuelve a tomarlo el bloque "Catedral
+  // Sagrado Corazón" de más abajo (helpers `baseDe`/`centro`/`matA`), que es la iglesia genérica 3D original del
+  // proyecto: fachada blanca con pilastras crema, nave alta y campanario de 30 m hasta la cruz, sin foto.
   // Plaza de Armas: lo único construido dentro es el quiosco octogonal vidriado de techo verde (Street View)
   M.buildings.forEach((b, i) => {
     if (map.has(i)) return;

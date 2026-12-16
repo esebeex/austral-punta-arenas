@@ -994,3 +994,40 @@ mantiene (es la base para que cualquier geometría nueva quede orientada bien), 
 13. Archivo tocado: solo `game/vista3d.js` (bloque de María Auxiliadora dentro de `emblematicos()`); no se tocó
     `fachadas.js` ni ningún otro hito — `recorteTex`/`colorMuro` quedaron locales a este bloque, no se generalizaron
     (si otro edificio necesita lo mismo, conviene sacarlos a una función compartida recién ahí, no antes).
+
+### Revertido: el volumen con torre tampoco convenció — se volvió al panel plano (puntos 1-7)
+
+El usuario vio el resultado de los puntos 8-13 (torre + nave + fotos recortadas por cara) y lo rechazó también:
+"mejor devuelve el mapeo 3D de iglesia anterior, tu agente fue un fracaso y lo hizo muy mal". Se revirtió el bloque
+de María Auxiliadora en `vista3d.js` a la versión de los puntos 1-7 (panel plano con la foto completa + cuerpo
+genérico con `texFachada()`, elegido por vista despejada real) — **el único cambio de los puntos 8-13 que se
+conservó** es el sentido del panel (`me.position.z = -0.08` y `me.rotation.y = Math.PI`, punto 4), porque sin eso
+la foto queda mirando hacia adentro del muro. Verificado de nuevo en el navegador (teletransporte a los POI reales,
+`pois.find(q=>q.n==="Catedral de Punta Arenas")`): se ve la foto real de la torre/reloj/fachada sobre el volumen
+genérico, sin errores de consola — es la versión que el usuario había aceptado antes de pedir el volumen con torre.
+No se reintente el enfoque de "torre + nave con fotos recortadas" sin que el usuario lo pida explícitamente de
+nuevo: ya se probó dos veces y las dos veces se rechazó el resultado visual, aunque el código en sí no tenía bugs
+la segunda vez. Si se retoma este edificio, mejor esperar la ficha real de Gemini
+(`investigacion/09_maria_auxiliadora.md`) y modelarlo de una sola vez con medidas reales, no a ojo por iteración.
+
+### Segundo revert: ni el panel plano — el usuario quería la iglesia genérica 3D de SIEMPRE, sin foto
+
+El revert de arriba (al panel plano con foto completa) tampoco era lo que el usuario pedía: "no, no al panel plano,
+que antes habías hecho una iglesia genérica 3D". Investigando el historial (`git log -S"Catedral de Punta Arenas"`)
+se encontró algo importante: el bloque ORIGINAL del proyecto (desde el primer commit, `714a2b0`) nunca se borró —
+sigue completo en `vista3d.js`, más abajo en `emblematicos()` (usa los helpers `baseDe`/`centro`/`matA`/`texArcos`,
+definidos después del punto donde vivía el bloque con foto): nave extruida con fachada de arcos (`texArcos`, blanco
+con pilastras crema) + una torre aparte (caja blanca + banda crema + campanario + cúpula cónica + cruz), **sin foto
+real**, centrada en el borde más cercano a la plaza. Lo que pasó es que el bloque con foto (agregado después, en
+`ca74dbf`) registraba el mismo índice de edificio PRIMERO en el `Map`, y el bloque original tiene una guarda
+`!map.has(ca)` que lo hacía no ejecutarse nunca mientras el otro bloque siguiera ahí — quedó substituido mas no
+borrado. Arreglo: se sacó por completo el bloque con foto (el de arriba, el que yo mismo había dejado al revertir)
+en vez de reemplazarlo por un duplicado — así el bloque original, que ya estaba ahí dormido, vuelve a tomar el
+control solo. Verificado en el navegador (teletransporte a `pois.find(q=>q.n==="Catedral de Punta Arenas")`, varias
+posiciones probando con `collideWorld` en 16 direcciones para encontrar un ángulo despejado — esta manzana es
+angosta, cuesta encontrar un punto con aire): se ve la torre blanca con el arco del campanario, la cúpula oscura y
+la cruz, sobre el cuerpo con arcos — la iglesia genérica de toda la vida, sin ninguna foto. Sin errores de consola.
+Lección para la próxima vez que se toque este edificio (o cualquier otro con un bloque "nuevo" reemplazando uno
+viejo): BORRAR el bloque anterior en vez de dejarlo dormido detrás de un `!map.has()`, para no tener que acordarse
+de que existe. `investigacion/09_maria_auxiliadora.md` sigue pendiente si en algún momento se quiere retomar la
+idea de la foto real — pero por ahora el pedido explícito del usuario es dejarlo así, sin foto.
