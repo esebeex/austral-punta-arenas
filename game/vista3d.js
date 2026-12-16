@@ -1282,17 +1282,25 @@ function emblematicos(M) {
     const corona = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.6, r + 0.6, 1.6, 48), losa); corona.position.set(cx, base + 8 + hT + 0.8, cz); scene.add(corona);
     window.__dreams = { x: cx, y: cz, r };
   });
-  // Santuario María Auxiliadora, junto a la Plaza Muñoz Gamero: volumen con silueta real (nave + torre angosta y
-  // más alta con chapitel), no una caja lisa. La foto real se corta en franjas y cada una va sobre la cara 3D que
-  // le corresponde (torre / nave); las caras sin foto (costados tapados por vecinos, techo) usan un color liso
-  // sacado de la MISMA foto (promedio del muro), no una textura sintética de ventanas — pedido explícito del
-  // usuario tras ver que "pegarle la foto completa a un cubo" se veía mal. Mientras llega la ficha exacta de Gemini
-  // (investigacion/09_maria_auxiliadora.md) esto es una aproximación a ojo desde el polígono real de OSM.
+  // Santuario María Auxiliadora, junto a la Plaza Muñoz Gamero: volumen liso + 2 fotos reales (fachadas.js) como
+  // paneles sobre el frente y el costado, mientras llega la ficha exacta de Gemini (investigacion/09_maria_auxiliadora.md)
+  // para modelarlo bien (chaflán, torre, cornisas) y repartir el UV cara por cara. Esto es un avance visible mientras
+  // tanto: proporciones a ojo desde el polígono real de OSM, no la medida exacta.
+  // (Revertido a esta versión a pedido del usuario: el intento de volumen con torre separada + foto cortada en
+  // franjas, hecho por un agente, no convenció visualmente. Esta es la versión simple de panel+foto, con el único
+  // arreglo real que vale la pena conservar: elegir frente/lateral por vista despejada real, no por borde más largo.)
   const ma = buscar("Catedral de Punta Arenas"); // el Santuario María Auxiliadora es la Catedral de Punta Arenas (ese es su nombre en el mapa; "Maria Auxiliadora" sola es la estatua de al lado, no el edificio)
   if (ma >= 0) map.set(ma, (b) => {
     let base = 1e9; for (const q of b.p) base = Math.min(base, H(q[0], q[1]));
-    // El borde más largo del polígono puede dar de lleno contra un vecino pegado (este edificio queda hombro con
-    // hombro casi en todo su perímetro): elegimos frente/lateral por despeje real (collideWorld), no solo por largo.
+    // La foto real (más abajo) solo entra en el único borde con vista despejada (el edificio queda pegado a sus
+    // vecinos casi en todo el resto del perímetro); para que el resto no se vea como "un bloque blanco liso" desde
+    // cualquier otro ángulo, el cuerpo general usa una textura de fachada con ventanas (igual que otros hitos), no
+    // un color plano.
+    const crema = new THREE.MeshStandardMaterial({ map: texFachada({ muro: "#e4dcc2", vidrio: "#2a3440", marco: "#efe7d6", juntas: "#cfc4a0" }), roughness: 0.85 }), Hmax = 22; // alcanza para tapar hasta la punta del chapitel
+    extruirConFachada(b.p, base, base + Hmax, crema, 4, 4, "#8a3e38");
+    // El borde más largo del polígono (lo que usábamos antes) puede dar de lleno contra un vecino pegado:
+    // en este bloque real el edificio queda hombro con hombro casi en todo su perímetro, y una foto ahí
+    // nunca se ve caminando. Por eso elegimos por despeje real (collideWorld hacia afuera), no solo por largo.
     const verCTE = typeof collideWorld === "function";
     const despejado = (mx, mz, nx, nz) => { if (!verCTE) return true;
       for (let d = 1; d <= 6; d++) if (collideWorld(mx + nx * d, mz + nz * d, 0.6)) return false; return true; };
@@ -1301,67 +1309,16 @@ function emblematicos(M) {
     const bordes = b.p.map((a, v) => { const F = edgeFrame(b.p, v); const [mx, mz] = F.W(F.L / 2, 0);
       return { F, L: F.L, libre: despejado(mx, mz, -F.nx, -F.nz) }; });
     const porLargoLibre = bordes.filter(e => e.libre).sort((x, y) => y.L - x.L);
-    const feFf = porLargoLibre[0] || bordes.slice().sort((x, y) => y.L - x.L)[0], Ff = feFf.F; // el más largo que de verdad se vea; si ninguno, el más largo nomás
-    const feFl = porLargoLibre.slice(1).find(e => Math.abs(e.F.ux * Ff.ux + e.F.uz * Ff.uz) <= 0.5); // 2do borde, de verdad despejado y no paralelo al frente
-
-    const Hnave = 13, Htorre = 20, spireH = 5, torreAncho = Math.max(4, Math.min(7, Ff.L * 0.22)), torreProf = 4;
-    const techoMat = new THREE.MeshStandardMaterial({ color: "#7d4a3a", roughness: 0.75, side: THREE.DoubleSide });
-    // color de respaldo tipo piedra clara (igual criterio que FACHADAS.deFoto) hasta que la foto cargue y se saque
-    // el promedio real; una vez cargada, TODAS las caras sin foto (paredes genéricas + torre) quedan con ese color,
-    // porque todas comparten este mismo material.
-    const muroProm = new THREE.MeshStandardMaterial({ color: "#cdbfa0", roughness: 0.85, side: THREE.DoubleSide });
-
-    // paredes: una malla por borde (no la extrusión genérica de 1 solo material) para poder re-texturar frente y
-    // lateral por separado y dejar el resto con el color liso.
-    const wallQuad = (F, y0, y1, mat) => {
-      const [ax, az] = F.a, [bx, bz] = F.W(F.L, 0);
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute([ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az], 3));
-      geo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
-      geo.computeVertexNormals();
-      const me = new THREE.Mesh(geo, mat); me.castShadow = me.receiveShadow = true; scene.add(me); return me;
+    const Ff = (porLargoLibre[0] || bordes.slice().sort((x, y) => y.L - x.L)[0]).F; // el más largo que de verdad se vea; si ninguno, el más largo nomás
+    const Fl = porLargoLibre.slice(1).find(e => Math.abs(e.F.ux * Ff.ux + e.F.uz * Ff.uz) <= 0.5); // 2do borde, de verdad despejado y no paralelo al frente
+    const panel = (F, url, tapaHasta) => { // tapaHasta: 1 = toda la altura del polígono (frente, incluye la torre); <1 = solo hasta ahí (nave, sin torre)
+      const w = Math.max(5, Math.min(F.L, 36)), g = grupoLocal(F, base), ph = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 });
+      const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, -0.08); me.rotation.y = Math.PI; me.castShadow = true; g.add(me);
+      FACHADAS.deFoto(url, { relieve: 2.2, anchoReal: w }).then((mat) => { me.material = mat;
+        const hr = Math.min(Hmax, w / (mat.userData.aspecto || 0.82)) * tapaHasta; me.geometry.dispose(); me.geometry = new THREE.PlaneGeometry(w, hr); me.position.y = hr / 2; });
     };
-    const muros = bordes.map(e => ({ e, mesh: wallQuad(e.F, base, base + Hnave, muroProm) }));
-    const wallFf = muros.find(m => m.e === feFf).mesh, wallFl = feFl && muros.find(m => m.e === feFl).mesh;
-    const techo = new Geo(); flatPoly(techo, b.p, base + Hnave, COL("#7d4a3a"), true);
-    scene.add(techo.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
-
-    // torre: más angosta y bastante más alta que la nave, CENTRADA en el frente (en la foto real la torre está al
-    // medio de la fachada, no en una esquina) y un poco adelantada (chapitel piramidal de 4 caras encima).
-    // grupoLocal(Ff, base) la deja en el sistema local del borde: +X a lo largo del borde (desde Ff.a), -Z hacia
-    // afuera (mismo criterio que el panel de la foto, ver nota arriba).
-    const tg = grupoLocal(Ff, base);
-    const torreMats = [muroProm, muroProm, muroProm, muroProm, muroProm, muroProm]; // +x -x +y -y +z(adentro) -z(afuera)
-    const torreBody = new THREE.Mesh(new THREE.BoxGeometry(torreAncho, Htorre, torreProf), torreMats);
-    torreBody.position.set(Ff.L / 2, Htorre / 2, -torreProf / 2); torreBody.castShadow = torreBody.receiveShadow = true; tg.add(torreBody);
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(torreAncho * 0.62, spireH, 4), techoMat);
-    spire.position.set(Ff.L / 2, Htorre + spireH / 2, -torreProf / 2); spire.rotation.y = Math.PI / 4; spire.castShadow = true; tg.add(spire);
-
-    const cargarImg = (url) => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = url; });
-    // franja [x0,x1]×[y0,y1] (fracciones 0..1 de ancho/alto) de la foto, como textura propia — antes solo se
-    // cortaba a lo ancho (toda la foto, cielo y vereda incluidos, estirada en la altura del muro); en la foto real
-    // la torre va del 8% al 48% de alto y está centrada entre el 37% y 57% de ancho, y la nave (fachada+puerta,
-    // sin el cielo de arriba ni la vereda de abajo) va del 28% al 82% de alto — por eso ahora se recorta también
-    // en vertical, para que lo que se vea en cada cara sea la fachada, no mitad cielo y mitad vereda estirados.
-    const recorteTex = (im, x0, x1, y0 = 0, y1 = 1) => {
-      const sx = Math.round(im.width * x0), sw = Math.max(1, Math.round(im.width * (x1 - x0)));
-      const sy = Math.round(im.height * y0), sh = Math.max(1, Math.round(im.height * (y1 - y0)));
-      const cv = document.createElement("canvas"); cv.width = sw; cv.height = sh;
-      cv.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
-      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-    };
-    const colorMuro = (im) => { // color medio del muro liso junto a la puerta (sin vidrio del rosetón ni cielo ni vereda)
-      const cv = document.createElement("canvas"); cv.width = 24; cv.height = 24;
-      const g = cv.getContext("2d"); g.drawImage(im, Math.round(im.width * 0.15), Math.round(im.height * 0.52), Math.round(im.width * 0.15), Math.round(im.height * 0.18), 0, 0, 24, 24);
-      const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, bl = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; bl += d[i + 2]; n++; } return new THREE.Color(r / n / 255, gg / n / 255, bl / n / 255);
-    };
-    cargarImg("assets/fachadas/maria_auxiliadora_frente.jpg").then((im) => {
-      muroProm.color.copy(colorMuro(im)); // todas las paredes y caras de la torre que comparten muroProm se actualizan solas
-      wallFf.material = new THREE.MeshStandardMaterial({ map: recorteTex(im, 0.12, 0.92, 0.28, 0.82), roughness: 0.85, side: THREE.DoubleSide }); // cuerpo/nave con la puerta
-      torreMats[5] = new THREE.MeshStandardMaterial({ map: recorteTex(im, 0.37, 0.57, 0.08, 0.48), roughness: 0.85, side: THREE.DoubleSide }); // torre y chapitel, centrada
-    }).catch(() => {}); // si falla la foto, se queda con el color de respaldo en todo (nunca se cae)
-    if (wallFl && feFl.L > 4) FACHADAS.deFoto("assets/fachadas/maria_auxiliadora_lateral.jpg", { relieve: 2.0 }).then((mat) => { wallFl.material = mat; mat.side = THREE.DoubleSide; }).catch(() => {});
+    panel(Ff, "assets/fachadas/maria_auxiliadora_frente.jpg", 1);
+    if (Fl && Fl.L > 4) panel(Fl.F, "assets/fachadas/maria_auxiliadora_lateral.jpg", 0.46);
   });
   // Plaza de Armas: lo único construido dentro es el quiosco octogonal vidriado de techo verde (Street View)
   M.buildings.forEach((b, i) => {
