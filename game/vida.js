@@ -452,7 +452,8 @@ window.VIDA = { update(dt) { updateGente(dt); updateViaje(dt); }, draw2D() { dra
 // ------------------------------------------------------------------ interactuar con la gente (clic derecho)
 // Saludar / Molestar / Pegar / Robar. Sin violencia gráfica: el peatón cae y se levanta, o arranca.
 let buscado = 0, buscadoT = 0, menuP = null, golpeT = 0, saludoT = 0;
-window.accionJugador = () => ({ golpe: golpeT, saludo: saludoT });
+window.jugadorHeridoN = 0; // contador: cada golpe/balazo que recibe el jugador sin caer dispara la animación de "flinch" (vista3d.js)
+window.accionJugador = () => ({ golpe: golpeT, saludo: saludoT, forcejeo: !!FOOT.grab, heridoN: window.jugadorHeridoN });
 const $menu = document.createElement("div");
 $menu.id = "menuP";
 $menu.style.cssText = "position:fixed;display:none;z-index:6;background:linear-gradient(90deg,#0d0f12f0,#0d0f12c0);border-left:4px solid #ffd84a;border-radius:6px;padding:10px 12px;font:bold 16px Arial;color:#fff;min-width:180px;box-shadow:0 6px 20px #000a";
@@ -833,6 +834,7 @@ function heridoJugador(dano) {
     const grave = PELEA.vida - dano <= 0; // te van a mandar al hospital con este disparo
     PELEA.herir(dano);
     if (grave) { FOOT.grab = null; buscado = 0; buscadoT = 0; POLI.prev = 0; terminarPersecucion(); } // quedaste tendido: se acaba la persecución
+    else window.jugadorHeridoN++; // seguiste de pie: que se note el balazo (flinch)
   }
 }
 addEventListener("keydown", e => {
@@ -844,9 +846,10 @@ addEventListener("keydown", e => {
 });
 function updateCarabinerosPie(dt) {
   const f = player.car || player;
+  for (const p of carabinerosPie()) { p.forcejeo = false; p.apunta = false; } // se recalculan cada frame (animación: vista3d.js)
   if (FOOT.grab && !gente.includes(FOOT.grab)) FOOT.grab = null;
   if (FOOT.grab) {
-    const p = FOOT.grab, d = Math.hypot(p.x - f.x, p.y - f.y); FOOT.grabT -= dt;
+    const p = FOOT.grab, d = Math.hypot(p.x - f.x, p.y - f.y); FOOT.grabT -= dt; p.forcejeo = true;
     if (d > 4.2) { // no te quedaste quieto: trataste de arrancar en vez de entregarte
       FOOT.grab = null; const prob = Math.max(0.12, 0.6 - d / 70);
       if (Math.random() < prob) heridoJugador(6 + Math.random() * 10);
@@ -859,15 +862,17 @@ function updateCarabinerosPie(dt) {
   if (buscado <= 0 || player.car) return; // a pie nomás; en auto te persiguen las patrullas (arriba)
   let best = null, bd = 2.6;
   for (const p of carabinerosPie()) { const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < bd && aLaVista(p.x, p.y, f.x, f.y)) { bd = d; best = p; } }
-  if (best) { FOOT.grab = best; FOOT.grabT = 2.8;
+  if (best) { FOOT.grab = best; FOOT.grabT = 2.8; best.forcejeo = true;
     sub(`<b class="az">Carabinero:</b> "¡Alto! ¡Manos donde pueda verlas!" — <b>F</b> forcejear, o quédate quieto`, 3);
     flash("¡TE AGARRARON!", "#ff9a3a"); return;
   }
   // a distancia media, armado, si no te acercas a entregarte: disparo de advertencia o real (según suerte y distancia)
   for (const p of carabinerosPie()) {
     const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < 9 || d > 32 || !aLaVista(p.x, p.y, f.x, f.y)) continue;
+    p.apunta = true;
     const t = (FOOT.disparoT.get(p) || 0) - dt; if (t > 0) { FOOT.disparoT.set(p, t); continue; }
     FOOT.disparoT.set(p, 1.1 + Math.random() * 0.6);
+    p.disparoN = (p.disparoN || 0) + 1; // dispara siempre que pasa el cooldown, pegue o no (animación: vista3d.js)
     const prob = Math.max(0.1, 0.55 - d / 70);
     if (Math.random() < prob) heridoJugador(6 + Math.random() * 10);
     else { sonarDisparo(); if (Math.random() < 0.4) sub(`<b class="az">Carabinero:</b> "¡Alto o disparo!"`, 2); }

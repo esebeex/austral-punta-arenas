@@ -32,7 +32,7 @@
       if (p.hp <= 0) { sub(`<b class="az">${p.nombre || "Peatón"}</b> quedó K.O.`, 2.5); if (P.rival === p) P.rival = null; }
       else p.pelear = true; // se para y sigue peleando
     } else { // aturdido: retrocede un poco
-      p.x += Math.cos(p.fall) * 0.5; p.y += Math.sin(p.fall) * 0.5; p.aturdT = 0.45;
+      p.x += Math.cos(p.fall) * 0.5; p.y += Math.sin(p.fall) * 0.5; p.aturdT = 0.45; p.heridoN = (p.heridoN || 0) + 1;
       if (p.estado !== "pelea") decidir(p);
     }
     P.rival = p.hp > 0 ? p : P.rival;
@@ -67,6 +67,7 @@
     P.vida = Math.max(0, P.vida - n); golpeadoT = 4; regenT = 0; pinta();
     $rojo.style.opacity = 1; setTimeout(() => $rojo.style.opacity = 0, 180); if (window.SND) SND.golpe();
     if (P.vida <= 0) hospital();
+    else window.jugadorHeridoN = (window.jugadorHeridoN || 0) + 1; // seguiste de pie: flinch (vista3d.js)
   }
   P.herir = herir;
   function hospital() {

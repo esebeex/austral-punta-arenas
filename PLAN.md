@@ -839,3 +839,61 @@ Diagnóstico a fondo (con mucho ensayo y error en el navegador, puppeteando al j
    llegue la respuesta de Gemini (`investigacion/09_maria_auxiliadora.md`) y se haga el modelado real con geometría
    propia (no un polígono genérico + 2 fotos), conviene retomar este hallazgo para no repetir el mismo error de
    elegir "el borde más largo" a ciegas.
+
+## 2026-12-15 (noche) · Animaciones reales de Quaternius: caída, golpes recibidos, forcejeo y disparo de Carabineros
+
+El usuario dijo que las animaciones seguían toscas (la caída en particular: el peatón/jugador se veía como un maniquí
+rotado a la fuerza, sin reacción a golpes ni disparos). Antes de tocar nada se revisó qué animaciones reales ya
+existen sin usar: `game/modelos/q/animaciones.glb` (Universal Animation Library de Quaternius, cargado por
+`game/personajes.js`) trae 43 clips, de los cuales solo 9 estaban conectados (Idle/Walk/Jog/Sprint/Talk/Sit/Drive/
+Punch_Jab/Punch_Cross). Quedaban sin usar, entre otros: `Death01`, `Hit_Chest`, `Hit_Head`, `Push_Loop`,
+`Pistol_Aim_Neutral`, `Pistol_Shoot`, `Sitting_Enter/Exit`, `Roll`, `Crouch_*`.
+
+**Se conectaron 4 de esos clips** (quedan los demás — Sitting_Enter/Exit para subir/bajar de auto, Roll, etc. — para
+una próxima pasada si se pide):
+- **`Death01`** reemplaza el hack de `mm.rotation.set(0,-fall,-Math.PI/2)` (rotar el grupo entero a la fuerza) cuando
+  el personaje usa el rig de Quaternius (`userData.esQ`): ahora se reproduce la animación real de caída una vez
+  (`clampWhenFinished`) y al pararse se vuelve a Idle con fade. El hack viejo de rotación se dejó solo como respaldo
+  para el modelo procedural (`makeHuman`/LOD lejano), que no tiene animaciones. Aplica tanto al jugador (atropello)
+  como a la gente (atropello, K.O. de pelea).
+- **`Hit_Chest`/`Hit_Head`**: reacción corta ("flinch") cuando golpean a alguien sin tumbarlo — un peatón aturdido en
+  pelea, el jugador recibiendo un golpe sin quedar en 0 de vida, o un balazo de Carabineros que no es grave. Antes no
+  había NINGUNA animación en esos casos (el personaje seguía parado como si nada).
+- **`Push_Loop`**: pose de forcejeo cuando un Carabinero de a pie te agarra (mecánica de arresto de la sesión
+  anterior) — tanto el jugador como el carabinero quedan en esa pose mientras dura el agarre, en vez de quedarse en
+  Idle como si no pasara nada.
+- **`Pistol_Aim_Neutral`/`Pistol_Shoot`**: el carabinero que te tiene a tiro queda apuntando (loop) y dispara (clip
+  de una sola pasada) cada vez que realmente gatilla, en vez de quedarse en su animación de caminar/esperar normal
+  mientras suena el disparo.
+
+### Cómo funciona (patrón reusado para los 4)
+`game/personajes.js` (`crearPersona`) expone los hooks nuevos `userData.caido(on)`, `userData.herido()`,
+`userData.disparo()`, y extendió `userData.estado(e)`/`LOOPS` con `"forcejeo"→push` y `"apunta"→aim`. `golpeando`
+(el mismo timer que ya gateaba los golpes de puño) también gatea `herido`/`disparo` para no pisar animaciones. Un
+flag `muriendo` evita que el loop normal de `ir(forzado||quiere)` le gane la pelea a `Death01` mientras está activo.
+
+`game/vista3d.js` llama estos hooks desde los dos lugares que ya actualizaban al jugador y a `gente` cada frame.
+Para golpes/disparos recibidos se usa un patrón de contador con flanco de subida (`p.heridoN`/`p.disparoN`, más
+`window.jugadorHeridoN` para el jugador): quien causa el golpe incrementa el contador, vista3d.js detecta el cambio
+y dispara la animación una vez — evita duplicar lógica de "¿ya la mostré?" en cada lugar que inflige daño.
+
+`game/vida.js` (`updateCarabinerosPie`) ahora marca `p.forcejeo`/`p.apunta` en el carabinero correspondiente mientras
+dura cada situación, e incrementa `p.disparoN` cada vez que de verdad gatilla (pegue o no el tiro — igual que ya
+sonaba el disparo en ambos casos). `game/pelea.js` incrementa `p.heridoN`/`window.jugadorHeridoN` en los golpes que
+no tumban a nadie.
+
+### Verificado en navegador
+Con el jugador de prueba: caída real (se ve tendido con los brazos extendidos, no rotado en bloque) y recuperación
+limpia a Idle sin quedar congelado en la pose muerta; flinch del jugador (golpe/balazo) sin errores; forcejeo
+disparado y visible al colocar un carabinero pegado al jugador con `FOOT.grab`; un carabinero real de `gente`
+puesto cerca de cámara mostró el brazo extendido en pose de apuntar (`Pistol_Aim`) al marcarle `apunta`/`disparoN`.
+Cero errores de consola en todas las pruebas.
+
+### Archivos tocados
+- `game/personajes.js`: hooks `caido`/`herido`/`disparo`, extensión de `LOOPS`/`estado`, guard `muriendo` en `tick`.
+- `game/vista3d.js`: jugador y `gente` ahora llaman `caido()`/`herido()`/`disparo()`/`estado("forcejeo"|"apunta")`
+  cuando el mesh es Quaternius; el hack de rotación manual quedó solo de respaldo para el modelo procedural.
+- `game/vida.js`: `window.jugadorHeridoN`, `accionJugador()` ahora reporta `forcejeo`/`heridoN`, `heridoJugador()`
+  incrementa el contador en los disparos no graves, `updateCarabinerosPie()` marca `forcejeo`/`apunta`/`disparoN`.
+- `game/pelea.js`: `P.golpear` incrementa `p.heridoN` en el golpe que aturde sin tumbar; `herir()` incrementa
+  `window.jugadorHeridoN` en los golpes que no te mandan al hospital.

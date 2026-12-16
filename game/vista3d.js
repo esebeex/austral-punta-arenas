@@ -2949,13 +2949,20 @@ function render(dt) {
   pedMesh.userData.px = player.x; pedMesh.userData.py = player.y;
   pedMesh.userData.spd = (pedMesh.userData.spd || 0) * 0.85 + mv * 0.15;
   pedMesh.position.set(player.x, H(player.x, player.y) + (player.jz || 0) + altPie(player, player.x, player.y) - (player.sube || 0) * 0.5, player.y); pedMesh.rotation.y = -player.a;
-  if (player.estado === "caido") { pedMesh.rotation.set(0, -(player.fall || 0), -Math.PI / 2, "YXZ"); pedMesh.position.y += 0.25; } // atropellado: tendido, igual que la gente (game.js)
-  else pedMesh.userData.walk(player.walk, pedMesh.userData.spd > 0.5 ? pedMesh.userData.spd / 4 : 0);
+  if (player.estado === "caido") { // atropellado: tendido, igual que la gente (game.js)
+    if (pedMesh.userData.esQ && pedMesh.userData.caido) { pedMesh.rotation.y = -(player.fall || 0); pedMesh.userData.caido(true); }
+    else { pedMesh.rotation.set(0, -(player.fall || 0), -Math.PI / 2, "YXZ"); pedMesh.position.y += 0.25; }
+  } else {
+    if (pedMesh.userData.esQ && pedMesh.userData.caido) pedMesh.userData.caido(false);
+    pedMesh.userData.walk(player.walk, pedMesh.userData.spd > 0.5 ? pedMesh.userData.spd / 4 : 0);
+  }
   if (window.TRABAJANDO > 0 && pedMesh.userData.golpe) pedMesh.userData.golpe(Math.sin((1 - window.TRABAJANDO / 0.35) * Math.PI)); // hachazo / brochazo (pololos.js)
   { const ac = window.accionJugador ? window.accionJugador() : null;
     if (ac && ac.golpe > 0) pedMesh.userData.golpe(Math.sin(Math.min(1, ac.golpe / 0.35) * Math.PI));
     else if (ac && ac.saludo > 0) pedMesh.userData.saludo(ac.saludo);
-    else pedMesh.userData.reset(); }
+    else if (ac && ac.forcejeo && pedMesh.userData.estado) pedMesh.userData.estado("forcejeo");
+    else pedMesh.userData.reset();
+    if (player.estado !== "caido" && ac && ac.heridoN !== undefined && pedMesh.userData._heridoN !== ac.heridoN) { pedMesh.userData._heridoN = ac.heridoN; if (pedMesh.userData.herido) pedMesh.userData.herido(); } }
   for (const p of peds) {
     let mm = pedMeshes.get(p);
     if (!mm) { mm = humano({ jacket: p.col || "#7a5a3a", pants: "#333", hair: "#222", skin: "#c99572" }); scene.add(mm); pedMeshes.set(p, mm); }
@@ -2976,10 +2983,16 @@ function render(dt) {
     if (!mm.visible) continue;
     if (mm.userData.lejos) mm.userData.lejos(dg > 32);
     mm.position.set(p.x, H(p.x, p.y) + (p.alt || (dg < 60 ? altPie(p, p.x, p.y) : 0)), p.y);
-    if (p.estado === "caido") { mm.rotation.set(0, -p.fall, -Math.PI / 2, "YXZ"); mm.position.y += 0.25; }
-    else { mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
+    if (p.estado === "caido") {
+      if (mm.userData.esQ && mm.userData.caido) { mm.rotation.set(0, -p.fall, 0); mm.userData.caido(true); }
+      else { mm.rotation.set(0, -p.fall, -Math.PI / 2, "YXZ"); mm.position.y += 0.25; }
+    } else {
+      if (mm.userData.esQ && mm.userData.caido) mm.userData.caido(false);
+      mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
       mm.userData.reset(); if (p.estado === "pelea" && p.golpeT > 0 && mm.userData.golpe) mm.userData.golpe(Math.sin((1 - p.golpeT / 0.35) * Math.PI)); else if (p.estado === "llama" || p.estado === "graba") mm.userData.saludo(0); else if (p.estado === "saluda" || (p.estado === "reclama" && p.gritando)) mm.userData.saludo(tSal * (p.estado === "reclama" ? 1.8 : 1));
-      if (mm.userData.estado) mm.userData.estado(p.estado === "reclama" && p.gritando ? "saluda" : p.estado); }
+      if (p.heridoN !== undefined && mm.userData._heridoN !== p.heridoN) { mm.userData._heridoN = p.heridoN; if (mm.userData.herido) mm.userData.herido(); }
+      if (p.disparoN !== undefined && mm.userData._disparoN !== p.disparoN) { mm.userData._disparoN = p.disparoN; if (mm.userData.disparo) mm.userData.disparo(); }
+      if (mm.userData.estado) mm.userData.estado(p.forcejeo ? "forcejeo" : p.apunta ? "apunta" : p.estado === "reclama" && p.gritando ? "saluda" : p.estado); }
   }
   for (const [p, mm] of genteMeshes) if (mm.userData.f !== frameN) { scene.remove(mm); liberar(mm); genteMeshes.delete(p); }
   { const CN = window.CONOS || [];

@@ -124,8 +124,8 @@ export function crearPersona(o) {
   raiz.add(cuerpo);
   const mixer = new T.AnimationMixer(cuerpo), acc = {};
   const act = (n) => acc[n] || (clips[n] && (acc[n] = mixer.clipAction(clips[n])));
-  const LOOPS = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", sprint: "Sprint_Loop", talk: "Idle_Talking_Loop", sit: "Sitting_Idle_Loop", drive: "Driving_Loop" };
-  let actual = null, quiere = "idle", velAnim = 1, golpeando = 0, fase = Math.random() * 10;
+  const LOOPS = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", sprint: "Sprint_Loop", talk: "Idle_Talking_Loop", sit: "Sitting_Idle_Loop", drive: "Driving_Loop", push: "Push_Loop", aim: "Pistol_Aim_Neutral" };
+  let actual = null, quiere = "idle", velAnim = 1, golpeando = 0, fase = Math.random() * 10, muriendo = false;
   const ir = (n, fade = 0.25) => { if (n === actual) return; const a = act(LOOPS[n]); if (!a) return; a.reset().play(); a.time = fase % a.getClip().duration; if (actual && act(LOOPS[actual])) act(LOOPS[actual]).crossFadeTo(a, fade, false); actual = n; };
   ir("idle", 0);
   let forzado = null;
@@ -133,12 +133,21 @@ export function crearPersona(o) {
   raiz.userData.reset = () => { forzado = null; };
   raiz.userData.saludo = () => { forzado = "talk"; };
   raiz.userData.golpe = (t) => { if (t > 0.05 && golpeando <= 0) { const a = act(Math.random() < 0.5 ? "Punch_Jab" : "Punch_Cross"); if (a) { a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = false; a.weight = 1; a.fadeIn(0.05).play(); golpeando = a.getClip().duration * 0.9; setTimeout(() => a.fadeOut(0.15), golpeando * 1000); } } };
-  raiz.userData.estado = (e) => { forzado = e === "sentado" ? "sit" : (e === "charla" || e === "llama" || e === "saluda") ? "talk" : e === "maneja" ? "drive" : forzado; };
+  // reacción a un golpe o balazo que no te boto: flinch rápido (Hit_Chest/Hit_Head), sin cortar lo que estaba haciendo
+  raiz.userData.herido = () => { if (muriendo || golpeando > 0) return; const a = act(Math.random() < 0.5 ? "Hit_Chest" : "Hit_Head"); if (a) { a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = false; a.weight = 1; a.fadeIn(0.03).play(); golpeando = a.getClip().duration * 0.85; setTimeout(() => a.fadeOut(0.12), golpeando * 1000); } };
+  // disparo de Carabineros (Pistol_Shoot), igual de golpe() pero para el arma
+  raiz.userData.disparo = () => { if (muriendo || golpeando > 0) return; const a = act("Pistol_Shoot"); if (a) { a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = false; a.weight = 1; a.fadeIn(0.03).play(); golpeando = a.getClip().duration * 0.9; setTimeout(() => a.fadeOut(0.1), golpeando * 1000); } };
+  raiz.userData.estado = (e) => { forzado = e === "sentado" ? "sit" : (e === "charla" || e === "llama" || e === "saluda") ? "talk" : e === "maneja" ? "drive" : e === "forcejeo" ? "push" : e === "apunta" ? "aim" : forzado; };
+  // caído/K.O.: anima la caída real (Death01) en vez de rotar el mesh a la fuerza; al pararse, vuelve a idle
+  raiz.userData.caido = (on) => { if (on === muriendo) return; muriendo = on; const a = act("Death01"); if (!a) return;
+    if (on) { for (const k in acc) if (acc[k] && acc[k] !== a && acc[k].isRunning()) acc[k].fadeOut(0.1);
+      a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; a.fadeIn(0.12).play(); forzado = null; actual = null; }
+    else { a.fadeOut(0.2); const idle = act(LOOPS.idle); if (idle) { idle.reset(); idle.fadeIn(0.3).play(); } actual = "idle"; forzado = null; } };
   let mano = null; cuerpo.traverse(b => { if (b.isBone && b.name === "hand_r") mano = b; });
   raiz.userData.antebrazo = mano; raiz.userData.esQ = true;
   raiz.userData.tick = (dt, cerca) => {
     golpeando -= dt; if (!cerca) return;
-    ir(forzado || quiere); const a = act(LOOPS[actual]); if (a) a.timeScale = velAnim;
+    if (!muriendo) { ir(forzado || quiere); const a = act(LOOPS[actual]); if (a) a.timeScale = velAnim; }
     mixer.update(dt); fase += dt;
   };
   raiz.userData.liberar = () => { mat.dispose(); vivos.delete(raiz); mixer.stopAllAction(); };
