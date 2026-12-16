@@ -897,3 +897,52 @@ Cero errores de consola en todas las pruebas.
   incrementa el contador en los disparos no graves, `updateCarabinerosPie()` marca `forcejeo`/`apunta`/`disparoN`.
 - `game/pelea.js`: `P.golpear` incrementa `p.heridoN` en el golpe que aturde sin tumbar; `herir()` incrementa
   `window.jugadorHeridoN` en los golpes que no te mandan al hospital.
+
+## 2026-12-15 (noche) · Fachada María Auxiliadora: el "cuadrado liso" no era el borde chico, era la normal al revés
+
+El usuario volvió a reportar que la veía "como un cuadrado" sin el shader de foto real, después del arreglo anterior
+(el de `edgeFrame`/bordes despejados, entrada de arriba). Esa entrada se queda corta: diagnóstico más a fondo (con el
+jugador de prueba movido por consola, inspeccionando el scene-graph de Three.js directo vía `window.VISTA3D._dbg()`)
+encontró que **había un segundo bug, más grave, debajo del primero**:
+
+1. `edgeFrame(p, v)` calcula `nx,nz` como la perpendicular "hacia la izquierda" de la dirección del borde — pero la
+   condición que decide el sentido de esa dirección (para que el borde quede orientado igual que `marcoEdif`) termina
+   dejando `nx,nz` apuntando hacia el **centroide del polígono** (o sea: hacia ADENTRO del edificio), no hacia la
+   calle. Confirmado con `collideWorld` directo en consola: avanzando 1-6 m en `+n` desde cualquier borde, siempre
+   choca (y más profundo mientras más lejos — señal de que se mete más y más adentro del edificio); en `-n`, nunca
+   choca en ningún borde real.
+2. Por eso `despejado()` (que uso 1-6 m en `+n` para decidir si un borde "se ve desde la calle") estaba mirando para
+   el lado equivocado: los 4 bordes realmente abiertos (33.5 m, 39.1 m, 23.1 m, 19.3 m — calles reales, confirmado
+   caminando) daban "bloqueado" porque el escaneo se metía al propio edificio, y el ÚNICO borde que por casualidad
+   daba "libre" con la normal al revés era un recoveco de 3.8 m — ahí es donde terminaba el panel "frente" (foto de
+   5×3.75 m, perdida en una esquina). Eso es lo que la entrada anterior describió como "no hay borde más grande
+   disponible, es lo que hay" — en realidad SÍ había bordes grandes disponibles, el chequeo los descartaba por error.
+3. Arreglado el signo (negar `nx,nz` al llamar `despejado()`), el borde elegido pasa a ser el de 39.1 m — el que de
+   verdad da a la calle (confirmado con el prompt "E: Entrar" apareciendo justo ahí) — pero **la foto seguía sin
+   verse**, ahora por un tercer bug de la misma familia: el panel usa `grupoLocal(F, base)`, que rota el grupo con
+   `F.ry` (calculado con la misma `ux,uz` del punto 1); la cara `+Z` por defecto de un `PlaneGeometry` sin rotar, tras
+   esa rotación, apunta otra vez hacia el centroide — y el offset `z=0.08` (para que el panel sobresalga un poco de
+   la pared y no haga z-fighting) lo empujaba 8 cm hacia ADENTRO del muro en vez de hacia afuera. El panel existía,
+   tenía la foto real cargada (confirmado por scene-graph: `hasMap:true`, tamaño y posición correctos), pero quedaba
+   enterrado dentro del muro, mirando para el lado que no se ve — por fuera, la cámara solo veía la textura genérica
+   de ventanas de la extrusión (`texFachada`), que está justo delante. Activar `material.side = DoubleSide` para
+   descartar culling no cambió nada (confirmando que era un problema de profundidad/posición, no de cara trasera).
+4. **Arreglo**: en `panel()` (dentro del bloque de María Auxiliadora en `vista3d.js`), `me.position.z = -0.08` (antes
+   `+0.08`) y `me.rotation.y = Math.PI` en el propio mesh del panel (gira solo la foto, no el grupo completo, así no
+   se desarma el mapeo de posición a lo largo del borde).
+5. **Verificado de verdad**: caminando con colisión real hasta un punto alcanzable frente al borde largo, se ve
+   clarísima la foto real de la torre, el reloj, el rosetón y la puerta de la catedral, con el relieve del normal map
+   reaccionando a la luz del juego — ya no un "cuadrado" ni la textura genérica. Sin errores de consola. Ojo: para
+   probar esto hubo que mover también `look.yaw` (no solo `player.a` ni `player.x/y`) — la cámara en 3ª persona a pie
+   usa `look.yaw` (mouse-look), no el ángulo de movimiento del jugador; y el viento del juego (puede superar 70 km/h)
+   mueve al jugador de verdad entre un `javascript_exec` y el siguiente, así que conviene tomar el screenshot lo más
+   pegado posible al teleport/giro de cámara.
+6. Pendiente real (no es bug, es la forma del edificio): el panel lateral (`Fl`) quedó en un borde de 23 m con la
+   foto `maria_auxiliadora_lateral.jpg`, capado a 46% de altura (nave, sin torre) — no se verificó visualmente ese
+   lado en esta pasada, solo por scene-graph (tamaño/posición correctos). Cuando llegue la ficha de Gemini
+   (`investigacion/09_maria_auxiliadora.md`) y se modele el edificio de verdad (geometría propia, no polígono
+   genérico + fotos), este hallazgo de `edgeFrame`/normal-al-revés no debería hacer falta — era un parche para
+   mientras tanto.
+7. Nota para el futuro: `edgeFrame()`/`marcoEdif()` no se tocaron (el fix quedó local, en el único lugar que los usa
+   así). Si se reusa este patrón de "normal hacia afuera de un borde elegido" en otro hito, conviene probar el signo
+   con `collideWorld` antes de confiar en `nx,nz` tal cual — no es un normal "hacia afuera" por default.

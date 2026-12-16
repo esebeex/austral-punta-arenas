@@ -1301,14 +1301,22 @@ function emblematicos(M) {
     const verCTE = typeof collideWorld === "function";
     const despejado = (mx, mz, nx, nz) => { if (!verCTE) return true;
       for (let d = 1; d <= 6; d++) if (collideWorld(mx + nx * d, mz + nz * d, 0.6)) return false; return true; };
+    // ojo: F.nx/F.nz de edgeFrame() apunta hacia el CENTROIDE del polígono (adentro del edificio), no hacia afuera
+    // (confirmado con collideWorld: a 1-6 m en +n siempre choca y más profundo mientras más lejos; en -n, nunca choca).
+    // Por eso se niega acá: si no, despejado() escanea hacia adentro del propio edificio, da "bloqueado" en todos los
+    // bordes reales que SÍ se ven desde la calle, y termina eligiendo un recoveco mínimo (una foto de 5 m perdida
+    // en una esquina) en vez del frente real — eso era "el cuadrado liso" que se veía.
     const bordes = b.p.map((a, v) => { const F = edgeFrame(b.p, v); const [mx, mz] = F.W(F.L / 2, 0);
-      return { F, L: F.L, libre: despejado(mx, mz, F.nx, F.nz) }; });
+      return { F, L: F.L, libre: despejado(mx, mz, -F.nx, -F.nz) }; });
     const porLargoLibre = bordes.filter(e => e.libre).sort((x, y) => y.L - x.L);
     const Ff = (porLargoLibre[0] || bordes.slice().sort((x, y) => y.L - x.L)[0]).F; // el más largo que de verdad se vea; si ninguno, el más largo nomás
     const Fl = porLargoLibre.slice(1).find(e => Math.abs(e.F.ux * Ff.ux + e.F.uz * Ff.uz) <= 0.5); // 2do borde, de verdad despejado y no paralelo al frente
     const panel = (F, url, tapaHasta) => { // tapaHasta: 1 = toda la altura del polígono (frente, incluye la torre); <1 = solo hasta ahí (nave, sin torre)
       const w = Math.max(5, Math.min(F.L, 36)), g = grupoLocal(F, base), ph = new THREE.MeshStandardMaterial({ color: "#e4dcc2", roughness: 0.85 });
-      const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, 0.08); me.castShadow = true; g.add(me);
+      // grupoLocal() gira el grupo con F.ry, que (mismo cálculo que F.nx/F.nz) mira hacia el CENTROIDE: la cara +Z de
+      // un PlaneGeometry sin rotar queda mirando para ADENTRO del edificio. Por eso z=-0.08 (no +0.08: eso lo hundía
+      // dentro del muro, detrás de la fachada genérica) y me.rotation.y=PI para que la foto quede mirando a la calle.
+      const geo0 = new THREE.PlaneGeometry(w, w * 0.9); const me = new THREE.Mesh(geo0, ph); me.position.set(F.L / 2, w * 0.9 / 2, -0.08); me.rotation.y = Math.PI; me.castShadow = true; g.add(me);
       FACHADAS.deFoto(url, { relieve: 2.2, anchoReal: w }).then((mat) => { me.material = mat;
         const hr = Math.min(Hmax, w / (mat.userData.aspecto || 0.82)) * tapaHasta; me.geometry.dispose(); me.geometry = new THREE.PlaneGeometry(w, hr); me.position.y = hr / 2; });
     };
