@@ -14,6 +14,7 @@
     gomeria: { col: "#ffe14a", g: "🛞", f: "q", t: 7, n: "Gomería" },
     bencina: { col: "#3ad16a", g: "⛽", f: "c", t: 6, n: "Bencinera" },
     noche: { col: "#ff2f8e", g: "🍸", f: "r", t: 7, n: "Local nocturno" },
+    mural: { col: "#e2a93b", g: "🎨", f: "q", t: 6, n: "Mural" },
     ropa: { col: "#ff6ab0", g: "👕", f: "c", t: 6, n: "Tienda de ropa" },
   };
   const IMPORTANTE = new Set(["control", "casino", "plaza", "mercado"]);
@@ -26,6 +27,7 @@
     for (const p of pois) if ((p.c === "tienda" && !/Mercado/i.test(p.n)) || p.c === "mall") L.push({ cat: "ropa", x: p.x, y: p.y, n: p.n });
     const dr = (window.MARCADORES || []).find(m => /CASINO/i.test(m.txt || "")) || PO(/Casino Dreams/); if (dr) L.push({ cat: "casino", x: dr.x, y: dr.z ?? dr.y, n: "Casino y Hotel Dreams" });
     for (const q of (window.NOCHE && NOCHE.lista) || []) L.push({ cat: "noche", x: q.x, y: q.y, n: q.n + " (22:00 a 05:00)" });
+    for (const q of (window.ARTE && ARTE.murales) || []) L.push({ cat: "mural", x: q.x, y: q.y, n: ARTE.vistos.has(q.id) ? "Mural: " + q.n : "Mural sin descubrir" });
     L.push({ cat: "plaza", x: 0, y: 0, n: "Plaza Muñoz Gamero" });
     const me = window.__mercado ? { x: __mercado.x ?? __mercado.cx, y: __mercado.z ?? __mercado.cz } : null, mp = PO(/Mercado Municipal/);
     if (me && me.x != null) L.push({ cat: "mercado", x: me.x, y: me.y, n: "Mercado Municipal" }); else if (mp) L.push({ cat: "mercado", x: mp.x, y: mp.y, n: "Mercado Municipal" });

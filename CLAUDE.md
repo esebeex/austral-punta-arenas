@@ -212,3 +212,9 @@ que frena sin que se vea nada ahí. (3) ver el gotcha de `estado: "sentado"` má
 - Adentro de un edificio la ciudad está en pausa: lo que deba seguir vivo va en `I.update` o en `hudAdentro` (game.js).
 - **GOTCHA al medir fps**: revisar `prueba_austral_calidad` antes de comparar. En ALTOS (2) el GTAO baja a la mitad los fps.
 - **GOTCHA**: la gente con `ia:{}` no tiene `recuerdos`.
+
+## Identidad artística (2026-12-17)
+- Paleta y letra: usar `GRABADO.PAL` y `var(--letra)` en todo lo nuevo; nada de Arial Black ni cajas negras planas.
+- `game/grabado.js` (dibujo) y `game/arte.js` (`ARTE`, `FOTO`). `ARTE.forzarAurora = true` muestra la aurora para probar.
+- Con `FOTO.on` el mundo está quieto y `vista3d.js` usa `FOTO.cam`.
+- **GOTCHA**: las casas de menos de 260 m² no se dibujan con `b.h`, sino con los pisos del estilo del barrio.

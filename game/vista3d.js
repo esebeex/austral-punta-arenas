@@ -1038,24 +1038,50 @@ function texLuz() { const c = document.createElement("canvas"); c.width = c.heig
 // ------------------------------------------------------------------ cielo, sol/luna, nubes, noche y clima
 const MATS_MURO = [], MATS_LAMP = [], MATS_NIEVE = [], LAMPARAS = [], MATS_CALLE = [];
 let hemi = null, skyU = null, asfMat = null, pozos = null, faroMat = null, faro = null, lluvia = null, nieveP = null;
+// estrellas reales del cielo de Punta Arenas [ascensión recta°, declinación°, brillo]: Cruz del Sur, los punteros (Alfa y Beta Centauri),
+// Canopus, Achernar, Sirio, Antares, Orión y las Tres Marías. Giran con la hora alrededor del polo sur celeste.
+const ASTROS = [[186.65, -63.1, 1.25], [191.93, -59.69, 1.1], [187.79, -57.11, 1.05], [183.79, -58.75, 0.75], [185.34, -60.4, 0.4], [219.9, -60.83, 1.35], [210.96, -60.37, 1.15], [95.99, -52.7, 1.4], [24.43, -57.24, 1.1], [101.29, -16.72, 1.5], [247.35, -26.43, 1.0], [78.63, -8.2, 1.1], [88.79, 7.41, 1.0], [83.0, -0.3, 0.7], [84.05, -1.2, 0.75], [85.19, -1.94, 0.7]];
 function buildCielo() {
   skyU = { top: { value: COL("#3f74bd") }, hor: { value: COL("#bcd0e4") }, discoDir: { value: new THREE.Vector3(0, 1, 0) }, discoCol: { value: COL("#fff3dc") },
     noche: { value: 0 }, ruido: { value: texRuido() }, cobertura: { value: 0.25 }, despl: { value: new THREE.Vector2() },
-    nubeLuz: { value: COL("#ffffff") }, nubeSombra: { value: COL("#77808a") } };
+    nubeLuz: { value: COL("#ffffff") }, nubeSombra: { value: COL("#77808a") },
+    uE: { value: new THREE.Matrix3() }, uT: { value: 0 }, aurora: { value: 0 }, atard: { value: 0 }, lent: { value: 0 }, solDir: { value: new THREE.Vector3(1, 0, 0) },
+    astros: { value: ASTROS.map(([ra, de, m]) => { const a = ra * Math.PI / 180, d = de * Math.PI / 180; return new THREE.Vector4(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d), m); }) } };
   const mat = new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: "varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec3 vDir; uniform vec3 top, hor, discoDir, discoCol, nubeLuz, nubeSombra; uniform float noche, cobertura; uniform sampler2D ruido; uniform vec2 despl;
+    fragmentShader: `varying vec3 vDir; uniform vec3 top, hor, discoDir, discoCol, nubeLuz, nubeSombra; uniform float noche, cobertura, uT, aurora, atard, lent; uniform vec3 solDir; uniform mat3 uE; uniform vec4 astros[16]; uniform sampler2D ruido; uniform vec2 despl;
       void main(){ vec3 d = normalize(vDir); float h = max(d.y, 0.0);
         vec3 col = mix(hor, top, pow(h, 0.45));
         float sd = max(dot(d, discoDir), 0.0);
         col += discoCol * (pow(sd, 900.0) * 5.0 + pow(sd, 14.0) * 0.22);
-        if (noche > 0.02) { vec3 c = floor(d * 190.0); float r = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-          col += vec3(step(0.9968, r)) * noche * smoothstep(0.02, 0.25, d.y) * (0.5 + 0.5 * fract(r * 91.7)); }
+        // atardecer largo: rosado hacia el sol, violeta arriba y al lado contrario
+        float lado = dot(normalize(d.xz + 1e-5), normalize(solDir.xz + 1e-5)) * 0.5 + 0.5;
+        col = mix(col, mix(vec3(0.42, 0.22, 0.46), vec3(1.0, 0.42, 0.3), lado), atard * exp(-h * 4.5) * (0.28 + 0.4 * lado));
+        col = mix(col, vec3(0.2, 0.15, 0.4), atard * smoothstep(0.1, 0.6, h) * 0.5);
+        if (noche > 0.02) { vec3 e = d * uE; float vis = smoothstep(0.4, 0.95, noche) * smoothstep(0.0, 0.2, d.y);
+          float bv = dot(e, vec3(-0.8677, -0.1981, 0.4560)), centro = dot(e, vec3(-0.055, -0.8734, -0.4838)) * 0.5 + 0.5; // Vía Láctea
+          vec3 pe = e * e; float tx = texture2D(ruido, e.yz * 1.1).r * pe.x + texture2D(ruido, e.zx * 1.1 + 0.3).r * pe.y + texture2D(ruido, e.xy * 1.1 + 0.6).r * pe.z; tx = tx * 0.65 + 0.35 * (texture2D(ruido, e.yz * 3.7).r * pe.x + texture2D(ruido, e.zx * 3.7).r * pe.y + texture2D(ruido, e.xy * 3.7).r * pe.z); float banda = exp(-bv * bv * (26.0 - 14.0 * centro));
+          float hueco = smoothstep(0.52, 0.4, tx) * exp(-bv * bv * 160.0);
+          col += vis * banda * (0.35 + centro) * mix(vec3(0.05, 0.07, 0.13), vec3(0.17, 0.12, 0.12), centro * smoothstep(0.4, 0.75, tx)) * (0.3 + tx) * (1.0 - 0.75 * hueco);
+          for (int k = 0; k < 2; k++) { float esc = k == 0 ? 85.0 : 150.0; vec3 q = e * esc, c = floor(q); vec3 r3 = fract(sin(vec3(dot(c, vec3(12.98, 78.23, 37.71)), dot(c, vec3(39.34, 11.13, 83.15)), dot(c, vec3(73.15, 52.23, 9.15)))) * 43758.5453);
+            float br = fract(r3.x * 91.7 + r3.y * 17.3), hay = step(k == 0 ? 0.935 : 0.9 - 0.16 * banda, fract(r3.z * 57.1 + r3.x * 7.7)), rd = length(q - c - 0.25 - r3 * 0.5);
+            float tit = 0.82 + 0.18 * sin(uT * (2.0 + br * 4.0) + br * 40.0); col += vis * hay * tit * (0.25 + br * br * 1.5) * smoothstep(0.24, 0.02, rd) * mix(vec3(0.7, 0.82, 1.0), vec3(1.0, 0.86, 0.68), r3.y) * (k == 0 ? 1.5 : 0.8); }
+          for (int k = 0; k < 16; k++) { float dd = length(e - astros[k].xyz), m = astros[k].w; col += vis * m * (smoothstep(0.0034 * m, 0.0008, dd) * 3.2 + exp(-dd * 190.0) * 0.4) * vec3(0.88, 0.94, 1.0); }
+          if (aurora > 0.01 && d.z > -0.1) { float az = atan(d.x, d.z), au = 0.0; vec3 ac = vec3(0.0); // cortinas hacia el sur
+            for (int k = 0; k < 3; k++) { float fk = float(k), y0 = 0.1 + fk * 0.075 + 0.05 * sin(az * (2.0 + fk) + uT * 0.05 + fk * 2.0) + 0.02 * sin(az * 7.0 - uT * 0.11), dy = d.y - y0;
+              float ray = 0.35 + 0.65 * texture2D(ruido, vec2(az * 0.9 + fk * 0.37 + uT * 0.004, uT * 0.006 + fk * 0.2)).r * (0.6 + 0.6 * texture2D(ruido, vec2(az * 5.0 - uT * 0.01, 0.3 * fk)).r);
+              float f = smoothstep(-0.012, 0.02, dy) * exp(-max(dy, 0.0) * 6.5) * ray; ac += f * mix(vec3(0.12, 0.95, 0.5), vec3(0.85, 0.2, 0.62), smoothstep(0.03, 0.26, dy)); }
+            col += ac * aurora * noche * smoothstep(-0.1, 0.5, d.z) * 0.62; } }
         if (d.y > 0.0) { vec2 uv = d.xz / (d.y + 0.12) * 0.32 + despl;
           float n = texture2D(ruido, uv).r * 0.65 + texture2D(ruido, uv * 2.7 + despl * 1.7).r * 0.35;
           float c = smoothstep(1.0 - cobertura - 0.22, 1.0 - cobertura + 0.18, n) * smoothstep(0.0, 0.1, d.y);
           vec3 nc = mix(nubeLuz, nubeSombra, smoothstep(0.5, 0.95, n) * 0.85);
-          col = mix(col, nc, c * 0.94); }
+          col = mix(col, nc, c * 0.94);
+          if (lent > 0.02) for (int k = 0; k < 4; k++) { float fk = float(k); // nubes lenticulares: platos apilados por el viento de la cordillera
+            vec2 cL = vec2(2.2 + fk * 1.25 + 0.05 * sin(uT * 0.01 + fk), 0.23 + 0.07 * sin(fk * 2.4)); float az = atan(d.x, d.z), da = mod(az - cL.x + 3.14159, 6.28318) - 3.14159;
+            for (int j = 0; j < 3; j++) { float fj = float(j), an = 0.34 - fj * 0.085 + 0.05 * sin(fk * 5.0), xx = (da + 0.06 * sin(fj * 2.3 + fk * 1.7)) / an, yy = d.y - cL.y - fj * 0.027, al = 0.021 * sqrt(max(0.0, 1.0 - xx * xx));
+              float m = (1.0 - smoothstep(0.72, 1.0, abs(xx))) * smoothstep(-al * 0.45 - 0.004, -al * 0.2, yy) * (1.0 - smoothstep(al * 0.55, al + 0.006, yy)), vet = texture2D(ruido, vec2(az * 1.2, yy * 16.0 + fj)).r;
+              col = mix(col, mix(nubeSombra, nubeLuz, smoothstep(-al * 0.4, al, yy) * 0.8 + 0.2 * vet), m * lent * (0.62 + 0.25 * vet)); } } }
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -1101,6 +1127,9 @@ function updateAmbiente(dt) {
   else { skyU.discoDir.value.set(-sx, -sy, -sz); skyU.discoCol.value.setRGB(0.75, 0.8, 1).multiplyScalar(0.7 * (1 - nub)); }
   skyU.noche.value = noche * (1 - nub);
   skyU.cobertura.value = nub;
+  { const th = (C.hora * 15 - 158) * Math.PI / 180, la = -53.16 * Math.PI / 180, cT = Math.cos(th), sT = Math.sin(th), cL = Math.cos(la), sL = Math.sin(la); // tiempo sidéreo: en la noche la Cruz del Sur queda alta
+    skyU.uE.value.set(-sT, cT, 0, cL * cT, cL * sT, sL, sL * cT, sL * sT, -cL); skyU.uT.value = ambT; skyU.solDir.value.set(sx, sy, sz); skyU.atard.value = atard * sst(-0.28, -0.02, sy);
+    skyU.aurora.value = window.ARTE ? ARTE.aurora * (1 - nub * 0.8) : 0; skyU.lent.value = (1 - sst(0.35, 0.7, nub)) * sst(0.05, 0.5, dia); }
   const w = window.wind || VIENTO0;
   skyU.despl.value.x += Math.cos(w.a) * w.s * dt * 0.00035; skyU.despl.value.y += Math.sin(w.a) * w.s * dt * 0.00035;
   const luzN = (0.1 + 0.9 * dia) * (1 - 0.3 * C.lluvia);
@@ -1123,6 +1152,8 @@ function updateAmbiente(dt) {
   hemi.intensity = 0.42 + 0.9 * dia * (1 - 0.3 * nub); // de noche queda un relleno azulado de luna/ciudad: no negro absoluto hemi.color.copy(_ca).lerp(PAL.blanco, 0.35);
   renderer.toneMappingExposure = 1.0 + 0.28 * sst(0.2, 0.9, noche) + 0.06 * atard;
   if (post && post.bloom) { const nn = sst(0.2, 0.8, noche); post.bloom.threshold = 2.4 - 1.6 * nn; post.bloom.strength = (0.16 + 0.42 * nn) * (CALIDAD === 2 ? 1 : 0.8); }
+  if (post && post.grade) { const u = post.grade.uniforms, am = C.hora < 12 ? atard : 0, ta = atard - am, lejosN = noche * (1 - atard); // amanecer frío y rosado · tarde ocre con sombra violeta · noche petróleo
+    u.uLuz.value.set(1 + 0.12 * ta + 0.04 * am - 0.04 * lejosN, 1 - 0.015 * ta - 0.01 * am, 1 - 0.13 * ta + 0.04 * am + 0.05 * lejosN); u.uSom.value.set(0.012 * ta + 0.007 * am, 0.002 * am + 0.003 * lejosN, 0.02 * ta + 0.013 * am + 0.007 * lejosN); u.uSat.value = 0.94 + 0.14 * atard + 0.04 * lejosN; u.uFrio.value = 1 - 0.7 * ta; }
   scene.fog.color.copy(_ca); scene.fog.density = 0.00014 + 0.00006 * nub + 0.0007 * C.lluvia + 0.0011 * C.nieve;
   scene.environmentIntensity = 0.1 + 0.9 * dia * (1 - 0.3 * nub);
   // luces de la ciudad
@@ -1988,7 +2019,7 @@ function updatePolvo() {
 }
 // ------------------------------------------------------------------ vida ambiental: gaviotas, humo de chimeneas, perros
 const VIENTO0 = { a: 0, s: 8 }, chimTmp = [];
-let hojas = null, gaviotas = null, humoCh = null, vidaT = 0, chim = [], chimRef = [1e9, 1e9], costaCerca = 0, costaT = 0;
+let gaviotas = null, humoCh = null, vidaT = 0, chim = [], chimRef = [1e9, 1e9], costaCerca = 0, costaT = 0;
 function buildVidaAmbiental() {
   // gaviotas: dos alas en V que aletean, planeando en círculos
   const gg = new THREE.BufferGeometry();
@@ -2002,18 +2033,13 @@ function buildVidaAmbiental() {
   gr.addColorStop(0, "rgba(235,235,235,.9)"); gr.addColorStop(1, "rgba(235,235,235,0)"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   humoCh = new THREE.Points(hg, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(cv), size: 2.6, transparent: true, opacity: 0.32, depthWrite: false, color: "#d9d9d9" }));
   humoCh.frustumCulled = false; scene.add(humoCh);
-  // hojas y papeles que el viento arrastra a ras de suelo
-  const NH = 160, lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NH * 3), 3));
-  hojas = new THREE.Points(lg, new THREE.PointsMaterial({ color: "#a8894a", size: 0.22, transparent: true, opacity: 0.9, depthWrite: false }));
-  hojas.userData.g = Array.from({ length: NH }, () => [(Math.random() - 0.5) * 80, Math.random(), (Math.random() - 0.5) * 80, Math.random() * 6]);
-  hojas.frustumCulled = false; scene.add(hojas);
 }
 function updateVidaAmbiental(dt) {
   if (!gaviotas) return;
   vidaT += dt;
   const cam = camera.position, w = window.wind || VIENTO0, m4 = _m4, q = _q, e = _e3, p = _p3, sc = _s3;
   costaT -= dt; if (costaT <= 0) { costaT = 3; let c = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (window.inSea(cam.x + Math.cos(a) * 350, cam.z + Math.sin(a) * 350)) c++; } costaCerca = c; }
-  const nG = costaCerca > 0 ? 40 : 7;
+  const nG = costaCerca > 0 ? 40 : 7; gaviotas.material.color.setScalar(0.95 - 0.85 * (window.CLIMA ? CLIMA.noche : 0));
   gaviotas.userData.g.forEach((b, i) => { b.a += b.v * dt;
     const x = cam.x + b.ox + Math.cos(b.a) * b.r, z = cam.z + b.oz + Math.sin(b.a) * b.r, y = H(cam.x, cam.z) + b.h + Math.sin(vidaT * 0.5 + i) * 2;
     const flap = 1 + Math.sin(vidaT * 6 + i * 1.7) * 0.45; e.set(0, -b.a - (b.v > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.PI, 0); q.setFromEuler(e);
@@ -2028,11 +2054,7 @@ function updateVidaAmbiental(dt) {
     const t = ((vidaT * 0.22 + (k % per) / per + (k / per | 0) * 0.37) % 1);
     a[k * 3] = c[0] + wx * t * 5 + Math.sin(k + vidaT) * 0.3 * t; a[k * 3 + 1] = c[1] + t * 4.5 * (1 - Math.min(0.8, w.s / 40)); a[k * 3 + 2] = c[2] + wz * t * 5; }
   humoCh.geometry.attributes.position.needsUpdate = true;
-  { const ha = hojas.geometry.attributes.position.array, f = Math.max(0, (w.s - 6) / 14), vx = Math.cos(w.a) * w.s * 0.6, vz = Math.sin(w.a) * w.s * 0.6;
-    hojas.userData.g.forEach((h, i) => { h[0] += vx * dt * (0.5 + (i % 5) * 0.2); h[2] += vz * dt * (0.5 + (i % 5) * 0.2);
-      if (Math.abs(h[0]) > 40) h[0] = -Math.sign(h[0]) * 39; if (Math.abs(h[2]) > 40) h[2] = -Math.sign(h[2]) * 39;
-      const x = cam.x + h[0], z = cam.z + h[2]; ha[i * 3] = x; ha[i * 3 + 2] = z; ha[i * 3 + 1] = H(x, z) + 0.15 + Math.abs(Math.sin(vidaT * 3 + h[3])) * (0.2 + f * 1.4) * h[1]; });
-    hojas.geometry.attributes.position.needsUpdate = true; hojas.material.opacity = Math.min(0.9, 0.25 + f); }
+  if (window.ARTE3D_FRAME) { try { window.ARTE3D_FRAME(dt, camera); } catch (e) {} } // hojas, papeles, ráfagas y murales (arte.js)
   humoCh.material.opacity = 0.3 * (0.35 + 0.65 * (window.CLIMA ? CLIMA.dia : 1)) + 0.05;
 }
 function makePerro(col) { // quiltro: cuerpo, cabeza, orejas, cola y cuatro patas que trotan
@@ -2822,14 +2844,15 @@ async function prepararPost() {
   { const r0 = ao.render.bind(ao); ao.render = (...a) => { // el GTAO dibuja normales sin recorte alfa: las tarjetas de hojas saldrían como cuadrados grises
       const ocultos = []; for (const m of bChunks) if (m.userData.sinAO && m.visible) { m.visible = false; ocultos.push(m); } try { r0(...a); } finally { for (const m of ocultos) m.visible = true; } }; }
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.3, 0.45, 2.4); composer.addPass(bloom); // solo luces intensas (umbral en HDR)
-  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uFrio: { value: 1 }, uSat: { value: 0.9 }, uCont: { value: 1.06 }, uVin: { value: 0.32 }, uE: { value: 0 }, uTE: { value: 0 } },
+  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uFrio: { value: 1 }, uSat: { value: 0.9 }, uCont: { value: 1.06 }, uVin: { value: 0.32 }, uE: { value: 0 }, uTE: { value: 0 }, uLuz: { value: new THREE.Vector3(1, 1, 1) }, uSom: { value: new THREE.Vector3(0, 0, 0) } },
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uFrio, uSat, uCont, uVin, uE, uTE; varying vec2 vUv; ${window.CURADO.GLSL}
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uLuz, uSom; uniform float uFrio, uSat, uCont, uVin, uE, uTE; varying vec2 vUv; ${window.CURADO.GLSL}
       void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = max(c.rgb, 0.0); if (uE > 0.004) col = max(ebrio(tDiffuse, vUv, uE, uTE), 0.0);
         float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(l), col, uSat);                                   // un poco menos saturado: luz austral
         col *= mix(vec3(1.0), vec3(0.94, 0.985, 1.06), uFrio);            // tono frío
         col *= pow(max(l, 1e-4), uCont - 1.0); // contraste suave
+        { float lz = smoothstep(0.02, 0.5, l); col *= mix(vec3(1.0), uLuz, lz); col += uSom * (1.0 - lz) * (0.35 + l * 4.0); } // color según la hora: luces y sombras por separado
         float d = distance(vUv, vec2(0.5)); col *= 1.0 - uVin * smoothstep(0.3, 0.85, d);  // viñeta
         gl_FragColor = vec4(col, c.a); }` });
   composer.addPass(grade); composer.addPass(new OutputPass());
@@ -3019,7 +3042,8 @@ function render(dt) {
   const fx = Math.cos(yaw), fz = Math.sin(yaw);
   // plano cercano según la cámara: más lejos = más precisión de profundidad (evita que el piso parpadee a distancia)
   { const nr = view === 1 ? (player.car ? 1.2 : 0.6) : player.car && A3.AUTOS[player.car.tipo] ? 0.12 : 0.3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
-  if (window.TALLER_CAM && player.car) { // taller: cámara que gira alrededor del auto
+  if (window.FOTO && FOTO.on) { const c = FOTO.cam, cp = Math.cos(c.pitch); camera.position.set(c.x, c.y, c.z); camera.lookAt(c.x + Math.cos(c.yaw) * cp, c.y + Math.sin(c.pitch), c.z + Math.sin(c.yaw) * cp); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
+  } else if (window.TALLER_CAM && player.car) { // taller: cámara que gira alrededor del auto
     const TC = window.TALLER_CAM, c = player.car, a = c.a + TC.ang, gh = H(c.x, c.y);
     camPos.set(c.x + Math.cos(a) * TC.dist, gh + TC.h, c.y + Math.sin(a) * TC.dist); camera.position.copy(camPos);
     camLook.set(c.x, gh + 0.8, c.y); camera.lookAt(camLook);
@@ -3055,7 +3079,7 @@ function render(dt) {
   // carteles cercanos
   for (const s of labels) {
     const d = Math.hypot(s.position.x - f.x, s.position.z - f.y);
-    s.visible = d < 350 && d > 8;
+    s.visible = d < 350 && d > 8 && !(window.FOTO && FOTO.on); // en las fotos no salen los carteles
   }
   updateMar(dt);
   skyDome.position.copy(camera.position);

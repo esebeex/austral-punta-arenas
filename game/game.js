@@ -1107,7 +1107,7 @@ function drawMini(px, py, pa) {
   mctx.save(); mctx.translate(R, R); mctx.rotate(pa);
   mctx.beginPath(); mctx.moveTo(8, 0); mctx.lineTo(-5, -5); mctx.lineTo(-2, 0); mctx.lineTo(-5, 5); mctx.closePath();
   mctx.fillStyle = "#fff"; mctx.fill(); mctx.strokeStyle = "#000"; mctx.stroke(); mctx.restore();
-  mctx.fillStyle = "#fff"; mctx.font = "bold 12px Arial"; mctx.fillText("N", R - 4, 14);
+  // los puntos cardinales y el viento van en el aro (arte.js)
   if (window.VIDA) VIDA.mini(px, py);
 }
 
@@ -1179,6 +1179,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (window.CASINO && CASINO.dentro) { CASINO.update(dt); if (window.VISTA3D) VISTA3D.render(dt); hudAdentro(dt); return; } // adentro del casino: la ciudad se pausa
   if (window.INTERIOR && INTERIOR.dentro) { INTERIOR.update(dt); if (window.VISTA3D) VISTA3D.render(dt); hudAdentro(dt); return; } // adentro de un edificio: la ciudad se pausa
+  if (window.FOTO && FOTO.on) { FOTO.update(dt); if (window.VISTA3D) VISTA3D.render(1e-4); return; } // modo foto: el mundo queda quieto
   updateWind(dt); simT += dt;
   updatePlayer(dt);
   const focus = player.car || player;
@@ -1238,7 +1239,7 @@ function frame(now) {
     const bz = currentBarrio(focus.x, focus.y);
     if ((s && s !== lastStreet) || bz !== lastBarrio) {
       if (s) lastStreet = s; lastBarrio = bz;
-      $calle.innerHTML = lastStreet.toUpperCase() + (bz ? `<div style="font-size:16px;color:#fff">${bz}</div>` : "");
+      $calle.innerHTML = lastStreet.toUpperCase() + (bz ? `<div style="font-size:15px;letter-spacing:.6px;color:#e2a93b">${bz}</div>` : "");
     }
   }
   miniT -= dt;
@@ -1265,7 +1266,8 @@ requestAnimationFrame(frame); // vista desde arriba (2D) de fondo, detrás del l
 const TIPS = ["El viento en Punta Arenas puede superar los 100 km/h: cuidado al doblar.", "Mantén F junto a un auto para subirte, o para robarlo si tiene dueño.",
   "Si dejas el auto atravesado en la calle, los conductores se van a enojar.", "C cambia la cámara: desde arriba, en tercera persona o en primera.",
   "De noche hay más curaos al volante: ojo con las luces que vienen cruzadas.", "M abre el mapa con GPS para llegar a tus viajes y trabajos.",
-  "Carabineros revisa la patente en los controles: un auto robado te complica.", "T abre el celular: ahí están los viajes de Ruta Austral."];
+  "Carabineros revisa la patente en los controles: un auto robado te complica.", "T abre el celular: ahí están los viajes de Ruta Austral.",
+  "Hay doce murales repartidos por la ciudad: cada uno cuenta un relato.", "I abre el modo foto: arma tu propia postal de Punta Arenas."];
 const $carga = document.getElementById("carga"), $crTip = document.getElementById("crTip");
 if ($crTip) $crTip.textContent = TIPS[Math.random() * TIPS.length | 0];
 function esperaVista3D(intentos = 0) {

@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <title>Austral — Punta Arenas (prototipo)</title>
 <style>
-  html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:"Arial Black",Impact,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Bahnschrift,"DIN Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff}
+  :root{--letra:Bahnschrift,"DIN Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif}
   canvas#c{display:block;width:100vw;height:100vh}
-  #calle{position:fixed;left:24px;top:18px;font-size:26px;letter-spacing:1px;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;color:#ffd84a;transition:opacity .4s}
-  #hud{position:fixed;left:24px;bottom:18px;font-size:18px;text-shadow:2px 2px 0 #000;line-height:1.4}
-  #hud .v{font-size:40px;color:#9fe07a}
-  #msg{position:fixed;left:50%;top:13%;transform:translateX(-50%);text-align:center;font:900 30px "Arial Black",Arial;letter-spacing:2px;color:#ff4a3a;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none;padding:4px 26px;background:linear-gradient(90deg,transparent,#000a 18%,#000a 82%,transparent);white-space:nowrap}
+  #calle{position:fixed;left:24px;top:18px;font:700 25px/1.1 var(--letra);letter-spacing:1.5px;color:#f4e9d2;transition:opacity .4s;padding:8px 46px 9px 16px;background:linear-gradient(90deg,#0d1b2ae0,#123a4a99 60%,transparent);border-left:5px solid;border-image:linear-gradient(#e2a93b,#f08a7a,#1f6f82) 1;text-shadow:0 1px 3px #000a}
+  #calle:empty{display:none}
+  #hud{position:fixed;left:24px;bottom:52px;font:600 17px/1.38 var(--letra);letter-spacing:.4px;text-shadow:0 1px 3px #000,0 0 8px #000a}
+  #hud .v{font-size:46px;line-height:1;color:#f4e9d2}
+  #msg{position:fixed;left:50%;top:13%;transform:translateX(-50%);text-align:center;font:700 32px var(--letra);letter-spacing:4px;color:#ff4a3a;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none;padding:4px 26px;background:linear-gradient(90deg,transparent,#000a 18%,#000a 82%,transparent);white-space:nowrap}
   #tinte{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0}
-  #mini{position:fixed;right:18px;top:18px;width:220px;height:220px;border:3px solid #000;border-radius:50%;box-shadow:0 0 0 2px #ffd84a}
+  #mini{position:fixed;right:18px;top:18px;width:220px;height:220px;border:3px solid #0d1b2a;border-radius:50%;box-shadow:0 6px 24px #0008}
   #ayuda{position:fixed;right:18px;bottom:18px;font:13px/1.5 Consolas,monospace;background:#000a;padding:10px 14px;border-left:3px solid #ffd84a}
-  #sub{position:fixed;left:50%;bottom:150px;z-index:4;transform:translateX(-50%);max-width:70vw;text-align:center;font:bold 24px Arial,sans-serif;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
+  #sub{position:fixed;left:50%;bottom:150px;z-index:4;transform:translateX(-50%);max-width:70vw;text-align:center;font:600 24px var(--letra);letter-spacing:.3px;color:#fff;text-shadow:0 2px 4px #000,0 0 10px #000,1px 1px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none}
   #sub .az{color:#6ec3ff} #sub .am{color:#ffd84a}
   #cel{position:fixed;right:24px;bottom:110px;width:250px;min-height:330px;background:#0d0f12;border:3px solid #333;border-radius:28px;padding:30px 14px 16px;font:14px/1.4 Arial,sans-serif;display:none;box-shadow:0 10px 30px #000a}
   #cel .app{font:bold 16px Arial Black,Arial;color:#ffd84a;letter-spacing:1px} #cel .app span{font:11px Arial;color:#888}
@@ -21,19 +23,23 @@
   #cel .card{background:#1b1f26;border-radius:12px;padding:12px;color:#eee} #cel .card.nuevo{border:2px solid #4ab0ff}
   #cel .pie{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#666;font-size:11px}
   #carga{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-    background:radial-gradient(ellipse at center, rgba(10,14,20,.55) 0%, rgba(6,8,11,.9) 72%);transition:opacity .6s ease}
+    background:#0d1b2a;isolation:isolate;transition:opacity .6s ease}
   #carga.fuera{opacity:0;pointer-events:none}
   #carga .cr-radar{position:relative;width:168px;height:168px;border-radius:50%;border:2px solid rgba(255,216,74,.35);box-shadow:0 0 30px rgba(255,216,74,.08) inset}
   #carga .cr-radar::before{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid rgba(255,216,74,.2)}
   #carga .cr-radar::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg, rgba(255,216,74,.6), rgba(255,216,74,0) 30%);animation:cr-spin 2.1s linear infinite}
   #carga .cr-dot{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffd84a;box-shadow:0 0 6px #ffd84a}
   @keyframes cr-spin{to{transform:rotate(360deg)}}
-  #carga .cr-titulo{font:900 52px "Arial Black",Impact,sans-serif;letter-spacing:6px;color:#ffd84a;text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
-  #carga .cr-sub{font:bold 15px Arial,sans-serif;letter-spacing:3px;color:#cfd4da;margin-top:-14px}
+  #carga .cr-titulo{font:700 104px/1 var(--letra);letter-spacing:26px;margin-right:-26px;background:linear-gradient(180deg,#fff7e6 20%,#e2a93b 62%,#f08a7a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b1119) drop-shadow(0 10px 22px #000a)}
+  @keyframes gr-mece{from{transform:translateX(0)}to{transform:translateX(var(--d))}}
+  @keyframes gr-rosa{0%{transform:rotate(-14deg)}40%{transform:rotate(9deg)}70%{transform:rotate(-5deg)}100%{transform:rotate(16deg)}}
+  @keyframes gr-raf{0%{transform:translateX(-30vw) scaleX(.4);opacity:0}30%{opacity:.8}100%{transform:translateX(110vw) scaleX(1.3);opacity:0}}
+  .gr-raf{position:absolute;left:0;width:26vw;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#dff1f2);animation:gr-raf 6s linear infinite}
+  #carga .cr-sub{font:600 18px var(--letra);letter-spacing:9px;margin-right:-9px;color:#f4e9d2;text-shadow:0 2px 6px #000}
   #carga .cr-barra{width:260px;height:4px;background:#2228;border-radius:4px;overflow:hidden}
-  #carga .cr-barra i{display:block;height:100%;width:38%;background:#ffd84a;border-radius:4px;animation:cr-barra 1.3s ease-in-out infinite}
+  #carga .cr-barra i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#1f6f82,#e2a93b,#f08a7a);border-radius:4px;animation:cr-barra 1.3s ease-in-out infinite}
   @keyframes cr-barra{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
-  #carga .cr-tip{max-width:62vw;text-align:center;font:14px/1.4 Arial,sans-serif;color:#aab0bb;min-height:18px}
+  #carga .cr-tip{max-width:62vw;text-align:center;font:600 17px/1.4 var(--letra);color:#f4e9d2;min-height:18px;background:#0d1b2aaa;padding:8px 20px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -48,7 +54,7 @@
 <div id="ayuda">
 <b>A PIE</b> WASD / flechas · <b>ESPACIO</b> saltar · <b>E</b> comprar en kiosco · <b>F</b> subir/robar auto<br>
 <b>AUTO</b> W acelerar · S frenar/reversa · A/D doblar · carro bomba: <b>Q</b> sirena, <b>R</b> agua<br>
-ESPACIO freno de mano · <b>F</b> bajarse<br><b>C</b> cámara (arriba / 3ª / 1ª persona) · <b>M</b> mapa con zoom y GPS · <b>V</b> Street View real · <b>H</b> ocultar<br><b>T</b> celular (viajes Ruta Austral) · <b>Y</b>/<b>N</b> aceptar/rechazar<br><b>Clic izquierdo</b> pegar · <b>Clic derecho</b> interactuar con gente · <b>B</b> bocina · <b>U</b> taparse la cara · <b>Tab</b> objetos · <b>K</b> silenciar<br><b>L</b> adelantar la hora · <b>P</b> cambiar el clima · <b>O</b> modo editor
+ESPACIO freno de mano · <b>F</b> bajarse<br><b>C</b> cámara (arriba / 3ª / 1ª persona) · <b>M</b> mapa con zoom y GPS · <b>V</b> Street View real · <b>H</b> ocultar<br><b>T</b> celular (viajes Ruta Austral) · <b>Y</b>/<b>N</b> aceptar/rechazar<br><b>Clic izquierdo</b> pegar · <b>Clic derecho</b> interactuar con gente · <b>B</b> bocina · <b>U</b> taparse la cara · <b>Tab</b> objetos · <b>K</b> silenciar<br><b>L</b> adelantar la hora · <b>P</b> cambiar el clima · <b>O</b> modo editor · <b>I</b> modo foto
 </div>
 <div id="carga">
   <div class="cr-radar"><span class="cr-dot" style="top:30%;left:62%"></span><span class="cr-dot" style="top:70%;left:38%"></span><span class="cr-dot" style="top:50%;left:50%"></span></div>
@@ -60,6 +66,7 @@ ESPACIO freno de mano · <b>F</b> bajarse<br><b>C</b> cámara (arriba / 3ª / 1�
 <script>/* mientras escribes en un cuadro de texto (charla con IA), las teclas no mueven al personaje ni abren menús */
 addEventListener("keydown", e => { if (window.ESCRIBIENDO && e.target && e.target.tagName === "INPUT") { if (window.__teclaTexto) window.__teclaTexto(e); e.stopImmediatePropagation(); } }, true);
 addEventListener("keyup", e => { if (window.ESCRIBIENDO && e.target && e.target.tagName === "INPUT") e.stopImmediatePropagation(); }, true);</script>
+<script src="grabado.js"></script>
 <script src="map.js"></script>
 <script src="caminos_ripio.js"></script>
 <script src="lejano.js"></script>
@@ -97,6 +104,7 @@ addEventListener("keyup", e => { if (window.ESCRIBIENDO && e.target && e.target.
 <script src="curado.js"></script>
 <script src="adentro.js"></script>
 <script src="noche.js"></script>
+<script src="arte.js"></script>
 <script src="bencineras.js"></script>
 <script src="tele.js"></script>
 <script src="dreams.js"></script>

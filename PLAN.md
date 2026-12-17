@@ -1132,3 +1132,13 @@ Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (
 4. Arreglos de paso: puerta de iglesias en `interiores.js`; `ia.js` se caía con `ia:{}`; el HUD quedaba congelado adentro.
 5. Personas (`personajes.js`): cuerpo liviano a más de 14 m, sin sombra a más de 26 m, no se dibujan fuera de cámara.
 6. Pendiente: confirmar LUX y Broadway en Street View; karaoke; subir al altillo de Club K (hoy es solo visual).
+
+## Identidad artística "Grabado del viento" (2026-12-17)
+1. `grabado.js`: dibujante por código (paleta, achurado, 12 motivos, láminas de barrio, portada animada). Sin imágenes ajenas.
+2. `arte.js`: 12 murales con relato y pago ($8.000 cada uno, $250.000 el último), lámina al entrar a un barrio, brújula del viento
+   en el minimapa, modo foto (I), música de ambiente generada, hojas y ráfagas dibujadas.
+3. Cielo (`buildCielo`): estrellas reales (Cruz del Sur, punteros, Canopus, Orión) que giran con la hora, Vía Láctea, aurora
+   (20 % de las noches despejadas, 00 a 04 h), nubes lenticulares, atardecer rosado y violeta. Color por hora en `uLuz`/`uSom`.
+4. HUD y portada con letra Bahnschrift (`--letra`) y paleta propia.
+5. Medido a 1920x945 en la Plaza y Club K: 55 a 60 fps sin oclusión ambiental, 32 a 33 en ALTOS (el GTAO ya era así de caro).
+6. Pendiente: pasar a la letra y paleta nuevas los menús viejos (celular, tiendas, mapa grande); probar todo con mando.
