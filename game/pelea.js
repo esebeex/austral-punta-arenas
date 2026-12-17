@@ -18,6 +18,7 @@
   document.body.append($v, $r, $rojo);
   const pinta = () => { const b = $v.firstChild; b.style.width = P.vida + "%"; b.style.background = P.vida > 50 ? "#6fd36a" : P.vida > 25 ? "#e6c03a" : "#e0483a"; $v.style.display = player.car ? "none" : "block"; };
 
+  P.pinta = pinta;
   function vidaDe(p) { if (p.hp === undefined) p.hp = p.ropa && p.ropa.flaite ? 120 : 100; return p.hp; }
   // lo llama combate.js cuando un golpe tuyo alcanza a una persona. w = arma (ARMAS.DEF)
   P.golpear = (p, w) => {

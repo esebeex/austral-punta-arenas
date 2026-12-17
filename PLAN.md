@@ -1122,3 +1122,13 @@ Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (
    `game/gente.js` (arquetipos `reo`/`gendarme`), `game/pelea.js` (una línea: `FUERZA_EXTRA` en el daño base),
    `game/vida.js` (una línea: excluir `CARCEL.dentro` del listener de `KeyE` genérico) — `game/index.html` y
    `game/arrestoUI.js` no se tocaron (el `<script>` de `carcel.js` ya estaba agregado por el encargo).
+
+## Vida nocturna (2026-12-17)
+1. Cinco locales entrables de 22:00 a 05:00 (Dejavu, LUX, Club K, Muchacha, Broadway): fachada con neón, fila, guardia,
+   entrada pagada, barra, pista, DJ o banda y música procedural propia por local. Ubicaciones en `investigacion/11_vida_nocturna.md`.
+2. Los tragos curan: medidor, visión doble, paso chueco, auto que se va solo, alcotest en los controles; a 100 se apaga la
+   tele y despiertas en la Plaza a las 08:30 con caña. Agua y comida bajan el nivel.
+3. Se puede pegar adentro de cualquier interior. En un local el guardia persigue, agarra (F para soltarse), bota a la calle y veta 3 h.
+4. Arreglos de paso: puerta de iglesias en `interiores.js`; `ia.js` se caía con `ia:{}`; el HUD quedaba congelado adentro.
+5. Personas (`personajes.js`): cuerpo liviano a más de 14 m, sin sombra a más de 26 m, no se dibujan fuera de cámara.
+6. Pendiente: confirmar LUX y Broadway en Street View; karaoke; subir al altillo de Club K (hoy es solo visual).

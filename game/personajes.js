@@ -18,8 +18,19 @@ export function cargarPersonas(THREE) {
     for (const c of a.animations) clips[c.name] = c;
     // geometrías y materiales del modelo base son compartidos por todos los clones: que liberar() de vista3d no los borre
     for (const k in cuerpos) cuerpos[k].traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.geometry.userData.comp = true; for (const mt of [].concat(o.material)) { mt.userData.comp = true; if (mt.map) mt.map.userData.comp = true; } } });
+    for (const k in cuerpos) cuerpos[k].traverse(o => { if (o.isMesh && o.geometry.attributes.position.count > 3000) o.geometry.userData.lejos = cuerpoLiviano(o.geometry); });
     listo = true; return true;
   });
+}
+
+// Cuerpo liviano para verlo de lejos: los MISMOS vértices (piel, huesos y ropa no cambian) con un índice reducido:
+// los vértices que caen en una misma celda (2,5 cm en la cabeza, 5 cm en el resto) se juntan en uno y se botan los triángulos nulos.
+function cuerpoLiviano(g) {
+  const p = g.attributes.position, idx = g.index.array, rep = new Map(), a = new Uint32Array(p.count), out = [];
+  g.computeBoundingBox(); const cab = g.boundingBox.max.y - 0.3;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), c = y > cab ? 0.025 : 0.05, k = `${Math.round(x / c)},${Math.round(y / c)},${Math.round(z / c)},${c}`; if (!rep.has(k)) rep.set(k, i); a[i] = rep.get(k); }
+  for (let i = 0; i < idx.length; i += 3) { const u = a[idx[i]], v = a[idx[i + 1]], w = a[idx[i + 2]]; if (u !== v && v !== w && u !== w) out.push(u, v, w); }
+  const l = new T.BufferGeometry(); for (const k in g.attributes) l.setAttribute(k, g.attributes[k]); l.setIndex(out); l.boundingBox = g.boundingBox.clone(); l.userData.comp = true; return l;
 }
 
 // --- material con la ropa pintada por zonas (coordenadas de la pose de referencia, en metros; alto H)
@@ -124,7 +135,7 @@ export function crearPersona(o) {
   raiz.add(cuerpo);
   const mixer = new T.AnimationMixer(cuerpo), acc = {};
   const act = (n) => acc[n] || (clips[n] && (acc[n] = mixer.clipAction(clips[n])));
-  const LOOPS = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", sprint: "Sprint_Loop", talk: "Idle_Talking_Loop", sit: "Sitting_Idle_Loop", drive: "Driving_Loop", push: "Push_Loop", aim: "Pistol_Aim_Neutral" };
+  const LOOPS = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", sprint: "Sprint_Loop", talk: "Idle_Talking_Loop", sit: "Sitting_Idle_Loop", drive: "Driving_Loop", push: "Push_Loop", aim: "Pistol_Aim_Neutral", dance: "Dance_Loop" };
   let actual = null, quiere = "idle", velAnim = 1, golpeando = 0, fase = Math.random() * 10, muriendo = false;
   const ir = (n, fade = 0.25) => { if (n === actual) return; const a = act(LOOPS[n]); if (!a) return; a.reset().play(); a.time = fase % a.getClip().duration; if (actual && act(LOOPS[actual])) act(LOOPS[actual]).crossFadeTo(a, fade, false); actual = n; };
   ir("idle", 0);
@@ -137,17 +148,20 @@ export function crearPersona(o) {
   raiz.userData.herido = () => { if (muriendo || golpeando > 0) return; const a = act(Math.random() < 0.5 ? "Hit_Chest" : "Hit_Head"); if (a) { a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = false; a.weight = 1; a.fadeIn(0.03).play(); golpeando = a.getClip().duration * 0.85; setTimeout(() => a.fadeOut(0.12), golpeando * 1000); } };
   // disparo de Carabineros (Pistol_Shoot), igual de golpe() pero para el arma
   raiz.userData.disparo = () => { if (muriendo || golpeando > 0) return; const a = act("Pistol_Shoot"); if (a) { a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = false; a.weight = 1; a.fadeIn(0.03).play(); golpeando = a.getClip().duration * 0.9; setTimeout(() => a.fadeOut(0.1), golpeando * 1000); } };
-  raiz.userData.estado = (e) => { forzado = e === "sentado" ? "sit" : (e === "charla" || e === "llama" || e === "saluda") ? "talk" : e === "maneja" ? "drive" : e === "forcejeo" ? "push" : e === "apunta" ? "aim" : forzado; };
+  raiz.userData.estado = (e) => { forzado = e === "sentado" ? "sit" : (e === "charla" || e === "llama" || e === "saluda") ? "talk" : e === "maneja" ? "drive" : e === "forcejeo" ? "push" : e === "apunta" ? "aim" : e === "baila" ? "dance" : forzado; };
   // caído/K.O.: anima la caída real (Death01) en vez de rotar el mesh a la fuerza; al pararse, vuelve a idle
   raiz.userData.caido = (on) => { if (on === muriendo) return; muriendo = on; const a = act("Death01"); if (!a) return;
     if (on) { for (const k in acc) if (acc[k] && acc[k] !== a && acc[k].isRunning()) acc[k].fadeOut(0.1);
       a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; a.fadeIn(0.12).play(); forzado = null; actual = null; }
     else { a.fadeOut(0.2); const idle = act(LOOPS.idle); if (idle) { idle.reset(); idle.fadeIn(0.3).play(); } actual = "idle"; forzado = null; } };
   let mano = null; cuerpo.traverse(b => { if (b.isBone && b.name === "hand_r") mano = b; });
+  // nivel de detalle: a más de 14 m, cuerpo liviano y sin ojos; a más de 26 m, sin sombra propia
+  const piezas = []; cuerpo.traverse(m => { if (m.isMesh && m.visible) piezas.push({ m, g: m.geometry, l: m.geometry.userData.lejos || null }); }); let nivel = 0;
+  raiz.userData.detalle = (d) => { const n = d < 14 ? 0 : d < 26 ? 1 : 2; if (n === nivel) return; nivel = n; for (const q of piezas) { if (q.l) q.m.geometry = n ? q.l : q.g; else q.m.visible = !n; q.m.castShadow = n < 2; } };
   raiz.userData.antebrazo = mano; raiz.userData.esQ = true;
   raiz.userData.tick = (dt, cerca) => {
     golpeando -= dt; if (!cerca) return;
-    if (!muriendo) { ir(forzado || quiere); const a = act(LOOPS[actual]); if (a) a.timeScale = velAnim; }
+    if (!muriendo) { ir(forzado || quiere); const a = act(LOOPS[actual]); if (a) a.timeScale = actual === "dance" ? raiz.userData.ritmo || 1 : velAnim; }
     mixer.update(dt); fase += dt;
   };
   raiz.userData.liberar = () => { mat.dispose(); vivos.delete(raiz); mixer.stopAllAction(); };
@@ -156,5 +170,5 @@ export function crearPersona(o) {
 }
 // avanza las animaciones de las personas cercanas a la cámara (las lejanas se quedan quietas: ahorro de CPU)
 export function actualizarPersonas(dt, cam) {
-  for (const r of vivos) { if (!r.parent) { vivos.delete(r); continue; } const d = r.visible ? Math.hypot(r.position.x - cam.x, r.position.z - cam.z) : 1e9; r.userData.tick(dt, d < 90); }
+  for (const r of vivos) { if (!r.parent) { vivos.delete(r); continue; } const d = r.visible ? Math.hypot(r.position.x - cam.x, r.position.z - cam.z) : 1e9; const u = r.userData; if (d > 38 && d < 90) { u.dtA = (u.dtA || 0) + dt; if ((u.nA = (u.nA ?? (Math.random() * 3 | 0)) + 1) % 3) continue; u.tick(u.dtA, true); u.dtA = 0; } else u.tick(dt, d < 90); } // de 38 a 90 m: 1 de cada 3 cuadros
 }

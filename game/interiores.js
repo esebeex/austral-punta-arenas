@@ -54,7 +54,8 @@
     GEN[tipo](plan, R);
     // muros exteriores (cajas finas) con el hueco de la entrada
     const e = 0.15;
-    plan.muros.push([-e, -e, LX + e, 0], [-e, LZ, LX + e, LZ + e], [LX, -e, LX + e, LZ + e], [-e, -e, 0, ez - 0.6], [-e, ez + 0.6, 0, LZ + e]);
+    const pz = plan.entrada.z; // algunos planos (iglesia, locales nocturnos) mueven la puerta
+    plan.muros.push([-e, -e, LX + e, 0], [-e, LZ, LX + e, LZ + e], [LX, -e, LX + e, LZ + e], [-e, -e, 0, pz - 0.6], [-e, pz + 0.6, 0, LZ + e]);
     plan.ext = true;
     return plan;
   }
@@ -291,9 +292,11 @@
   let puertaCerca = null, dueñoT = 0, avisado = false;
   function buscarPuerta() { // muro de un edificio a < 1.4 m, mirándolo
     if (player.car || I.dentro || (window.CASINO && CASINO.dentro)) return null;
+    for (const L of (window.NOCHE && NOCHE.lista) || []) if (Math.hypot(L.x - player.x, L.y - player.y) < 2.8) return { i: L.i, b: L.b, q: [L.x, L.y], n: [L.nx, L.ny] }; // puerta de un local nocturno
     gQuery(bGrid, bSt, player.x - 3, player.y - 3, player.x + 3, player.y + 3, tmp);
     const fx = Math.cos(player.a), fy = Math.sin(player.a); let best = null, bd = 1.4;
     for (const i of tmp) { const b = blds[i]; if (!b || !b.p.length || b.h <= 0 || b.pilar || (M.buildings[i] && M.buildings[i].__borrado)) continue;
+      if (b.club) continue; // a un local nocturno se entra por su puerta
       for (let k = 0; k < b.p.length; k++) { const a = b.p[k], c = b.p[(k + 1) % b.p.length], q = nearestOnSeg(player.x, player.y, a[0], a[1], c[0], c[1]);
         const dx = q[0] - player.x, dy = q[1] - player.y, d = Math.hypot(dx, dy);
         if (d < bd && d > 0.01 && (dx * fx + dy * fy) / d > 0.35) { bd = d; best = { i, b, q, n: [-dx / d, -dy / d] }; } } }
@@ -302,24 +305,28 @@
   const cercaDeOtraCosa = () => (typeof peatonCerca === "function" && peatonCerca() && Math.hypot(peatonCerca().x - player.x, peatonCerca().y - player.y) < 3.5)
     || (window.KIOSCOS || []).some(([x, z]) => Math.hypot(x - player.x, z - player.y) < 3.5);
   async function entrar(pc) {
-    if (!window.VISTA3D) return; if (!view) setView(1);
+    if (!window.VISTA3D) return; const CL = pc.b.club;
+    if (CL && window.NOCHE) { if (!NOCHE.entrar(CL)) return; pc = { i: pc.i, b: pc.b, q: [CL.x, CL.y], n: [CL.nx, CL.ny] }; }
+    if (!view) setView(1);
     if (typeof cerrarMenu === "function") try { cerrarMenu(); } catch (e) {}
     const plan = generar(pc.i, pc.b, pc.q);
     I.plan = plan; I.v++; I.obst = plan.muros.concat(plan.muebles.filter(m => !m.piso && !m.pared).map(m => m.b));
     I.salida = { x: pc.q[0] + pc.n[0] * 1.2, y: pc.q[1] + pc.n[1] * 1.2, a: Math.atan2(pc.n[1], pc.n[0]) };
-    I.x = 1.2; I.z = plan.entrada.z; I.a = 0; look.yaw = 0; look.pitch = 0; I.dentro = true; dueñoT = 0; avisado = false;
-    flash(plan.nombre.toUpperCase(), "#ffd84a");
+    I.x = 1.2; I.z = plan.entrada.z; I.a = 0; look.yaw = 0; look.pitch = 0; I.dentro = true; dueñoT = 0; avisado = false; I.manchas = []; I.baila = false; if (window.ADENTRO) ADENTRO.reset(); if (window.SND) SND.pararTodo();
+    flash(plan.nombre.toUpperCase(), CL ? CL.col[0] : "#ffd84a"); if (CL) return;
     const priv = plan.tipo === "casa" || plan.tipo === "depto";
     sub(priv ? `Entraste a una ${plan.tipo === "casa" ? "casa" : "departamento"} ajeno${plan.tipo === "casa" ? "a" : ""}... <b class="am">E</b> en la puerta para salir.` : `<b class="am">${plan.nombre}</b> · acércate a la gente o a los mesones y aprieta <b class="am">E</b>.`, 4);
     if (priv && plan.gente.length) setTimeout(() => { if (I.dentro && I.plan === plan) sub(`<b class="az">${["Don Hernán", "Doña Marta", "La señora Gladys", "El caballero"][plan.idx % 4]}:</b> "${["¡Oiga! ¿Y usted quién es? ¡Salga de mi casa!", "¡¿Qué hace aquí?! ¡Voy a llamar a los carabineros!", "¡Mijo, se equivocó de casa! ¡Fuera!"][plan.idx % 3]}"`, 4); }, 1200);
   }
-  function salir() { if (!I.dentro) return; cerrar(); I.dentro = false; player.x = I.salida.x; player.y = I.salida.y; look.yaw = player.a = I.salida.a; aviso(""); flash("A LA CALLE", "#ffd84a"); }
-  I.salir = salir;
+  // sacar = salir a la fuerza a un punto cualquiera (guardia, hospital, cierre): no avisa ni usa la puerta
+  function sacar(x, y, a = I.salida.a) { if (!I.dentro) return; cerrar(); I.dentro = false; I.agarrado = false; I.baila = false; player.x = x; player.y = y; look.yaw = player.a = a; aviso(""); if (window.NOCHE) NOCHE.salio(); else if (window.ADENTRO) ADENTRO.reset(); }
+  function salir() { if (!I.dentro) return; sacar(I.salida.x, I.salida.y); flash("A LA CALLE", "#ffd84a"); }
+  I.salir = salir; I.sacar = sacar;
 
   // ---------------------------------------------------------------- menús adentro
   const MENUS = {
     tienda: { t: "🛒 Caja", items: [["Marraqueta (1/4 kg)", 600, "vida", 6], ["Completo italiano", 2500, "vida", 20], ["Bebida 1,5 L", 1800, "vida", 8], ["Café de máquina", 1500, "cafe", 0], ["Chocolate", 990, "vida", 6]] },
-    restaurante: { t: "🍽️ Barra", items: [["Cazuela de cordero", 6900, "vida", 40], ["Sopaipillas (4)", 2000, "vida", 15], ["Lomo a lo pobre", 9900, "vida", 55], ["Cordero al palo", 12900, "vida", 70], ["Café cortado", 2200, "cafe", 0]] },
+    restaurante: { t: "🍽️ Barra", items: [["Cazuela de cordero", 6900, "vida", 40], ["Sopaipillas (4)", 2000, "vida", 15], ["Lomo a lo pobre", 9900, "vida", 55], ["Cordero al palo", 12900, "vida", 70], ["Copa de vino", 3200, "trago", 14], ["Café cortado", 2200, "cafe", 0]] },
     hospital: { t: "🏥 Admisión", items: [["Atención de urgencia (te dejan al 100 %)", 8000, "full", 100], ["Curación y parche", 1500, "vida", 15]] },
     hotel: { t: "🛏️ Recepción", items: [["Pasar la noche (duermes 8 h, vida al 100 %)", 35000, "dormir", 100], ["Desayuno buffet", 7500, "vida", 30]] },
     iglesia: { t: "🕯️ Velas", items: [["Prender una vela", 500, "vela", 0]] },
@@ -337,11 +344,12 @@
     if (dinero < it[1]) { sub("No te alcanza la plata.", 2); return; }
     dinero -= it[1]; guardar(); if (it[1] && window.SND) SND.caja();
     const P = window.PELEA;
-    if (it[2] === "vida" && P) P.vida = Math.min(100, P.vida + it[3]);
+    if ((it[2] === "vida" || it[2] === "comida") && P) { P.vida = Math.min(100, P.vida + it[3]); P.pinta && P.pinta(); if (window.CURADO) CURADO.bajar(it[3] * 0.35); }
+    if (it[2] === "trago" && window.CURADO) CURADO.tomar(it[3]); if (it[2] === "agua" && window.CURADO) CURADO.bajar(it[3]);
     if (it[2] === "full" && P) P.vida = 100;
     if (it[2] === "cafe" && window.TIENDA) TIENDA.cafe = 90;
     if (it[2] === "dormir") { if (P) P.vida = 100; if (window.CLIMA) CLIMA.hora = (CLIMA.hora + 8) % 24; flash("8 HORAS DESPUÉS", "#ffd84a"); }
-    const txt = { vida: `Comiste: ${it[0]}.`, full: "Te atendieron en urgencia. Quedaste como nuevo.", cafe: "Café: corres más rápido un rato.", dormir: "Dormiste en el hotel.",
+    const txt = { vida: `Comiste: ${it[0]}.`, comida: `Comiste: ${it[0]}. Baja un poco el copete.`, trago: `Te tomaste: ${it[0]}. ¡Salud!`, agua: "Un vaso de agua. Buena decisión.", full: "Te atendieron en urgencia. Quedaste como nuevo.", cafe: "Café: corres más rápido un rato.", dormir: "Dormiste en el hotel.",
       vela: "Prendiste una vela. Se siente paz adentro, con el viento afuera.", museo: "Recorres el museo: historia de Magallanes, la colonización y los pueblos originarios.", info: "\"Para eso tiene que sacar número y volver el lunes.\"" }[it[2]];
     sub(txt, 3.5); cerrar(); }
   $p.addEventListener("click", e => { const k = e.target.closest("[data-k]")?.dataset.k; if (k !== undefined) elegir(+k); });
@@ -355,23 +363,28 @@
       else if (e.code === "ArrowDown" || e.code === "ArrowUp") { sel = (sel + (e.code === "ArrowDown" ? 1 : n - 1)) % n; marcarSel(); } // cruceta del mando
       else if (e.code === "Enter") elegir(sel); return; }
     if (I.dentro) {
-      if (e.code === "KeyE" && !e.repeat) { e.stopImmediatePropagation(); const c = I.cerca; if (!c) return; if (c.tipo === "salida") salir(); else if (MENUS[c.tipo]) abrir(c.tipo); else if (c.accion) c.accion(); return; }
+      if (window.NOCHE && NOCHE.tecla(e)) { e.stopImmediatePropagation(); e.preventDefault(); return; } // B bailar, F soltarse del guardia
+      if (e.code === "KeyE" && !e.repeat) { e.stopImmediatePropagation(); const c = I.cerca; if (!c || I.agarrado) return; if (c.tipo === "salida") salir(); else if (MENUS[c.tipo]) abrir(c.tipo); else if (c.accion) c.accion(); return; }
       if (e.code === "KeyC") { e.stopImmediatePropagation(); setView(view === 1 ? 2 : 1); return; } // adentro no hay vista desde arriba
       if (BLOQ.has(e.code) && !(e.code === "KeyT" || (typeof celAbierto !== "undefined" && celAbierto))) { e.stopImmediatePropagation(); e.preventDefault(); } // el celular sí funciona adentro
       return;
     }
     if (e.code !== "KeyE" || e.repeat || window.MENU_ABIERTO || player.car) return;
-    if (!puertaCerca || cercaDeOtraCosa()) return;
+    if (!puertaCerca || (!puertaCerca.b.club && cercaDeOtraCosa())) return; // en un local la fila no tapa la puerta
     e.stopImmediatePropagation(); entrar(puertaCerca);
   }, true);
-  for (const ev of ["mousedown", "contextmenu"]) addEventListener(ev, e => { if (I.dentro && !$p.contains(e.target)) { e.stopImmediatePropagation(); if (ev === "contextmenu") e.preventDefault(); } }, true);
+  for (const ev of ["mousedown", "contextmenu"]) addEventListener(ev, e => { if (I.dentro && !$p.contains(e.target)) { e.stopImmediatePropagation(); if (ev === "contextmenu") e.preventDefault();
+    else if (e.button === 0 && window.ADENTRO && document.pointerLockElement && !(window.TELE && TELE.on) && !(e.target.closest && e.target.closest("#cel"))) ADENTRO.pegar(); } }, true); // clic = pegar (adentro.js)
 
   // ---------------------------------------------------------------- moverse adentro (lo llama game.js cada frame)
   const choca = (x, z, r = 0.28) => I.obst.some(([x0, z0, x1, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
   I.choca = choca;
   I.update = (dt) => {
     if (menu || (window.TELE && TELE.on)) { I.mov = false; return; }
-    let f = (K("KeyW") ? 1 : 0) - (K("KeyS", "ArrowDown") ? 1 : 0);
+    if (window.ADENTRO) ADENTRO.update(dt); if (!I.dentro) return; // peleas y guardias (te pueden echar)
+    if (window.NOCHE && I.plan.club) NOCHE.dentro(dt); if (!I.dentro) return;
+    if (I.agarrado) { I.mov = true; aviso(""); return; }
+    let f = (K("KeyW", "ArrowUp") ? 1 : 0) - (K("KeyS", "ArrowDown") ? 1 : 0);
     let s = view === 2 ? (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0) : 0;
     if (view !== 2) look.yaw += ((K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0)) * 2.4 * dt;
     // mando (mando.js deja los ejes en PAD): stick izq. camina/se desplaza, stick der. gira la cámara
@@ -379,7 +392,8 @@
     if (pd) { const dz = (v) => Math.abs(v) < 0.15 ? 0 : v; if (!f) f = -dz(pd.ly); if (!s) s = dz(pd.lx); look.yaw += pd.rx * 3.0 * dt; look.pitch = Math.max(-1.2, Math.min(1.2, look.pitch - pd.ry * 2.0 * dt)); }
     const fm = Math.hypot(f, s); if (fm > 1) { f /= fm; s /= fm; }
     I.a = look.yaw; const sp = (K("ShiftLeft", "ShiftRight") ? 4.2 : 2.6) * (window.TIENDA && TIENDA.cafe > 0 ? 1.25 : 1);
-    const nx = I.x + (Math.cos(I.a) * f - Math.sin(I.a) * s) * sp * dt, nz = I.z + (Math.sin(I.a) * f + Math.cos(I.a) * s) * sp * dt;
+    if (f || s) I.baila = false; let ux = Math.cos(I.a) * f - Math.sin(I.a) * s, uz = Math.sin(I.a) * f + Math.cos(I.a) * s; if (window.CURADO) [ux, uz] = CURADO.paso(ux, uz, dt);
+    const nx = I.x + ux * sp * dt, nz = I.z + uz * sp * dt;
     if (nx < 0.25) { if (Math.abs(I.z - I.plan.entrada.z) < 0.6) { salir(); return; } } // cruzar la puerta = salir
     if (!choca(nx, I.z)) I.x = nx; if (!choca(I.x, nz)) I.z = nz;
     I.mov = !!(f || s); if (I.mov) I.walk += dt * sp * 4.5;
@@ -393,8 +407,10 @@
   setInterval(() => {
     if (I.dentro) return;
     puertaCerca = buscarPuerta();
-    if (puertaCerca && !cercaDeOtraCosa() && !window.MENU_ABIERTO) { const t = tipoDe(puertaCerca.b); aviso("Entrar · " + (t.tipo === "casa" || t.tipo === "depto" || t.tipo === "bodega" ? NOMBRE[t.tipo] : t.nombre)); }
+    if (puertaCerca && (puertaCerca.b.club || !cercaDeOtraCosa()) && !window.MENU_ABIERTO) { const t = tipoDe(puertaCerca.b); aviso("Entrar · " + (t.tipo === "casa" || t.tipo === "depto" || t.tipo === "bodega" ? NOMBRE[t.tipo] : t.nombre)); }
     else if ($av.style.display === "block") aviso("");
   }, 200);
-  I.generar = generar; I.tipoDe = tipoDe;
+  I.generar = generar; I.tipoDe = tipoDe; I.MENUS = MENUS;
+  // otros módulos agregan tipos de interior (noche.js): gen(plan, { poner, muroConPuerta, R })
+  I.registrar = (tipo, o) => { NOMBRE[tipo] = o.nombre; TAM[tipo] = o.tam; GEN[tipo] = (plan, R) => o.gen(plan, { poner, muroConPuerta, R }); };
 })();

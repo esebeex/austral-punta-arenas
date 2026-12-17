@@ -53,7 +53,7 @@
       if (p.spd0 === undefined) p.spd0 = p.spd; p.spd = p.spd0 * (mal ? 1.35 : 1); // con lluvia o nieve, apurados
       if (player.car || p.estado !== "camina") continue;
       const d = Math.hypot(p.x - player.x, p.y - player.y); if (d > 14) continue;
-      const fi = p.ia;
+      const fi = p.ia && p.ia.recuerdos ? p.ia : null; // la fila de los locales y los reos llevan ia:{} sin memoria
       // te reconoce: si le pegaste, le robaste o lo atropellaste, arranca y grita (y puede que te denuncie)
       if (fi && fi.recuerdos.some(r => /pegó|robó|atropelló/.test(r)) && aLaVista(p.x, p.y, player.x, player.y) && !fi.yaTeVio) {
         fi.yaTeVio = true; p.estado = "huye"; p.timer = 6;

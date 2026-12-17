@@ -157,18 +157,18 @@
       rampa(S.rueG.gain, c.derrape > 0 ? Math.min(0.25, 0.06 + c.derrape * 0.2) : lat > 3.5 && v > 6 ? Math.min(0.25, (lat - 3.5) * 0.05) : 0);
     } else { rampa(S.motorG.gain, 0); rampa(S.rueG.gain, 0); }
     // viento: más fuerte a pie, apagado dentro del auto
-    const w = wind.s;
-    rampa(S.vientoG.gain, Math.min(0.5, w / 30 * (c ? 0.18 : 0.55)));
+    const w = wind.s, ad = (window.INTERIOR && INTERIOR.dentro) || (window.CASINO && CASINO.dentro) ? 0.1 : 1; // adentro de un edificio la calle casi no se oye
+    rampa(S.vientoG.gain, Math.min(0.5, w / 30 * (c ? 0.18 : 0.55)) * ad);
     rampa(S.vientoF.frequency, 300 + w * 25 + Math.sin(t * 0.7) * 120);
-    rampa(S.lluG.gain, window.CLIMA ? CLIMA.lluvia * (c ? 0.09 : 0.16) : 0);
+    rampa(S.lluG.gain, window.CLIMA ? CLIMA.lluvia * (c ? 0.09 : 0.16) * ad : 0);
     // mar y gaviotas
     marT -= dt; if (marT <= 0) { marT = 0.5; medirMar(); }
     const cerca = Math.max(0, 1 - distMar / 260);
-    rampa(S.marG.gain, cerca * (0.22 + 0.16 * Math.sin(t * 0.9)) * (c ? 0.5 : 1));
+    rampa(S.marG.gain, cerca * (0.22 + 0.16 * Math.sin(t * 0.9)) * (c ? 0.5 : 1) * ad);
     gavT -= dt; if (gavT <= 0) { gavT = 2 + Math.random() * 6; if (cerca > 0.3 && Math.random() < 0.7) SND.gaviota(); }
     // tráfico cercano
     let dmin = 99; for (const o of cars) if (o.npc && o !== c) { const d = Math.hypot(o.x - (c || player).x, o.y - (c || player).y); if (d < dmin) dmin = d; }
-    rampa(S.traG.gain, dmin < 40 ? (1 - dmin / 40) * 0.07 : 0);
+    rampa(S.traG.gain, dmin < 40 ? (1 - dmin / 40) * 0.07 * ad : 0);
     // sirena: la patrulla con c.sirena más cercana; se oye hasta ~320 m y de cerca pasa de "wail" a "yelp"
     let ds = 999; for (const o of cars) if (o.sirena && !o.dead) { const d = Math.hypot(o.x - (c || player).x, o.y - (c || player).y); if (d < ds) ds = d; }
     sirV = window.CARAB_AUDIO ? 0 : ds < 320 ? Math.pow(1 - ds / 320, 1.7) * (c ? 0.085 : 0.12) + 0.004 : 0;

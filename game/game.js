@@ -568,6 +568,7 @@ function updatePlayer(dt) {
   const l = Math.hypot(mx, my);
   if (l && !view) { const ml = pm > 0.18 ? pm : 1; mx = mx / l * ml; my = my / l * ml; player.a = Math.atan2(my, mx); player.walk += dt * run * 2.2 * ml; }
   else if (pm > 0.18 && view) player.a = look.yaw;
+  if (window.CURADO && CURADO.k) { [mx, my] = CURADO.paso(mx, my, dt); if (!view && l) player.a = Math.atan2(my, mx); CURADO.tropezar(dt, l && run > 5); if (player.estado === "caido") return; } // curado: caminas chueco
   const ws = l || wind.s > 19 ? wind.s * 0.04 : 0; // quieto, solo te mueven las ráfagas fuertes (antes te arrastraba hasta el mar)
   player.x += (mx * run + Math.cos(wind.a) * ws) * dt;
   player.y += (my * run + Math.sin(wind.a) * ws) * dt;
@@ -629,6 +630,7 @@ function updateDriving(c, dt) {
   let thr = Math.max(K("KeyW", "ArrowUp") ? 1 : 0, pd ? pd.r2 : 0), brk = Math.max(K("KeyS", "ArrowDown") ? 1 : 0, pd ? pd.l2 : 0);
   let steer = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
   if (pd && !steer && Math.abs(pd.lx) > 0.1) steer = Math.sign(pd.lx) * Math.min(1, ((Math.abs(pd.lx) - 0.1) / 0.9) ** 1.5); // curva suave: fino al centro
+  if (window.CURADO) steer = CURADO.volante(steer, dt); // curado: el volante responde tarde y se va
   const hb = K("Space") || (window.ROBO && ROBO.paso && ROBO.paso.f === "bajar");
   if (window.ROBO && (ROBO.partiendo(c, dt) || (ROBO.paso && ROBO.paso.f === "bajar"))) thr = brk = 0; // sin motor hasta terminar el puente
   const fx = Math.cos(c.a), fy = Math.sin(c.a), sx = -fy, sy = fx;
@@ -1164,12 +1166,19 @@ function drawMapa() {
 }
 
 // ---------------------------------------------------------------- loop
+// adentro de un edificio la ciudad está en pausa, pero el reloj, la plata y los avisos siguen vivos
+function hudAdentro(dt) {
+  if (window.VIDA) $hud.innerHTML = VIDA.hud() + ((window.INTERIOR && INTERIOR.dentro && INTERIOR.plan && INTERIOR.plan.nombre) || "Casino Dreams");
+  if (typeof $aviso !== "undefined" && $aviso.style.display !== "none") $aviso.style.display = "none";
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $msg.style.opacity = 0; }
+  if (typeof subT !== "undefined" && subT > 0) { subT -= dt; if (subT <= 0) sub(""); }
+}
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); // primero: una excepción en un frame no congela el juego para siempre
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (window.CASINO && CASINO.dentro) { CASINO.update(dt); if (window.VISTA3D) VISTA3D.render(dt); if (window.VIDA) VIDA.hudCasino && VIDA.hudCasino(); return; } // adentro del casino: la ciudad se pausa
-  if (window.INTERIOR && INTERIOR.dentro) { INTERIOR.update(dt); if (window.VISTA3D) VISTA3D.render(dt); if (window.VIDA) VIDA.hudCasino && VIDA.hudCasino(); return; } // adentro de un edificio: la ciudad se pausa
+  if (window.CASINO && CASINO.dentro) { CASINO.update(dt); if (window.VISTA3D) VISTA3D.render(dt); hudAdentro(dt); return; } // adentro del casino: la ciudad se pausa
+  if (window.INTERIOR && INTERIOR.dentro) { INTERIOR.update(dt); if (window.VISTA3D) VISTA3D.render(dt); hudAdentro(dt); return; } // adentro de un edificio: la ciudad se pausa
   updateWind(dt); simT += dt;
   updatePlayer(dt);
   const focus = player.car || player;

@@ -124,7 +124,7 @@
     if (juego === "slot" && b === "girar") girarSlot();
     if (juego === "ruleta") { if (b === "girar") girarRuleta(); if (b === "menos") { pleno = (pleno + 36) % 37; elegida = "pleno"; PINTA.ruleta(); } if (b === "mas") { pleno = (pleno + 1) % 37; elegida = "pleno"; PINTA.ruleta(); } }
     if (juego === "blackjack") ({ repartir, pedir, plantarse, doblar })[b]?.();
-    if (juego === "bar" && BAR[b]) { if (cobrar(BAR[b][0])) { if (window.SND) SND.caja(); if (b === "cafe" && window.TIENDA) TIENDA.cafe = 90; sub(BAR[b][1], 3); } }
+    if (juego === "bar" && BAR[b]) { if (cobrar(BAR[b][0])) { if (window.SND) SND.caja(); if (b === "cafe" && window.TIENDA) TIENDA.cafe = 90; if (window.CURADO) { if (b === "pisco") CURADO.tomar(20); if (b === "calafate") CURADO.tomar(22); if (b === "agua") CURADO.bajar(18); } sub(BAR[b][1], 3); } }
   });
   addEventListener("keydown", e => {
     if (abierto()) { e.stopImmediatePropagation(); e.preventDefault();
@@ -153,7 +153,8 @@
     if (abierto()) { C.mov = false; return; }
     const f = (K("KeyW", "ArrowUp") ? 1 : 0) - (K("KeyS", "ArrowDown") ? 1 : 0), s = (K("KeyD", "ArrowRight") ? 1 : 0) - (K("KeyA", "ArrowLeft") ? 1 : 0);
     C.a = look.yaw; const sp = 3.2 * (window.TIENDA && TIENDA.cafe > 0 ? 1.3 : 1);
-    let nx = C.x + (Math.cos(C.a) * f - Math.sin(C.a) * s) * sp * dt, nz = C.z + (Math.sin(C.a) * f + Math.cos(C.a) * s) * sp * dt;
+    let ux = Math.cos(C.a) * f - Math.sin(C.a) * s, uz = Math.sin(C.a) * f + Math.cos(C.a) * s; if (window.CURADO) [ux, uz] = CURADO.paso(ux, uz, dt);
+    let nx = C.x + ux * sp * dt, nz = C.z + uz * sp * dt;
     nx = Math.max(0.6, Math.min(C.LX - 0.6, nx)); nz = Math.max(0.6, Math.min(C.LZ - 0.6, nz));
     const choca = (x, z) => C.obst.some(([x0, z0, x1, z1]) => x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3);
     if (!choca(nx, C.z)) C.x = nx; if (!choca(C.x, nz)) C.z = nz;

@@ -15,7 +15,7 @@ const bloqueMeshes = new Map(), arbMeshes = new Map(); // bloque "i,j" de 400 m 
 let construirBloque = null, construirArboles = null;
 const carMeshes = new Map();
 let pedMesh, labels = [];
-const pedMeshes = new Map(), genteMeshes = new Map();
+const pedMeshes = new Map(), genteMeshes = new Map(), _mFr = new THREE.Matrix4(), _fr = new THREE.Frustum(), _esF = new THREE.Sphere(new THREE.Vector3(), 3.5);
 let conosIM = null; // conos de fiscalización (fiscaliza.js llena window.CONOS = [{x, y, a?}])
 let marcador = null;
 
@@ -1189,6 +1189,7 @@ function buildRejas(M) {
         const hs = (ri * 131 + (sd > 0 ? 7 : 3) + Math.floor(i / 3) * 17) >>> 0;
         if (hs % 6 === 0) continue;               // entrada de auto / portón abierto
         if (enEdificio(mx, mz)) continue;         // la casa llega a la línea: sin reja
+        if (((window.NOCHE && NOCHE.lista) || []).some(q => Math.hypot(q.x - mx, q.y - mz) < 11)) continue; // frente a un local nocturno va la fila, no un antejardín
         let casa = false; for (const d of [3, 7, 11, 15]) if (enEdificio(mx + nx * sd * d, mz + nz * sd * d)) { casa = true; break; }
         if (!casa) continue;                      // sitio vacío
         let cruce = false; gQuery(roadGrid, roadSt, mx - 1, mz - 1, mx + 1, mz + 1, tR);
@@ -2821,10 +2822,10 @@ async function prepararPost() {
   { const r0 = ao.render.bind(ao); ao.render = (...a) => { // el GTAO dibuja normales sin recorte alfa: las tarjetas de hojas saldrían como cuadrados grises
       const ocultos = []; for (const m of bChunks) if (m.userData.sinAO && m.visible) { m.visible = false; ocultos.push(m); } try { r0(...a); } finally { for (const m of ocultos) m.visible = true; } }; }
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.3, 0.45, 2.4); composer.addPass(bloom); // solo luces intensas (umbral en HDR)
-  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uFrio: { value: 1 }, uSat: { value: 0.9 }, uCont: { value: 1.06 }, uVin: { value: 0.32 } },
+  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uFrio: { value: 1 }, uSat: { value: 0.9 }, uCont: { value: 1.06 }, uVin: { value: 0.32 }, uE: { value: 0 }, uTE: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uFrio, uSat, uCont, uVin; varying vec2 vUv;
-      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = max(c.rgb, 0.0);
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uFrio, uSat, uCont, uVin, uE, uTE; varying vec2 vUv; ${window.CURADO.GLSL}
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = max(c.rgb, 0.0); if (uE > 0.004) col = max(ebrio(tDiffuse, vUv, uE, uTE), 0.0);
         float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(l), col, uSat);                                   // un poco menos saturado: luz austral
         col *= mix(vec3(1.0), vec3(0.94, 0.985, 1.06), uFrio);            // tono frío
@@ -2850,13 +2851,24 @@ function aplicarCalidad() {
 }
 addEventListener("keydown", (e) => { if (e.code !== "F2") return; e.preventDefault(); CALIDAD = (CALIDAD + 1) % 3; localStorage.setItem(LSQ, CALIDAD); aplicarCalidad();
   if (window.flash) flash("GRÁFICOS: " + ["BAJOS (sin oclusión ni bloom)", "MEDIOS (bloom, sin oclusión)", "ALTOS (sombras 4K, oclusión completa)"][CALIDAD], "#ffd84a"); });
+// efecto curado donde no hay postproceso propio (casino, interiores, gráficos bajos): dibuja en una textura y la pasa por el shader
+let EB = null;
+function conEbrio(f) {
+  const k = window.CURADO ? CURADO.fuerza() : 0; if (k < 0.004) return f();
+  if (!EB) { const m = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, uE: { value: 0 }, uT: { value: 0 } }, depthTest: false, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `uniform sampler2D t; uniform float uE, uT; varying vec2 vUv; ${CURADO.GLSL} void main(){ gl_FragColor = vec4(max(ebrio(t, vUv, uE, uT), 0.0), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; EB = { m, s: new THREE.Scene(), c: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt: new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), v: new THREE.Vector2() }; EB.s.add(q); }
+  renderer.getDrawingBufferSize(EB.v); if (EB.rt.width !== EB.v.x || EB.rt.height !== EB.v.y) EB.rt.setSize(EB.v.x, EB.v.y);
+  renderer.setRenderTarget(EB.rt); renderer.clear(); try { f(); } finally { renderer.setRenderTarget(null); }
+  EB.m.uniforms.t.value = EB.rt.texture; EB.m.uniforms.uE.value = k; EB.m.uniforms.uT.value = CURADO.t; renderer.render(EB.s, EB.c);
+}
 let casinoEsc = null, casinoCargando = false; let intEsc = null;
 function render(dt) {
   if (!built) return;
   if (window.CASINO && CASINO.dentro) { // interior del casino: escena aparte (casino3d.js se carga la primera vez)
     if (!casinoEsc) { if (!casinoCargando) { casinoCargando = true; import("./casino3d.js").then(m => { casinoEsc = m.crear({ THREE, makeHuman: humano }); CASINO.obst = casinoEsc.obst; CASINO.puntos = casinoEsc.puntos; }).catch(e => { console.error("casino", e); CASINO.salir(); }); } return; }
     actualizarPersonas(dt, casinoEsc.camera.position);
-    casinoEsc.render(renderer, dt, { x: CASINO.x, z: CASINO.z, a: CASINO.a, pitch: look.pitch, view, walk: CASINO.walk, mov: CASINO.mov });
+    conEbrio(() => casinoEsc.render(renderer, dt, { x: CASINO.x, z: CASINO.z, a: CASINO.a, pitch: look.pitch, view, walk: CASINO.walk, mov: CASINO.mov }));
     return;
   }
   if (window.INTERIOR && INTERIOR.dentro) { // interior procedural (interiores3d.js): escena nueva por cada edificio
@@ -2868,7 +2880,7 @@ function render(dt) {
     }
     if (!intEsc.esc) return;
     actualizarPersonas(dt, intEsc.esc.camera.position);
-    intEsc.esc.render(renderer, dt, { x: IN.x, z: IN.z, a: IN.a, pitch: look.pitch, view, walk: IN.walk, mov: IN.mov });
+    { const E = intEsc.esc, f = () => E.render(renderer, dt, { x: IN.x, z: IN.z, a: IN.a, pitch: look.pitch, view, walk: IN.walk, mov: IN.mov }); if (E.conPost) f(); else conEbrio(f); }
     return;
   }
   if (intEsc) { const e = intEsc.esc; intEsc = null; if (e) setTimeout(() => { try { e.dispose(); } catch (x) {} }, 0); }
@@ -2946,12 +2958,15 @@ function render(dt) {
   POSTES.update(dt, (player.car || player).x, (player.car || player).y);
   // peatones de la ciudad (ropa de Punta Arenas)
   const vj = window.viajeActual ? window.viajeActual() : null, tSal = performance.now() / 1000;
+  _mFr.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _fr.setFromProjectionMatrix(_mFr);
   for (const p of window.gente || []) {
     const dg = Math.hypot(p.x - cpx, p.y - cpz);
     let mm = genteMeshes.get(p);
     if (!mm) { if (dg >= 130) continue; mm = p.perro ? makePerro(p.ropa.jacket) : humano(p.ropa); scene.add(mm); genteMeshes.set(p, mm); }
     mm.userData.f = frameN;
     mm.visible = dg < 130 && !(p.estado === "subiendo" && vj && vj.fase === "llevar"); // enAuto
+    if (mm.visible && dg > 12) { _esF.center.set(p.x, mm.position.y + 1, p.y); if (!_fr.intersectsSphere(_esF)) mm.visible = false; } // fuera de cámara no se dibuja
+    if (mm.userData.detalle) mm.userData.detalle(dg);
     if (!mm.visible) continue;
     if (mm.userData.lejos) mm.userData.lejos(dg > 32);
     mm.position.set(p.x, H(p.x, p.y) + (p.alt || (dg < 60 ? altPie(p, p.x, p.y) : 0)), p.y);
@@ -2961,7 +2976,7 @@ function render(dt) {
     } else {
       if (mm.userData.esQ && mm.userData.caido) mm.userData.caido(false);
       mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
-      mm.userData.reset(); if (p.estado === "pelea" && p.golpeT > 0 && mm.userData.golpe) mm.userData.golpe(Math.sin((1 - p.golpeT / 0.35) * Math.PI)); else if (p.estado === "llama" || p.estado === "graba") mm.userData.saludo(0); else if (p.estado === "saluda" || (p.estado === "reclama" && p.gritando)) mm.userData.saludo(tSal * (p.estado === "reclama" ? 1.8 : 1));
+      mm.userData.reset(); if ((p.estado === "pelea" || p.rina) && p.golpeT > 0 && mm.userData.golpe) mm.userData.golpe(Math.sin((1 - p.golpeT / 0.35) * Math.PI)); else if (p.estado === "llama" || p.estado === "graba") mm.userData.saludo(0); else if (p.estado === "saluda" || (p.estado === "reclama" && p.gritando)) mm.userData.saludo(tSal * (p.estado === "reclama" ? 1.8 : 1));
       if (p.heridoN !== undefined && mm.userData._heridoN !== p.heridoN) { mm.userData._heridoN = p.heridoN; if (mm.userData.herido) mm.userData.herido(); }
       if (p.disparoN !== undefined && mm.userData._disparoN !== p.disparoN) { mm.userData._disparoN = p.disparoN; if (mm.userData.disparo) mm.userData.disparo(); }
       if (mm.userData.estado) mm.userData.estado(p.forcejeo ? "forcejeo" : p.apunta ? "apunta" : p.estado === "reclama" && p.gritando ? "saluda" : p.estado); }
@@ -3046,7 +3061,7 @@ function render(dt) {
   skyDome.position.copy(camera.position);
   actualizarVisibles(dt);
   if ((syncT -= dt) <= 0) { syncT = 0.5; sincronizarBorrados(); }
-  if (post && CALIDAD > 0) { PASTO_U.uT.value += dt; post.composer.render(dt); } else { PASTO_U.uT.value += dt; renderer.render(scene, camera); }
+  if (post && CALIDAD > 0) { PASTO_U.uT.value += dt; if (window.CURADO) { post.grade.uniforms.uE.value = CURADO.fuerza(); post.grade.uniforms.uTE.value = CURADO.t; } post.composer.render(dt); } else { PASTO_U.uT.value += dt; conEbrio(() => renderer.render(scene, camera)); }
   { const w = window.wind; if (w) PASTO_U.uV.value += (Math.min(1.6, w.s / 14) - PASTO_U.uV.value) * Math.min(1, dt * 2); }
 }
 

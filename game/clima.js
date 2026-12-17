@@ -37,6 +37,7 @@
     const cv = document.getElementById("c");
     if (cv && cv.style.display !== "none") cv.style.filter = C.noche > 0.02 ? `brightness(${(1 - 0.62 * C.noche).toFixed(2)}) saturate(${(1 - 0.35 * C.noche).toFixed(2)})` : "";
   }
+  C.tick = update; // noche.js lo llama adentro de un local (ahí VIDA.update está en pausa)
   function poner(t, avisar = true) { C.tipo = t; if (avisar && window.flash) window.flash(TIPOS[t].nombre.toUpperCase(), "#ffd84a"); }
   addEventListener("keydown", e => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;

@@ -1,6 +1,7 @@
 // Dibuja un interior generado por interiores.js (window.INTERIOR.plan). Escena aparte, como el casino.
 // Muebles hechos con cajas y cilindros (estilo "bloques"), materiales compartidos por color, luces por pieza,
 // ventanas que muestran el cielo según la hora, y la gente del lugar (Quaternius si cargó).
+import { armar, crearPost } from "./noche3d.js"; // locales nocturnos
 export function crear(opt) {
   const { THREE, humano, plan } = opt, CAL = opt.calidad ?? 1; let sombrasListas = false;
   window.PANTALLAS_TV = []; // pantallas de las teles (tele.js las anima cuando están prendidas)
@@ -31,10 +32,10 @@ export function crear(opt) {
     hormigon: () => cv(256, 256, (g) => { g.fillStyle = "#8d8d88"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2500; i++) { g.fillStyle = Math.random() < 0.5 ? "#0000000d" : "#ffffff0d"; g.fillRect(Math.random() * 256, Math.random() * 256, 4, 4); } g.strokeStyle = "#5556"; g.strokeRect(0, 0, 256, 256); }),
   };
   const PISO = { living: "madera", dormitorio: "madera", habitacion: "alfombraR", hall: "baldosa", cocina: "baldosaC", bano: "baldosaB", oficina: "alfombraG", reunion: "alfombraG",
-    pasillo: "vinilo", box: "vinilo", sala: plan.tipo === "tienda" ? "baldosaT" : plan.tipo === "museo" ? "madera" : "vinilo", comedor: "madera", cocinaRest: "baldosaC", nave: "piedra", galpon: "hormigon", lobby: "baldosaL" };
+    pasillo: "vinilo", box: "vinilo", sala: plan.tipo === "tienda" ? "baldosaT" : plan.tipo === "museo" ? "madera" : "vinilo", comedor: "madera", cocinaRest: "baldosaC", club: plan.tipo === "disco" ? "baldosaN" : "madera", nave: "piedra", galpon: "hormigon", lobby: "baldosaL" };
   const texCache = {};
   const pisoTex = (k) => texCache[k] || (texCache[k] = k === "madera" ? TEX.madera() : k === "baldosa" ? TEX.baldosa() : k === "baldosaC" ? TEX.baldosa("#f0eee8", "#1d1d1d", 6)
-    : k === "baldosaB" ? TEX.baldosa("#dfe9ee", "#c5d4dc", 8) : k === "baldosaT" ? TEX.baldosa("#f2f2ef", "#e4e4e0", 4) : k === "baldosaL" ? TEX.baldosa("#d9cbb0", "#b89f78", 4)
+    : k === "baldosaN" ? TEX.baldosa("#1a1a20", "#111116", 4) : k === "baldosaB" ? TEX.baldosa("#dfe9ee", "#c5d4dc", 8) : k === "baldosaT" ? TEX.baldosa("#f2f2ef", "#e4e4e0", 4) : k === "baldosaL" ? TEX.baldosa("#d9cbb0", "#b89f78", 4)
     : k === "vinilo" ? TEX.vinilo() : k === "piedra" ? TEX.piedra() : k === "hormigon" ? TEX.hormigon() : k === "alfombraR" ? TEX.alfombra("#6a2f2c") : TEX.alfombra("#4a5560"));
   for (const p of plan.piezas) {
     const [x0, z0, x1, z1] = p.r, k = PISO[p.tipo] || "vinilo", t = pisoTex(k).clone(); own(t); t.needsUpdate = true; t.repeat.set((x1 - x0) / 2.5, (z1 - z0) / 2.5);
@@ -42,11 +43,11 @@ export function crear(opt) {
     m.position.set((x0 + x1) / 2, 0.001, (z0 + z1) / 2); scene.add(m);
   }
   // techo
-  { const t = new THREE.Mesh(own(new THREE.PlaneGeometry(LX, LZ).rotateX(Math.PI / 2)), mat(plan.tipo === "bodega" ? "#5d6166" : "#eeece6", { roughness: 0.95 })); t.position.set(LX / 2, H, LZ / 2); scene.add(t); }
+  { const t = new THREE.Mesh(own(new THREE.PlaneGeometry(LX, LZ).rotateX(Math.PI / 2)), mat(plan.club ? "#0d0d12" : plan.tipo === "bodega" ? "#5d6166" : "#eeece6", { roughness: 0.95 })); t.position.set(LX / 2, H, LZ / 2); scene.add(t); }
 
   // ---------------------------------------------------------------- muros
   const PAREDES = { casa: ["#e9e0cf", "#d8e2e6", "#efe2c6", "#e6d3d0", "#dfe7d6", "#f1ede4"], depto: ["#efece6", "#e3e0d8", "#dfe6ea"], hospital: ["#eef3f1"], tienda: ["#f4f4f1"],
-    restaurante: ["#7a4b32", "#e9dcc4", "#3f5b4a"], iglesia: ["#ece6d9"], colegio: ["#e8e2c9", "#d7e3da"], hotel: ["#e3d6c0"], oficina: ["#e7e7e2"], museo: ["#f0ede6", "#2f3a45"], bodega: ["#8a8f93"] };
+    restaurante: ["#7a4b32", "#e9dcc4", "#3f5b4a"], iglesia: ["#ece6d9"], colegio: ["#e8e2c9", "#d7e3da"], hotel: ["#e3d6c0"], oficina: ["#e7e7e2"], museo: ["#f0ede6", "#2f3a45"], bodega: ["#8a8f93"], disco: ["#1b1626"], bar: ["#4a2a22"] };
   const pal = PAREDES[plan.tipo] || PAREDES.casa, colMuro = pal[(plan.idx >>> 0) % pal.length];
   const muroM = mat(colMuro, { roughness: 0.9 }), zocaloM = mat(plan.tipo === "hospital" ? "#7fb2a8" : "#6a4a32", { roughness: 0.6 });
   for (const [x0, z0, x1, z1] of plan.muros) {
@@ -67,7 +68,7 @@ export function crear(opt) {
       l.position.set(p.x - 0.09, alto / 2, p.z); l.rotation.y = Math.PI / 2; scene.add(l); }
   }
   // ventanas en los muros exteriores (cielo según la hora)
-  { const cielo = new THREE.MeshBasicMaterial({ color: noche > 0.5 ? "#0b1424" : noche > 0.1 ? "#d79a6a" : "#cfdbe6" }); own(cielo);
+  if (!plan.club) { const cielo = new THREE.MeshBasicMaterial({ color: noche > 0.5 ? "#0b1424" : noche > 0.1 ? "#d79a6a" : "#cfdbe6" }); own(cielo);
     const vg = own(new THREE.PlaneGeometry(1.2, Math.min(1.3, H - 1.3))), mg = boxG(1.34, 0.08, 0.1), yv = 0.95 + Math.min(1.3, H - 1.3) / 2;
     const libreV = (x, z) => !plan.puertas.some(p => Math.hypot(p.x - x, p.z - z) < 1.3) && !plan.muebles.some(m => (m.pared || ["ropero", "refri", "refriTienda", "rack", "gondola", "repisa", "archivador"].includes(m.t)) && x > m.b[0] - 0.8 && x < m.b[2] + 0.8 && z > m.b[1] - 0.8 && z < m.b[3] + 0.8);
     const paso = plan.tipo === "casa" || plan.tipo === "depto" ? 2.6 : 3.4;
@@ -80,11 +81,11 @@ export function crear(opt) {
   }
 
   // ---------------------------------------------------------------- luces
-  scene.add(new THREE.HemisphereLight(noche > 0.5 ? "#8a93a8" : "#dfe7ee", "#5a4a3a", noche > 0.5 ? 0.55 : 0.9));
-  scene.add(new THREE.AmbientLight("#ffffff", 0.18));
+  if (!plan.club) scene.add(new THREE.HemisphereLight(noche > 0.5 ? "#8a93a8" : "#dfe7ee", "#5a4a3a", noche > 0.5 ? 0.55 : 0.9));
+  if (!plan.club) scene.add(new THREE.AmbientLight("#ffffff", 0.18)); // los locales nocturnos traen sus luces (noche3d.js)
   const fria = ["hospital", "tienda", "oficina", "colegio", "bodega"].includes(plan.tipo), colLuz = fria ? "#f2f6ff" : "#ffd9a8";
   const lampM = mat(colLuz, { emissive: colLuz, emissiveIntensity: 1.6 });
-  const piezasLuz = plan.piezas.slice().sort((a, b) => (b.r[2] - b.r[0]) * (b.r[3] - b.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]));
+  const piezasLuz = plan.piezas.filter(p => !plan.club || p.tipo === "bano").sort((a, b) => (b.r[2] - b.r[0]) * (b.r[3] - b.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]));
   let nl = 0;
   for (const p of piezasLuz) { const [x0, z0, x1, z1] = p.r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, A = (x1 - x0) * (z1 - z0);
     const lam = new THREE.Mesh(fria ? boxG(1.2, 0.05, 0.3) : cylG(0.22, 0.28, 0.12, 14), lampM); lam.position.set(cx, H - 0.05, cz); scene.add(lam);
@@ -182,6 +183,7 @@ export function crear(opt) {
   function cama(g, m, doble) { const c = mat(pick(MADERA)); B(g, m.w, 0.3, m.d, 0, 0.15, 0, c); B(g, m.w - 0.06, 0.22, m.d - 0.08, 0, 0.41, 0.02, blanco);
     B(g, m.w, 0.9, 0.06, 0, 0.45, -m.d / 2 + 0.03, c); B(g, m.w - 0.02, 0.06, m.d * 0.62, 0, 0.53, m.d * 0.18, mat(pick(["#7a2f2a", "#2f4a6a", "#6a6a3a", "#c9b38a", "#5a3a6a"]))); // frazada
     for (let i = 0; i < (doble ? 2 : 1); i++) B(g, doble ? m.w / 2 - 0.12 : m.w - 0.25, 0.12, 0.35, doble ? (i - 0.5) * (m.w / 2) : 0, 0.58, -m.d / 2 + 0.3, mat("#f4f1ea")); }
+  const CLUB = plan.club ? armar({ THREE, scene, plan, B, C, mat, own, cv, CAL }) : null; if (CLUB) Object.assign(M, CLUB.muebles);
   for (const m of plan.muebles) {
     const f = M[m.t]; if (!f) continue;
     const g = new THREE.Group(); f(g, m); g.position.set(m.x, 0, m.z); g.rotation.y = m.ry; scene.add(g);
@@ -199,6 +201,20 @@ export function crear(opt) {
   }
   const RJ = window.ROPA_JUGADOR || {};
   const yo = humano({ jacket: RJ.jacket || "#2c4a7a", pants: RJ.pants || "#2b3442", hair: "#2a1d14", skin: "#d6a07c", beanie: RJ.beanie || "#b33a2e" }); scene.add(yo);
+  if (CLUB) for (const q of plan.gente) if (q.instr && q.instr !== "bateria") { const g = CLUB.instrumento(q.instr), k = q.instr === "micro" ? 0.42 : 0.2; g.position.set(q.x + Math.cos(q.a) * k, (q.alto || 0) + (q.instr === "micro" ? 0 : 1.02), q.z + Math.sin(q.a) * k); g.rotation.y = -q.a + (q.instr === "guitarra" ? Math.PI / 2 : 0); if (q.instr === "guitarra") g.rotation.z = 0.35; scene.add(g); }
+  // persona que se mueve sola (adentro.js) o de un local nocturno: se dibuja donde dice q
+  function pintarSim(s) {
+    const h = s.h, q = s.q, u = h.userData; h.visible = !q.fuera || !!q.ver; if (!h.visible) return; h.position.set(q.x, q.alto || 0, q.z);
+    if (q.modo === "caido") { if (u.caido) { h.rotation.set(0, -q.fall, 0); u.caido(true); } else { h.rotation.set(0, -q.fall, -Math.PI / 2, "YXZ"); h.position.y += 0.25; } return; }
+    if (u.caido) u.caido(false); h.rotation.set(0, -q.a, 0); u.walk && u.walk(q.walk || 0, q.mov ? (q.corre ? 1.6 : 1) : 0); u.reset && u.reset();
+    if (q.golpeT > 0 && u.golpe) u.golpe(Math.sin((1 - q.golpeT / 0.35) * Math.PI));
+    if (q.heridoN && s.hN !== q.heridoN) { s.hN = q.heridoN; u.herido && u.herido(); }
+    if (u.estado) { u.ritmo = plan.club ? plan.club.bpm / 120 * (q.ritmo || 1) : 1; u.estado(q.modo === "agarra" || q.modo === "agarrado" ? "forcejeo" : q.sim && q.modo !== "vigila" ? "" : q.pose || q.estado); }
+  }
+  // manchas en el piso (golpes)
+  const grM = new THREE.Group(); scene.add(grM); let mV = -1; const matM = own(new THREE.MeshStandardMaterial({ color: "#5a0a0c", roughness: 0.25, transparent: true, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -4 })), geoM = own(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2));
+  function manchas() { if (mV === INTERIOR.manchasV) return; mV = INTERIOR.manchasV; grM.clear(); (INTERIOR.manchas || []).forEach(([x, z, r], i) => { const m = new THREE.Mesh(geoM, matM); m.position.set(x, 0.045 + i * 0.0004, z); m.scale.set(r, 1, r * (0.7 + (i % 3) * 0.2)); grM.add(m); }); }
+  let post = null, hJ = window.jugadorHeridoN, cerrado = false; if (CLUB) crearPost({ THREE, renderer: opt.renderer, scene, camera, CAL }).then(p => { if (cerrado) { if (p) p.dispose(); } else post = p; }).catch(e => console.warn("post del local", e));
   let t = 0;
   const choca = (x, z) => window.INTERIOR && INTERIOR.choca ? INTERIOR.choca(x, z, 0.3) : false;
   return {
@@ -210,23 +226,28 @@ export function crear(opt) {
           for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(colLuz).multiplyScalar(4), side: THREE.DoubleSide })); b.position.set((i - 1.5) * 8, 6, 0); b.rotation.x = Math.PI / 2; es.add(b); }
           scene.environment = pm.fromScene(es, 0.04).texture; scene.environmentIntensity = 0.45; propios.push(scene.environment); pm.dispose(); } }
       t += dt;
+      manchas(); if (CLUB) CLUB.frame(dt, st, t);
       for (const s of gente) { const h = s.h, q = s.q;
+        if (q.sim || plan.club) { pintarSim(s); continue; }
         if (q.estado === "camina") { // pasean entre puntos libres
           if (!s.dest || s.espera > 0) { s.espera -= dt; if (s.espera <= 0 && !s.dest) { for (let k = 0; k < 10; k++) { const x = 0.8 + R() * (LX - 1.6), z = 0.8 + R() * (LZ - 1.6); if (!choca(x, z)) { s.dest = [x, z]; break; } } } h.userData.walk && h.userData.walk(s.walk, 0); }
           else { const dx = s.dest[0] - h.position.x, dz = s.dest[1] - h.position.z, d = Math.hypot(dx, dz);
             if (d < 0.3) { s.dest = null; s.espera = 1 + R() * 4; }
-            else { const nx = h.position.x + dx / d * 1.1 * dt, nz = h.position.z + dz / d * 1.1 * dt; if (choca(nx, nz)) { s.dest = null; s.espera = 0.5; } else { h.position.x = nx; h.position.z = nz; h.rotation.y = -Math.atan2(dz, dx); s.walk += dt * 5; h.userData.walk && h.userData.walk(s.walk, 1); } } } }
+            else { const nx = h.position.x + dx / d * 1.1 * dt, nz = h.position.z + dz / d * 1.1 * dt; if (choca(nx, nz)) { s.dest = null; s.espera = 0.5; } else { h.position.x = q.x = nx; h.position.z = q.z = nz; h.rotation.y = -Math.atan2(dz, dx); s.walk += dt * 5; h.userData.walk && h.userData.walk(s.walk, 1); } } } }
         else if (q.estado !== "sentado" && q.estado !== "acostado") { // miran al jugador si está cerca
           const dx = st.x - h.position.x, dz = st.z - h.position.z; if (Math.hypot(dx, dz) < 4) h.rotation.y = -Math.atan2(dz, dx); h.userData.walk && h.userData.walk(0, 0); }
       }
       yo.position.set(st.x, 0, st.z); yo.rotation.y = -st.a; yo.userData.walk && yo.userData.walk(st.walk, st.mov ? 1 : 0); yo.visible = st.view !== 2;
+      { const u = yo.userData, A = window.ADENTRO; u.reset && u.reset(); if (A && A.golpeT > 0 && u.golpe) u.golpe(Math.sin((1 - A.golpeT / 0.35) * Math.PI)); if (hJ !== window.jugadorHeridoN) { hJ = window.jugadorHeridoN; u.herido && u.herido(); }
+        u.ritmo = plan.club ? plan.club.bpm / 120 : 1; if (u.estado) u.estado(INTERIOR.agarrado ? "forcejeo" : INTERIOR.baila ? "baila" : ""); }
       const fx = Math.cos(st.a), fz = Math.sin(st.a), techo = H - 0.15;
       if (st.view === 2) { camera.position.set(st.x, Math.min(techo, 1.65), st.z); camera.lookAt(st.x + fx * 10, 1.65 + Math.sin(st.pitch) * 10, st.z + fz * 10); }
       else { let d = 2.8; for (let k = 0.3; k <= 2.8; k += 0.1) if (choca(st.x - fx * k, st.z - fz * k) || st.x - fx * k < 0.15) { d = Math.max(0.35, k - 0.25); break; }
         camera.position.set(st.x - fx * d, Math.min(techo, 2.05 - st.pitch * 1.2), st.z - fz * d); camera.lookAt(st.x + fx * 3, 1.35 + st.pitch * 2, st.z + fz * 3); }
-      if (camera.aspect !== innerWidth / innerHeight) { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-      renderer.render(scene, camera);
+      if (camera.aspect !== innerWidth / innerHeight) { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (post) post.talla(); }
+      if (post) post.render(dt); else renderer.render(scene, camera);
     },
-    dispose() { for (const x of propios) x.dispose && x.dispose(); scene.traverse(o => { if (o.userData && o.userData.liberar) o.userData.liberar(); }); },
+    get conPost() { return !!post; },
+    dispose() { cerrado = true; if (post) post.dispose(); for (const x of propios) x.dispose && x.dispose(); scene.traverse(o => { if (o.userData && o.userData.liberar) o.userData.liberar(); }); },
   };
 }

@@ -204,3 +204,11 @@ que frena sin que se vea nada ahí. (3) ver el gotcha de `estado: "sentado"` má
 ## Debug keys activas
 `K` silencia todo. `L` adelanta 3 horas. `U` taparse la cara. `Tab`/rueda del mando = menú de armas. `F8`/`F9`
 (`arrestoUI.js`): simular arresto con delito bajo/alto. `F10` (`carcel.js`): teletransporte al patio de la cárcel.
+
+## Vida nocturna (2026-12-17)
+- `game/curado.js` (`CURADO`: nivel, caña, shader `ebrio`), `game/adentro.js` (`ADENTRO`: peleas y guardias en interiores),
+  `game/noche.js` (`NOCHE`: locales, horario, carta, música, fila, fachadas), `game/noche3d.js` (mobiliario y luces del interior).
+- Teclas adentro de un local: B bailar, clic pegar, Q bloquear, F soltarse del guardia.
+- Adentro de un edificio la ciudad está en pausa: lo que deba seguir vivo va en `I.update` o en `hudAdentro` (game.js).
+- **GOTCHA al medir fps**: revisar `prueba_austral_calidad` antes de comparar. En ALTOS (2) el GTAO baja a la mitad los fps.
+- **GOTCHA**: la gente con `ia:{}` no tiene `recuerdos`.
