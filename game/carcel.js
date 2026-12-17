@@ -27,7 +27,10 @@
   const GATE = L2W(0, -HW);                 // portón, en medio del muro que da a la avenida
   const GATE_OUT = L2W(0, -HW - 9);         // afuera, del lado de la calle
   const PATIO_IN = L2W(0, -18);             // punto de entrada al patio, para teletransportes
-  const CELDA1 = L2W(-60, 31);              // "tu celda" (primera celda del pabellón)
+  // "tu celda" (primera celda del pabellón): coordenada local (-62.5, 25), la MISMA que usa la litera visual más
+  // abajo (`s - 2.5, ..., 25` con s=-60 para i=0) — antes este punto estaba 6.5 m del mueble real (en el aire, cerca
+  // del WC), así que el aviso "dormir en la litera" podía aparecer parado donde no había nada que ver.
+  const CELDA1 = L2W(-62.5, 25);
   const VISITA_PTO = L2W(35, -40);          // puerta de visitas (forzar fuga)
   const PESAS_PTO = L2W(-42, -12);
   const COMEDOR_PTO = L2W(20, 28);
@@ -50,6 +53,14 @@
   agregarSolido(muroS(-HL - G, HL + G, HW), 5.2, { jail: 1 });          // muro de fondo
   agregarSolido(muroT(-HL, -HW - G, HW + G), 5.2, { jail: 1 });         // muro lateral izquierdo
   agregarSolido(muroT(HL, -HW - G, HW + G), 5.2, { jail: 1 });          // muro lateral derecho
+  // el hueco del portón (de -MP a MP) quedaba SIN colisión ninguna: las hojas del portón (gateL/gateR, más abajo)
+  // son solo visuales, nunca se registraron como sólido — se podía caminar derecho a través del portón "cerrado"
+  // en cualquier momento, sin forzar nada. Sólido aparte para ese tramo, que se abre/cierra de verdad junto con las
+  // hojas visuales (setPortonSolido, llamado desde abrirPorton/cerrarPorton).
+  const gateSolido = agregarSolido(muroS(-MP, MP, -HW), 5.2, { jail: 1, puerta: true });
+  const GATE_POLY_CERRADO = gateSolido.p.map(pt => pt.slice());
+  const GATE_POLY_ABIERTO = GATE_POLY_CERRADO.map(([px, py]) => [px + 9000, py + 9000]); // lejos: pushOut nunca encuentra colisión ahí
+  function setPortonSolido(abierto) { gateSolido.p = abierto ? GATE_POLY_ABIERTO : GATE_POLY_CERRADO; }
   // pabellón de celdas: abierto hacia el patio (t=14), muros en los otros 3 lados
   agregarSolido(muroS(-64, -14, 43), 4, { jail: 1 });
   agregarSolido(muroT(-64, 14, 43), 4, { jail: 1 });
@@ -128,6 +139,17 @@
     for (const pto of SILLAS_PTOS) { const [sx, sz] = W2L(...pto);
       add(box(0.45, 0.45, 0.45), madera, sx, 0.22, sz); add(box(0.45, 0.04, 0.45), madera, sx, 0.47, sz); }
 
+    // paredes del pabellón de celdas y del comedor: antes SOLO existían como colisión (agregarSolido más arriba),
+    // sin ninguna geometría visible — eran paredes literalmente invisibles que frenaban al jugador en mitad del
+    // patio sin que se viera nada ahí. Mismas coordenadas (s0,s1,t)/(s,t0,t1) que esos `agregarSolido`, para que
+    // colisión y visual coincidan exactamente. Con techo plano simple, para que se lean como edificio y no como
+    // paredes sueltas flotando.
+    const paredS = (s0, s1, t, alto = 3.4) => add(box(s1 - s0, alto, 0.3), hormigonOsc, (s0 + s1) / 2, alto / 2, t);
+    const paredT = (s, t0, t1, alto = 3.4) => add(box(0.3, alto, t1 - t0), hormigonOsc, s, alto / 2, (t0 + t1) / 2);
+    const techo = (s0, s1, t0, t1, alto = 3.4) => add(box(s1 - s0 + 0.6, 0.2, t1 - t0 + 0.6), hormigon, (s0 + s1) / 2, alto + 0.1, (t0 + t1) / 2);
+    paredS(-64, -14, 43); paredT(-64, 14, 43); paredT(-14, 14, 43); techo(-64, -14, 14, 43); // pabellón de celdas
+    paredS(-10, 62, 43); paredT(-10, 14, 43); paredT(62, 14, 43); techo(-10, 62, 14, 43);    // comedor
+
     // ---- pabellón de celdas (6 celdas abiertas hacia el patio)
     for (let i = 0; i < 6; i++) { const s = -60 + i * 8;
       add(box(0.9, 2.3, 2.6), madera, s - 2.5, 1.15, 25, g); // litera (bloque simplificado: 2 camas apiladas)
@@ -155,15 +177,20 @@
   });
 
   // ---------------------------------------------------------------- 4) Población (reos + gendarmes)
-  // Objetos normales de `gente` (vida.js): se animan y dibujan solos (vista3d.js). Estado "sentado" es un estado
-  // seguro de vida.js para peds sin vereda asignada (fuerza walk=0 y hace "continue" ANTES de la lógica de vereda
-  // que requeriría p.r — ver investigación de este módulo): lo usamos como "estoy en pausa, muévanme yo mismo"
-  // para todos los reos/gendarmes, y actualizamos x/y/a/walk a mano en nuestro propio update(dt), que corre
-  // SIEMPRE después de vida.js en la misma cadena (carcel.js se carga al final de index.html).
+  // Objetos normales de `gente` (vida.js): se animan y dibujan solos (vista3d.js). Estado "servicio" es un estado
+  // seguro de vida.js para peds sin vereda asignada (hace "continue" sin tocarlos ANTES de la lógica de vereda que
+  // requeriría p.r — ver investigación de este módulo): lo usamos como "estoy en pausa, muévanme yo mismo" para
+  // todos los reos/gendarmes, y actualizamos x/y/a/walk a mano en nuestro propio update(dt), que corre SIEMPRE
+  // después de vida.js en la misma cadena (carcel.js se carga al final de index.html).
+  // OJO: NO usar "sentado" para esto — vida.js también lo trata como seguro (fuerza walk=0 y continue), pero
+  // personajes.js (animaciones Quaternius, agregado esta misma sesión) mapea literalmente "sentado" a la animación
+  // de estar sentado (Sitting_Idle_Loop) sin importar lo que haga walk() — por eso toda la población se veía
+  // sentada todo el rato, deslizándose por el suelo en esa pose. "servicio" no tiene ningún mapeo especial en
+  // personajes.js, así que camina/para normal según el flag p.mov (ver patrullar/deambular más abajo).
   const POBLACION = [];
   function crearNPC(tipo, s, t, extra) {
     const [x, y] = L2W(s, t);
-    const p = Object.assign({ x, y, a: 0, estado: "sentado", walk: 0, timer: 0,
+    const p = Object.assign({ x, y, a: 0, estado: "servicio", walk: 0, timer: 0, mov: false,
       ropa: GENTE.vestir(tipo), evento: true, ia: {}, spd: tipo === "gendarme" ? 1.15 : 1.05,
       _jail: true, _tipo: tipo, _home: [x, y], _safeX: x, _safeY: y, _pausaT: 1 + Math.random() * 2 }, extra || {});
     gente.push(p); POBLACION.push(p); return p;
@@ -231,8 +258,8 @@
 
   // ---------------------------------------------------------------- 7) Entrar / salir
   function reiniciarPoblacion() {
-    for (const p of GENDARMES) { p.estado = "sentado"; p.hp = undefined; const [x, y] = L2W(...p._ruta[0]); p.x = p._safeX = x; p.y = p._safeY = y; p._ri = 0; p._llaveSoltada = false; }
-    for (const p of REOS) { p.estado = "sentado"; p.hp = undefined; const [x, y] = L2W(...p._home2); p.x = p._safeX = x; p.y = p._safeY = y; }
+    for (const p of GENDARMES) { p.estado = "servicio"; p.mov = false; p.hp = undefined; const [x, y] = L2W(...p._ruta[0]); p.x = p._safeX = x; p.y = p._safeY = y; p._ri = 0; p._llaveSoltada = false; }
+    for (const p of REOS) { p.estado = "servicio"; p.mov = false; p.hp = undefined; const [x, y] = L2W(...p._home2); p.x = p._safeX = x; p.y = p._safeY = y; }
     grab = null; grabT = 0; tieneLlave = false; forzandoT = 0; llaveEnSuelo = null;
   }
   function entrar(diasNuevos) {
@@ -244,9 +271,9 @@
     buscado = 0; buscadoT = 0;
     flash("COMPLEJO PENITENCIARIO", "#ff8a5a"); sub(`Entras con una condena de <b class="am">${d} día${d === 1 ? "" : "s"}</b>.`, 4);
   }
-  function abrirPorton(cb) { if (window.SND) SND.puerta(true);
+  function abrirPorton(cb) { if (window.SND) SND.puerta(true); setPortonSolido(true);
     if (gateL && gateR) { gateL.rotation.y = -1.85; gateR.rotation.y = Math.PI + 1.85; } if (cb) setTimeout(cb, 10); }
-  function cerrarPorton() { if (gateL && gateR) { gateL.rotation.y = 0; gateR.rotation.y = Math.PI; } }
+  function cerrarPorton() { setPortonSolido(false); if (gateL && gateR) { gateL.rotation.y = 0; gateR.rotation.y = Math.PI; } }
   function salir(x, y) { dentro = false; window.CARCEL.dentro = false; player.x = x; player.y = y; reiniciarPoblacion(); recalcFuerza();
     setTimeout(cerrarPorton, 2500); }
   function liberado() { abrirPorton(); flash("CONDENA CUMPLIDA — EN LIBERTAD", "#9fe07a"); sub("Sales del complejo. Que no se repita.", 5);
@@ -314,24 +341,27 @@
   });
 
   // ---------------------------------------------------------------- 10) IA de la población + lógica de la condena
-  // Solo dejamos que un ped mío esté en "sentado" (mi IA propia), "pelea" (lo maneja pelea.js solo, no necesita
+  // Solo dejamos que un ped mío esté en "servicio" (mi IA propia), "pelea" (lo maneja pelea.js solo, no necesita
   // vereda) o "caido" (lo maneja vida.js solo, tampoco necesita vereda). Cualquier OTRO estado (p.ej. "huye",
   // "mira"/"graba" por EVENTO() de combate cerca, etc.) terminaría en el camino de vereda real de vida.js
   // (anclarPeaton/quitarPeaton), que puede teletransportarlo a una vereda de la ciudad o borrarlo del array
   // `gente` — así que lo revertimos ANTES de que llegue a pasar (este update corre siempre después del de vida.js).
   function safe(p) {
     if (!gente.includes(p)) gente.push(p); // nunca debe desaparecer: se auto-repone igual, por si acaso
-    if (p.estado !== "sentado" && p.estado !== "pelea" && p.estado !== "caido") {
-      if (p.hp !== undefined && p.hp <= 0) { p.estado = "sentado"; p.walk = 0; } // quedó K.O.: que no "arranque", solo descansa donde cayó
-      else { p.estado = "sentado"; p.x = p._safeX; p.y = p._safeY; p.walk = 0; }
+    if (p.estado !== "servicio" && p.estado !== "pelea" && p.estado !== "caido") {
+      if (p.hp !== undefined && p.hp <= 0) { p.estado = "servicio"; p.mov = false; p.walk = 0; } // quedó K.O.: que no "arranque", solo descansa donde cayó
+      else { p.estado = "servicio"; p.mov = false; p.x = p._safeX; p.y = p._safeY; p.walk = 0; }
     }
     if (p.estado === "caido" && p.hp <= 0 && !p._contado) { p._contado = true; respeto = Math.min(100, respeto + (p._tipo === "gendarme" ? 8 : 4)); }
   }
+  // p.mov: vista3d.js solo anima el ciclo de caminar para estado "servicio" cuando p.mov es verdadero (si no, queda
+  // de pie quieto) — hay que ponerlo a mano cada cuadro, no es automático por mover x/y.
   function patrullar(p, dt) {
     const wp = p._ruta[p._ri]; const [wx, wy] = L2W(wp[0], wp[1]);
     const d = Math.hypot(wx - p.x, wy - p.y);
-    if (p._pausaT > 0) { p._pausaT -= dt; return; }
-    if (d < 1.4) { p._ri = (p._ri + 1) % p._ruta.length; p._pausaT = 1 + Math.random() * 2; return; }
+    if (p._pausaT > 0) { p._pausaT -= dt; p.mov = false; return; }
+    if (d < 1.4) { p._ri = (p._ri + 1) % p._ruta.length; p._pausaT = 1 + Math.random() * 2; p.mov = false; return; }
+    p.mov = true;
     const v = 1.15; p.a = Math.atan2(wy - p.y, wx - p.x); p.x += (wx - p.x) / d * v * dt; p.y += (wy - p.y) / d * v * dt; p.walk += dt * v * 4.5;
     const h = collideWorld(p.x, p.y, 0.4); if (h) { p.x += h[0]; p.y += h[1]; }
     p._safeX = p.x; p._safeY = p.y;
@@ -339,11 +369,12 @@
   function deambular(p, dt) {
     p._pausaT -= dt;
     if (!p._wx || Math.hypot(p._wx - p.x, p._wy - p.y) < 0.6 || p._pausaT <= 0) {
-      if (p._pausaT > 0) return; // sigue parado
+      if (p._pausaT > 0) { p.mov = false; return; } // sigue parado
       const [hx, hy] = L2W(...p._home2), ang = Math.random() * Math.PI * 2, r = Math.random() * p._wander;
       p._wx = hx + Math.cos(ang) * r; p._wy = hy + Math.sin(ang) * r; p._pausaT = 2 + Math.random() * 5;
-      return;
+      p.mov = false; return;
     }
+    p.mov = true;
     const d = Math.hypot(p._wx - p.x, p._wy - p.y), v = 0.75;
     p.a = Math.atan2(p._wy - p.y, p._wx - p.x); p.x += (p._wx - p.x) / d * v * dt; p.y += (p._wy - p.y) / d * v * dt; p.walk += dt * v * 4.5;
     const h = collideWorld(p.x, p.y, 0.4); if (h) { p.x += h[0]; p.y += h[1]; }
@@ -358,7 +389,7 @@
   }
   function gendarmesIA(dt) {
     if (grab) {
-      const p = grab, d = Math.hypot(p.x - player.x, p.y - player.y); grabT -= dt; p.forcejeo = true;
+      const p = grab, d = Math.hypot(p.x - player.x, p.y - player.y); grabT -= dt; p.forcejeo = true; p.mov = false;
       if (d > 4.5) { grab = null; p.forcejeo = false; p._chaseT = 5; } // se te escapó por ahora: te persigue un rato
       else if (grabT <= 0) { p.forcejeo = false; capturado("Un gendarme te sorprendió fuera de tu celda."); }
       return;
@@ -370,9 +401,9 @@
         continue;
       }
       if (p._chaseT > 0) { p._chaseT -= dt; const d = Math.hypot(player.x - p.x, player.y - p.y);
-        if (d < 2.6 && aLaVista(p.x, p.y, player.x, player.y)) { grab = p; grabT = 2.6; sub(`<b class="az">Gendarme:</b> "¡Alto ahí! ¡Quieto!" — <b>F</b> forcejear, o quédate quieto`, 2.5); flash("¡TE AGARRARON!", "#ff8a5a"); continue; }
-        if (d > 0.1) { const v = 1.5; p.a = Math.atan2(player.y - p.y, player.x - p.x); p.x += (player.x - p.x) / d * v * dt; p.y += (player.y - p.y) / d * v * dt; p.walk += dt * v * 4.5;
-          const h = collideWorld(p.x, p.y, 0.4); if (h) { p.x += h[0]; p.y += h[1]; } p._safeX = p.x; p._safeY = p.y; }
+        if (d < 2.6 && aLaVista(p.x, p.y, player.x, player.y)) { grab = p; grabT = 2.6; p.mov = false; sub(`<b class="az">Gendarme:</b> "¡Alto ahí! ¡Quieto!" — <b>F</b> forcejear, o quédate quieto`, 2.5); flash("¡TE AGARRARON!", "#ff8a5a"); continue; }
+        if (d > 0.1) { p.mov = true; const v = 1.5; p.a = Math.atan2(player.y - p.y, player.x - p.x); p.x += (player.x - p.x) / d * v * dt; p.y += (player.y - p.y) / d * v * dt; p.walk += dt * v * 4.5;
+          const h = collideWorld(p.x, p.y, 0.4); if (h) { p.x += h[0]; p.y += h[1]; } p._safeX = p.x; p._safeY = p.y; } else p.mov = false;
         continue;
       }
       patrullar(p, dt);
