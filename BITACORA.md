@@ -168,6 +168,8 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
   - ✨ **Tecla X = modo desarrollador**: los límites se ven como cortinas de luz en la calle (sin colisión, el jugador normal no los ve), con panel de zona, barrio, posición, distancia a cada límite, peatones y fps.
   - 📝 Imagen para revisar: `referencias/zonas/zonas_punta_arenas.png`. Por confirmar: El Pingüino (quedó en Centro), Barrio Croata (quedó en Norte), dónde está La Chilota.
 
+- **05:00** Se sube todo a GitHub (repo de Rorro y de Seba): zonas, modo X, pizarra y sistema de registro. Chequeo: TODO BIEN.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -175,28 +177,28 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 25 commits · +3454 / −320 líneas
+### 2026-12-18 (viernes) · 26 commits · +3458 / −321 líneas
 
-- **04:57** 💻 `e061d2c` 🔧 Arreglo — Bitácora: enlaza solo la ficha de cada tarea y reconoce mejor los arreglos
+- **04:57** 🏠 `e061d2c` 🔧 Arreglo — Bitácora: enlaza solo la ficha de cada tarea y reconoce mejor los arreglos
   - Tamaño: pequeño (+6 / −6 en 3 archivos)
   - Archivos: `BITACORA.md` +2/−3, `tools/bitacora.py` +3/−2, `registro/ultimo_chequeo.md` +1/−1
-- **04:56** 💻 `9faa48a` 📝 Notas — Ficha del sistema de registro y bitácora al día
+- **04:56** 🏠 `9faa48a` 📝 Notas — Ficha del sistema de registro y bitácora al día
   - Tamaño: pequeño (+83 / −37 en 4 archivos)
   - Archivos: `registro/2026-12-18_sistema-de-registro.md` +66/−0, `BITACORA.md` +15/−35, `PIZARRA.md` +1/−1, `registro/ultimo_chequeo.md` +1/−1
-- **04:55** 💻 `ffabdf9` ✨ Agregado — Registro completo: fichas por tarea, mapa de conexiones entre archivos (CONEXIONES.md) y chequeo automático de salud del juego
+- **04:55** 🏠 `ffabdf9` ✨ Agregado — Registro completo: fichas por tarea, mapa de conexiones entre archivos (CONEXIONES.md) y chequeo automático de salud del juego
   - Tamaño: grande (+1965 / −27 en 17 archivos)
   - Archivos: `registro/conexiones.json` +747/−0, `CONEXIONES.md` +398/−0, `tools/conexiones.py` +156/−0, `BITACORA.md` +69/−25, `tools/chequeo.py` +85/−0, `registro/2026-12-18_zonas-modo-x.md` +62/−0 y 11 más
   - 📋 Ficha: [Sistema de registro: fichas, conexiones y chequeo](registro/2026-12-18_sistema-de-registro.md)
-- **04:48** 💻 `9689524` 📝 Notas — Bitácora: registro de cada tarea (pedido, listo, resultado, intentos, qué falló) y puntos débiles del juego
+- **04:48** 🏠 `9689524` 📝 Notas — Bitácora: registro de cada tarea (pedido, listo, resultado, intentos, qué falló) y puntos débiles del juego
   - Tamaño: pequeño (+49 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +48/−1, `CLAUDE.md` +1/−1
-- **04:46** 💻 `0f45307` 📝 Notas — Pizarra: todas las tareas del proyecto (hechas, pendientes e ideas) enlazadas a sus commits y a su documentación
+- **04:46** 🏠 `0f45307` 📝 Notas — Pizarra: todas las tareas del proyecto (hechas, pendientes e ideas) enlazadas a sus commits y a su documentación
   - Tamaño: mediano (+201 / −91 en 3 archivos)
   - Archivos: `PIZARRA.md` +196/−89, `BITACORA.md` +4/−1, `CLAUDE.md` +1/−1
-- **04:40** 💻 `1e34036` ✨ Agregado — Pizarra de tareas (PIZARRA.md): hecho, falta, tokens y tiempo aproximado
+- **04:40** 🏠 `1e34036` ✨ Agregado — Pizarra de tareas (PIZARRA.md): hecho, falta, tokens y tiempo aproximado
   - Tamaño: pequeño (+112 / −2 en 3 archivos)
   - Archivos: `PIZARRA.md` +106/−0, `BITACORA.md` +5/−1, `CLAUDE.md` +1/−1
-- **04:27** 💻 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
+- **04:27** 🏠 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
   - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
   - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
   - Puede afectar a 7 archivos que dependen de lo tocado: `derrape.js`, `game.js`, `mando.js`, `pololos.js`, `puntos.js`, `vista3d.js`, `yonleixton.js`

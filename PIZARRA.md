@@ -18,7 +18,7 @@ lo que se demoran en probar. Son estimaciones: si aparece un error difícil, pue
 **Regla:** cuando una tarea pasa a ✅, se mueve a "Ya hecho" con su enlace al cambio en GitHub y el lugar de
 `BITACORA.md` o `PLAN.md` donde quedó cómo se hizo y cómo se probó. Si no está documentada, no se marca como hecha.
 
-**Próximos sugeridos:** 1.4 → 1.5 → 2.1 → 2.2 → 2.4 → 2.5
+**Próximos sugeridos:** 1.4 → 2.1 → 2.2 → 2.4 → 2.5
 
 ---
 
@@ -80,7 +80,6 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 | # | Tarea | Detalle | Tokens | Tiempo |
 |---|---|---|---|---|
 | 1.4 | Confirmar barrios dudosos | El Pingüino (quedó en Centro), Barrio Croata (quedó en Norte), dónde queda La Chilota | 30k | 10 min |
-| 1.5 | Subir las zonas al GitHub | Están en commit local | 10k | 5 min |
 | 1.6 | Barrios dentro de cada zona | Revisar los 188 nombres y agregar los que falten o se conozcan distinto | 80k | 30 min |
 | 1.7 | Ruta del GPS dibujada sobre la calle en 3D | Hoy solo se ve en el mapa y el minimapa | 150k | 45 min |
 
