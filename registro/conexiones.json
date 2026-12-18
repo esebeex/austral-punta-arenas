@@ -65,6 +65,10 @@
   ],
   "lo_modifican": []
  },
+ "caminos_dev.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
  "caminos_ripio.js": {
   "lo_usan": [],
   "lo_modifican": []
@@ -274,6 +278,7 @@
    "autos3d.js",
    "bencineras.js",
    "calle.js",
+   "caminos_dev.js",
    "camiones.js",
    "carabineros.js",
    "carcel.js",
@@ -426,6 +431,7 @@
    "arte.js",
    "bencineras.js",
    "calle.js",
+   "caminos_dev.js",
    "carcel.js",
    "dreams.js",
    "interiores.js",
@@ -437,6 +443,7 @@
    "arte.js",
    "bencineras.js",
    "calle.js",
+   "caminos_dev.js",
    "carcel.js",
    "dreams.js"
   ]
@@ -503,10 +510,12 @@
  },
  "radio.js": {
   "lo_usan": [
+   "caminos_dev.js",
    "flaitemusica.js",
    "sonido.js"
   ],
   "lo_modifican": [
+   "caminos_dev.js",
    "flaitemusica.js"
   ]
  },
@@ -639,6 +648,7 @@
    "arte.js",
    "bencineras.js",
    "calle.js",
+   "caminos_dev.js",
    "camiones.js",
    "carabineros.js",
    "carcel.js",
@@ -717,6 +727,7 @@
  "vista3d.js": {
   "lo_usan": [
    "arte.js",
+   "caminos_dev.js",
    "carcel.js",
    "casino.js",
    "editor.js",
@@ -740,8 +751,11 @@
  "zonas.js": {
   "lo_usan": [
    "arte.js",
+   "caminos_dev.js",
    "mapa.js"
   ],
-  "lo_modifican": []
+  "lo_modifican": [
+   "caminos_dev.js"
+  ]
  }
 }

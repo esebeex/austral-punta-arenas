@@ -43,6 +43,7 @@ Además, `PLAN.md` tiene el detalle técnico largo de cada pedido (sobre todo de
 | 2026-12-18 | [Radio APAGADA](2026-12-18_radio-apagada.md) | 🩹 |
 | 2026-12-18 | [Zonas y modo desarrollador](2026-12-18_zonas-modo-x.md) | 🔁 |
 | 2026-12-18 | [Sistema de registro](2026-12-18_sistema-de-registro.md) | 🔁 |
+| 2026-12-18 | [Caminos de peatones con X](2026-12-18_caminos-peatones.md) | 🔁 |
 
 Las tareas de antes del 17 de diciembre no tienen ficha: su detalle está en `PLAN.md` (la tabla **Registro de tareas**
 de la bitácora dice en qué sección).

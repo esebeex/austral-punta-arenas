@@ -18,7 +18,7 @@ lo que se demoran en probar. Son estimaciones: si aparece un error difícil, pue
 **Regla:** cuando una tarea pasa a ✅, se mueve a "Ya hecho" con su enlace al cambio en GitHub y el lugar de
 `BITACORA.md` o `PLAN.md` donde quedó cómo se hizo y cómo se probó. Si no está documentada, no se marca como hecha.
 
-**Próximos sugeridos:** 2.1 → 2.2 → 2.4 → 2.5
+**Próximos sugeridos:** 2.2 → 2.4 → 2.5
 
 ---
 
@@ -55,6 +55,7 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 | H.25 | Música flaite por distancia, emisora y minuto al azar | 18 dic | [`09b20af`](https://github.com/rorritsss/austral-punta-arenas/commit/09b20af) [`3f2b40a`](https://github.com/rorritsss/austral-punta-arenas/commit/3f2b40a) | BITACORA: 18 dic 03:05 y 03:13 · PLAN: "Música flaite" |
 | H.26 | Radio APAGADA que apaga de verdad | 18 dic | [`d6151a4`](https://github.com/rorritsss/austral-punta-arenas/commit/d6151a4) | BITACORA: 18 dic 03:18 |
 | H.27 | Zonas Norte / Centro / Sur y modo desarrollador con X | 18 dic | [`b6f29b6`](https://github.com/rorritsss/austral-punta-arenas/commit/b6f29b6) | BITACORA: 18 dic (zonas) · CLAUDE.md: "Zonas" |
+| H.28 | Caminos de peatones visibles con X: veredas, cruces y lo que está mal (falta que Seba lo mire) | 18 dic | [`5273587`](https://github.com/rorritsss/austral-punta-arenas/commit/5273587) | [📋 ficha](registro/2026-12-18_caminos-peatones.md) |
 
 ---|---|
 | Mundo | Mapa real de Punta Arenas en 3D: calles, 57 mil edificios, relieve, mar, árboles con viento, clima y hora, cielo austral con aurora |
@@ -85,8 +86,7 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 ### 2. Zona Centro
 | # | Tarea | Detalle | Tokens | Tiempo |
 |---|---|---|---|---|
-| 2.1 | Caminos de peatones visibles con X | Líneas amarillas con flechas; cruces en otro color; en rojo lo que esté mal | 150k | 45 min |
-| 2.2 | Peatones solo por vereda | Que no pisen la calzada en rotondas, bandejones ni esquinas. Meta: 0 en la calle | 200k | 1 h |
+| 2.2 | Peatones solo por vereda | Que no pisen la calzada en rotondas, bandejones ni esquinas. Meta: 0 en la calle. Usar lo rojo de la X (hoy 9 % de vereda mal: dentro de edificios en calles angostas, por el pasto en la Plaza; 69 cruces en diagonal) y medir con `CAMINOS_DEV.resumen()` | 200k | 1 h |
 | 2.3 | Senderos de la Plaza y Paseo Colón | Usar los 23 senderos que ya tiene el mapa | 120k | 40 min |
 | 2.4 | Cruces con semáforo | Esperan el rojo en la esquina, cruzan con verde, algún apurado se pasa | 250k | 1 a 1,5 h |
 | 2.5 | Plaza viva | | 300k | 1,5 h |

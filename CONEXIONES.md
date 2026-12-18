@@ -18,7 +18,7 @@ pueden romper. Si algo falla después de un cambio, busca aquí qué otros archi
 
 Banderas o listas compartidas: si se portan raro, revisar todos los que las tocan.
 
-- `EXTRAS3D`: `noche.js`, `arte.js`, `bencineras.js`, `dreams.js`, `calle.js`, `carcel.js`
+- `EXTRAS3D`: `noche.js`, `arte.js`, `caminos_dev.js`, `bencineras.js`, `dreams.js`, `calle.js`, `carcel.js`
 - `MARCADORES`: `tuning.js`, `casino.js`, `pololos.js`, `gente.js`, `bencineras.js`
 - `MENU_ABIERTO`: `vida.js`, `tienda.js`, `tuning.js`, `super.js`, `casino.js`, `celular.js`, `ia.js`, `interiores.js`, `arte.js`, `yonleixton.js`, `puntos.js`
 - `pintarCel`: `vida.js`, `pololos.js`, `celular.js`
@@ -29,11 +29,11 @@ Banderas o listas compartidas: si se portan raro, revisar todos los que las toca
 
 | Archivo | Lo usan | Lo modifican | Tipo |
 |---|---|---|---|
-| `vida.js` | 44 archivos | 33 archivos | script |
-| `game.js` | 48 archivos | 21 archivos | script |
+| `vida.js` | 45 archivos | 33 archivos | script |
+| `game.js` | 49 archivos | 21 archivos | script |
 | `sonido.js` | 33 archivos | 3 archivos | script |
 | `clima.js` | 19 archivos | 2 archivos | script |
-| `noche.js` | 10 archivos | 5 archivos | script |
+| `noche.js` | 11 archivos | 6 archivos | script |
 | `transito.js` | 12 archivos | 4 archivos | script |
 | `casino.js` | 15 archivos | 1 archivos | script |
 | `tuning.js` | 9 archivos | 4 archivos | script |
@@ -42,12 +42,12 @@ Banderas o listas compartidas: si se portan raro, revisar todos los que las toca
 | `arrestoUI.js` | 13 archivos | 1 archivos | script |
 | `policia.js` | 11 archivos | 2 archivos | script |
 | `tienda.js` | 5 archivos | 4 archivos | script |
+| `vista3d.js` | 11 archivos | 0 archivos | módulo |
 | `mando.js` | 10 archivos | 0 archivos | script |
-| `vista3d.js` | 10 archivos | 0 archivos | módulo |
 
 ## Detalle por archivo
 
-Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js` → `lejano.js` → `game.js` → `fisica.js` → `vida.js` → `clima.js` → `sonido.js` → `combate.js` → `editor.js` → `tienda.js` → `mapa.js` → `radio.js` → `estacionados.js` → `robo.js` → `tuning.js` → `super.js` → `casino.js` → `choques.js` → `transito.js` → `derrape.js` → `pololos.js` → `celular.js` → `armas.js` → `pelea.js` → `policia.js` → `arrestoUI.js` → `fiscaliza.js` → `gente.js` → `costanera_noche.js` → `ia.js` → `estilos_barrios.js` → `ciudad_extra.js` → `interiores.js` → `curado.js` → `adentro.js` → `noche.js` → `arte.js` → `yonleixton.js` → `zonas.js` → `flaitemusica.js` → `bencineras.js` → `tele.js` → `dreams.js` → `camiones.js` → `puntos.js` → `carabineros.js` → `taco.js` → `calle.js` → `mando.js` → `carcel.js` → `vista3d.js`
+Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js` → `lejano.js` → `game.js` → `fisica.js` → `vida.js` → `clima.js` → `sonido.js` → `combate.js` → `editor.js` → `tienda.js` → `mapa.js` → `radio.js` → `estacionados.js` → `robo.js` → `tuning.js` → `super.js` → `casino.js` → `choques.js` → `transito.js` → `derrape.js` → `pololos.js` → `celular.js` → `armas.js` → `pelea.js` → `policia.js` → `arrestoUI.js` → `fiscaliza.js` → `gente.js` → `costanera_noche.js` → `ia.js` → `estilos_barrios.js` → `ciudad_extra.js` → `interiores.js` → `curado.js` → `adentro.js` → `noche.js` → `arte.js` → `yonleixton.js` → `zonas.js` → `caminos_dev.js` → `flaitemusica.js` → `bencineras.js` → `tele.js` → `dreams.js` → `camiones.js` → `puntos.js` → `carabineros.js` → `taco.js` → `calle.js` → `mando.js` → `carcel.js` → `vista3d.js`
 
 ### `adentro.js`
 - **Define:** `ADENTRO`, `PEGAR`
@@ -89,6 +89,12 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 - **Define:** `BICI`, `CALLE_ERR`, `EXTRAS3D`, `POSES3D`, `spawnPeaton`, `toggleCar`, `updatePlayer`
 - **Usa de:** `clima.js` (CLIMA); `game.js` (PADV, cars, collideWorld, ctx, flash, gQuery…); `gente.js` (GENTE); `interiores.js` (INTERIOR); `mando.js` (GLIFO); `noche.js` (EXTRAS3D); `sonido.js` (SND); `transito.js` (TRANSITO); `vida.js` (CAMINABLE, MENU_ABIERTO, gente, ropaNueva, spawnPeaton, sub)
 - **Lo usan:** `vista3d.js`
+- **Lo modifican:** —
+
+### `caminos_dev.js`
+- **Define:** `CAMINOS_DEV`, `EXTRAS3D`
+- **Usa de:** `game.js` (collideWorld, gQuery, inSea, mapaOn, nearestOnSeg, player…); `noche.js` (EXTRAS3D); `radio.js` (RADIO); `vida.js` (CAMINABLE, enCalzada, fueraDeCalzada, puntoVereda); `vista3d.js` (VISTA3D); `zonas.js` (ZONAS)
+- **Lo usan:** —
 - **Lo modifican:** —
 
 ### `caminos_ripio.js`
@@ -232,7 +238,7 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 ### `game.js`
 - **Define:** `$calle`, `$carga`, `$crTip`, `$hud`, `$mapa`, `$tinte`, `AREAS_VERDES`, `AREA_COL`, `CAR_COLS`, `CELL`, `COLECTIVOS_REAL`, `COLEC_COL`, `DEM`, `DRIV`, `LIGHT`, `MUELLES`, `NPC_MAX`, `ONEWAY`, `OUT`, `PADV`, `PERFIL_AUTO`, `POI_ICON`, `POI_TOP`, `PRAT`, `PRAT_ALTO`, `ROOF`, `ROOF_L`, `ROOF_S`, `SHADES`, `SIG`, `START`, `SUPERFICIES`, `TINTES`, `TIPS`, `VIEW_N`, `WALL`, `__mapaT`, `_sep`, `aGrid`, `aSt` y 124 más
 - **Usa de:** `arrestoUI.js` (ARRESTO, registrarDelito); `arte.js` (FOTO); `camiones.js` (CAMIONES); `casino.js` (CASINO); `choques.js` (CHOQUES); `ciudad_extra.js` (KIOSCOS); `clima.js` (CLIMA); `curado.js` (CURADO); `derrape.js` (CARRERA); `fisica.js` (FISICA); `interiores.js` (INTERIOR); `mando.js` (PAD); `robo.js` (ROBO); `sonido.js` (SND); `tienda.js` (TIENDA); `transito.js` (EVENTO); `vida.js` ($aviso, DELITOS, MENU_ABIERTO, ROBADO, VIDA, buscado…); `vista3d.js` (VISTA3D, sangrar)
-- **Lo usan:** `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `celular.js`, `choques.js`, `ciudad_extra.js`, `clima.js`, `combate.js`, `costanera_noche.js`, `curado.js`, `derrape.js`, `dreams.js`, `editor.js`, `estacionados.js`, `fiscaliza.js`, `flaitemusica.js`, `gente.js`, `grabado.js`, `ia.js`, `interiores.js`, `mando.js`, `mapa.js`, `noche.js`, `pelea.js`, `personajes.js`, `policia.js`, `pololos.js`, `puntos.js`, `radio.js`, `robo.js`, `sonido.js`, `super.js`, `taco.js`, `tienda.js`, `transito.js`, `tuning.js`, `vida.js`, `vista3d.js`, `yonleixton.js`, `zonas.js`
+- **Lo usan:** `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `caminos_dev.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `celular.js`, `choques.js`, `ciudad_extra.js`, `clima.js`, `combate.js`, `costanera_noche.js`, `curado.js`, `derrape.js`, `dreams.js`, `editor.js`, `estacionados.js`, `fiscaliza.js`, `flaitemusica.js`, `gente.js`, `grabado.js`, `ia.js`, `interiores.js`, `mando.js`, `mapa.js`, `noche.js`, `pelea.js`, `personajes.js`, `policia.js`, `pololos.js`, `puntos.js`, `radio.js`, `robo.js`, `sonido.js`, `super.js`, `taco.js`, `tienda.js`, `transito.js`, `tuning.js`, `vida.js`, `vista3d.js`, `yonleixton.js`, `zonas.js`
 - **Lo modifican:** `autos3d.js` (luz); `calle.js` (last, look, player, toggleCar, updatePlayer); `camiones.js` (ctx); `carabineros.js` (mctx); `casino.js` (look, player); `ciudad_extra.js` (areas, blds, roads); `costanera_noche.js` (player); `curado.js` (player); `derrape.js` (ctx); `editor.js` (cam, player); `interiores.js` (look, player); `mapa.js` (__mapaT, drawMapa, mapaS, mctx, toggleMapa); `noche.js` (player); `pelea.js` (player); `pololos.js` (look, player); `robo.js` (look, player, toggleCar); `sonido.js` (damage, flash); `taco.js` (ctx); `tuning.js` (perfilAuto); `vida.js` (ctx, look, mctx, player); `yonleixton.js` (spawnNPC, updateNPC)
 
 ### `gente.js`
@@ -280,8 +286,8 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 ### `noche.js`
 - **Define:** `EXTRAS3D`, `NOCHE`
 - **Usa de:** `adentro.js` (ADENTRO); `armas.js` (ARMAS); `arrestoUI.js` (ARRESTO); `casino.js` (CASINO); `clima.js` (CLIMA); `curado.js` (CURADO); `game.js` (bSt, blds, collideWorld, flash, gQuery, pip…); `gente.js` (GENTE); `interiores.js` (INTERIOR); `pelea.js` (PELEA); `sonido.js` (SND); `vida.js` (buscado, dinero, fmt, gente, guardar, quitarPeaton…)
-- **Lo usan:** `adentro.js`, `arte.js`, `bencineras.js`, `calle.js`, `carcel.js`, `dreams.js`, `interiores.js`, `noche3d.js`, `puntos.js`, `vista3d.js`
-- **Lo modifican:** `arte.js` (EXTRAS3D); `bencineras.js` (EXTRAS3D); `calle.js` (EXTRAS3D); `carcel.js` (EXTRAS3D); `dreams.js` (EXTRAS3D)
+- **Lo usan:** `adentro.js`, `arte.js`, `bencineras.js`, `calle.js`, `caminos_dev.js`, `carcel.js`, `dreams.js`, `interiores.js`, `noche3d.js`, `puntos.js`, `vista3d.js`
+- **Lo modifican:** `arte.js` (EXTRAS3D); `bencineras.js` (EXTRAS3D); `calle.js` (EXTRAS3D); `caminos_dev.js` (EXTRAS3D); `carcel.js` (EXTRAS3D); `dreams.js` (EXTRAS3D)
 
 ### `noche3d.js`
 - **Define:** —
@@ -322,8 +328,8 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 ### `radio.js`
 - **Define:** `RADIO`
 - **Usa de:** `game.js` (mapaOn, player); `vida.js` (MENU_ABIERTO, detener)
-- **Lo usan:** `flaitemusica.js`, `sonido.js`
-- **Lo modifican:** `flaitemusica.js` (RADIO)
+- **Lo usan:** `caminos_dev.js`, `flaitemusica.js`, `sonido.js`
+- **Lo modifican:** `caminos_dev.js` (RADIO); `flaitemusica.js` (RADIO)
 
 ### `robo.js`
 - **Define:** `ROBO`, `toggleCar`
@@ -376,13 +382,13 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 ### `vida.js`
 - **Define:** `$aviso`, `$cel`, `$menu`, `$sub`, `ACC_P`, `ADJ`, `CAMINABLE`, `CHARLA`, `COMI`, `DELITOS`, `DEST_CAT`, `FOOT`, `GENTE_MAX`, `MENU_ABIERTO`, `MOLESTO`, `MULTA`, `NOMBRES`, `PARA`, `POLI`, `ROBADO`, `ROPA`, `SALUDOS`, `SENTENCIAS`, `VIDA`, `__menuCerradoT`, `_hud`, `_tmpCruce`, `_tmpVer`, `_upd`, `aLaVista`, `abrirMenu`, `accionJugador`, `aceptar`, `adj`, `anclaVereda`, `anclarPeaton`, `aparecerPatrulla`, `audienciaJuez`, `avisoP`, `buscado` y 72 más
 - **Usa de:** `arrestoUI.js` (ArrestoUI, registrarDelito); `carcel.js` (CARCEL); `casino.js` (CASINO); `choques.js` (CHOQUES); `game.js` (ONEWAY, OUT, START, alAgua, cars, collideWorld…); `gente.js` (GENTE); `mando.js` (GLIFO, PAD); `pelea.js` (PELEA); `policia.js` (TESTIGOS); `pololos.js` (POLOLOS); `sonido.js` (SND); `transito.js` (EVENTO); `vista3d.js` (VISTA3D, sangrar); `yonleixton.js` (FRASE_PEATON)
-- **Lo usan:** `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `celular.js`, `choques.js`, `clima.js`, `combate.js`, `costanera_noche.js`, `curado.js`, `derrape.js`, `editor.js`, `fiscaliza.js`, `flaitemusica.js`, `game.js`, `gente.js`, `ia.js`, `interiores.js`, `interiores3d.js`, `mando.js`, `mapa.js`, `noche.js`, `pelea.js`, `policia.js`, `pololos.js`, `puntos.js`, `radio.js`, `robo.js`, `sonido.js`, `super.js`, `taco.js`, `tele.js`, `tienda.js`, `transito.js`, `tuning.js`, `vista3d.js`, `yonleixton.js`, `zonas.js`
+- **Lo usan:** `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `caminos_dev.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `celular.js`, `choques.js`, `clima.js`, `combate.js`, `costanera_noche.js`, `curado.js`, `derrape.js`, `editor.js`, `fiscaliza.js`, `flaitemusica.js`, `game.js`, `gente.js`, `ia.js`, `interiores.js`, `interiores3d.js`, `mando.js`, `mapa.js`, `noche.js`, `pelea.js`, `policia.js`, `pololos.js`, `puntos.js`, `radio.js`, `robo.js`, `sonido.js`, `super.js`, `taco.js`, `tele.js`, `tienda.js`, `transito.js`, `tuning.js`, `vista3d.js`, `yonleixton.js`, `zonas.js`
 - **Lo modifican:** `adentro.js` (buscadoT); `armas.js` (VIDA); `arte.js` (MENU_ABIERTO); `calle.js` (spawnPeaton); `camiones.js` (VIDA); `carabineros.js` (POLI, VIDA); `carcel.js` (VIDA, buscadoT); `casino.js` (MENU_ABIERTO); `celular.js` (MENU_ABIERTO, celAbierto, pintarCel); `choques.js` (buscado); `clima.js` (VIDA); `combate.js` (buscadoT, golpeT); `costanera_noche.js` (VIDA, gente); `derrape.js` (VIDA); `fiscaliza.js` (POLI, VIDA, buscado, buscadoT); `game.js` ($aviso); `gente.js` (VIDA, ropaNueva, spawnPeaton); `ia.js` (MENU_ABIERTO, VIDA, saludoT); `interiores.js` (MENU_ABIERTO, buscadoT); `mando.js` (sub); `mapa.js` (VIDA, rutaDe); `noche.js` (gente); `pelea.js` (VIDA, jugadorHeridoN); `policia.js` (POLI, VIDA, buscadoT); `pololos.js` ($cel, VIDA, pintarCel); `puntos.js` (MENU_ABIERTO, VIDA); `robo.js` (pick); `super.js` (MENU_ABIERTO); `taco.js` (POLI, VIDA, buscado, buscadoT); `tienda.js` (MENU_ABIERTO); `transito.js` (buscadoT); `tuning.js` (MENU_ABIERTO); `yonleixton.js` (MENU_ABIERTO, VIDA, celAbierto, spawnPeaton)
 
 ### `vista3d.js` (módulo)
 - **Define:** `ARBOLES`, `PASTO_N`, `SANGRE`, `VISTA3D`, `__arb`, `__ripMat`, `sangrar`
 - **Usa de:** `armas.js` (ARMAS, RECOGIBLES); `arte.js` (FOTO); `calle.js` (POSES3D); `carroceria.js` (mix); `casino.js` (CASINO); `ciudad_extra.js` (CIUDAD_EXTRA, CIUDAD_EXTRA_FRAME); `clima.js` (CLIMA); `curado.js` (CURADO); `derrape.js` (MARCAS); `estilos_barrios.js` (ESTILOS_BARRIOS, ESTILOS_ZONAS); `fiscaliza.js` (CONOS); `game.js` (cars, collideWorld, enCauce, heightAt, inSea, look…); `interiores.js` (INTERIOR); `noche.js` (EXTRAS3D); `policia.js` (ROPA_JUGADOR); `pololos.js` (OBJETOS_MISION, TRABAJANDO); `super.js` (LETREROS); `tuning.js` (MARCADORES, TALLER_CAM); `vida.js` (accionJugador, enCalzada, enCalzadaParalela, gente, objetivoViaje, viajeActual)
-- **Lo usan:** `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
+- **Lo usan:** `arte.js`, `caminos_dev.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
 - **Lo modifican:** —
 
 ### `yonleixton.js`
@@ -394,5 +400,5 @@ Orden de carga en `index.html`: `grabado.js` → `map.js` → `caminos_ripio.js`
 ### `zonas.js`
 - **Define:** `ZONAS`
 - **Usa de:** `arrestoUI.js` (ARRESTO); `arte.js` (FOTO); `carcel.js` (CARCEL); `game.js` (currentBarrio, flash, inSea, mapaOn, player); `grabado.js` (GRABADO); `vida.js` (celAbierto); `vista3d.js` (VISTA3D)
-- **Lo usan:** `arte.js`, `mapa.js`
-- **Lo modifican:** —
+- **Lo usan:** `arte.js`, `caminos_dev.js`, `mapa.js`
+- **Lo modifican:** `caminos_dev.js` (ZONAS)
