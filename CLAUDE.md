@@ -226,3 +226,7 @@ que frena sin que se vea nada ahí. (3) ver el gotcha de `estado: "sentado"` má
 - Apps nuevas del celular: empujar a `CELULAR.APPS` un objeto con `pintar($cel)` y `tecla(code)`.
 - **GOTCHA**: el mapa grande tapa todo (z-index 30) y mientras está abierto no se dibuja el 3D (`game.js`, `if (!mapaOn)`).
 - **GOTCHA**: los autos con patente especial no pueden ir instanciados (el atlas de patentes es solo chileno): ver `instanciable` en `autos3d.js`.
+
+## Música flaite (2026-12-18)
+- `game/flaitemusica.js`: temas en `game/assets/musica_flaite/` + `lista.json`. **Los mp3 están en `.gitignore`: nunca subirlos** (derechos de autor).
+- Emisoras que se desbloquean: objeto en `RADIO.EMISORAS` con `disponible()`; radio.js las salta si devuelve false.

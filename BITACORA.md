@@ -81,6 +81,12 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
   - 🔧 Los avisos y WhatsApp ya no quedan encima del mapa. El mimo vuelve a su puesto si lo espantan.
   - ⚡ Con el mapa abierto el 3D no se dibuja: el mapa pasó de 26 a 65 fps. Juego en MEDIA: 53 fps en la Plaza.
 
+- **03:05** Pedido: música flaite "bajo reventando" en los autos flaites y en la radio.
+  - ✨ 12 temas saturados del usuario en `game/assets/musica_flaite/` (lista en `lista.json`). **Los mp3 no se suben a GitHub** (derechos de autor y 84 MB): quien baje el juego escucha el dembow sintético de siempre.
+  - ✨ Autos flaites del tráfico: prenden y apagan la música en ratos al azar; suena desde el auto con volumen por distancia, solo el bajo de lejos y paneo izquierda/derecha (`game/flaitemusica.js`).
+  - ✨ Emisora "🔊 Bajo Reventando" en la radio si vas en un auto flaite; se desbloquea para siempre al tunear tu auto flaite (suspensión bajada + parlante + neón o polarizado), con aviso.
+  - Probado: volumen 0,90 a 4 m, 0,42 a 60 m (solo bajo), silencio a 400 m; radio, desbloqueo y corte al bajarse.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -88,8 +94,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 4 commits · +553 / −83 líneas
+### 2026-12-18 (viernes) · 5 commits · +557 / −84 líneas
 
+- **02:54** 💻 `ed2f0a4` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **02:54** 💻 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
   - Tamaño: mediano (+183 / −66 en 7 archivos) · ⚠️ motor
   - Archivos: `game/mapa.js` +146/−63, `BITACORA.md` +16/−1, `PLAN.md` +11/−0, `CLAUDE.md` +7/−0, `game/game.js` +1/−1, `game/index.html` +1/−1 y 1 más

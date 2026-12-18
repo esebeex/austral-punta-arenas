@@ -11,3 +11,6 @@ __pycache__/
 # respaldos sueltos y zips que ya están descomprimidos
 _respaldo_*.js
 data/modelos/*.zip
+
+# música flaite: temas con derechos de autor, solo para jugar en este PC (no se suben al repo público)
+game/assets/musica_flaite/*.mp3

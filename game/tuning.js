@@ -42,9 +42,9 @@
     if (tipo === "b") { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55); o.connect(g); g.connect(lp); o.start(t); o.stop(t + 0.6); }
   }
-  function fuenteMusica() { // [distancia, es el mío]
+  function fuenteMusica() { // [distancia, es el mío]. Con los temas reales (flaitemusica.js) los autos del tráfico suenan allá
     const f = player.car || player; let best = 1e9;
-    for (const c of cars) if (c.flaite && !c.dead && c !== player.car) { const d = Math.hypot(c.x - f.x, c.y - f.y); if (d < best) best = d; }
+    if (!(window.MUSICA_FLAITE && MUSICA_FLAITE.ok)) for (const c of cars) if (c.flaite && !c.dead && c !== player.car) { const d = Math.hypot(c.x - f.x, c.y - f.y); if (d < best) best = d; }
     if (player.car && player.car.mod && player.car.mod.parlante && window.RADIO && RADIO.actual === "APAGADA") return [0, true];
     return [best, false];
   }

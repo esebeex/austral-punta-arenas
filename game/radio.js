@@ -51,7 +51,7 @@
   audio.addEventListener("error", () => { if (sonando >= 0) mostrar(EMISORAS[sonando].n + " · sin señal", sonando); });
   addEventListener("wheel", e => {
     if (!player.car || mapaOn || window.MENU_ABIERTO) return;
-    idx = (idx + (e.deltaY > 0 ? 1 : -1) + EMISORAS.length) % EMISORAS.length;
+    do idx = (idx + (e.deltaY > 0 ? 1 : -1) + EMISORAS.length) % EMISORAS.length; while (EMISORAS[idx].disponible && !EMISORAS[idx].disponible()); // emisoras que se desbloquean (flaitemusica.js)
     localStorage.setItem("austral_radio", idx); mostrar(EMISORAS[idx].n); sonando = -2; aplicar();
   }, { passive: true });
   addEventListener("keydown", e => { if (e.code === "KeyK") setTimeout(() => { sonando = -2; aplicar(); }, 0); });

@@ -1153,3 +1153,10 @@ Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (
 4. Mapa (`mapa.js`): base propia `construirBase()` (reemplaza a `buildMapaBase`), etiquetas con cajas (`libre()`), barrios por
    importancia (`rangos()`), z-index 30 y el 3D en pausa mientras está abierto.
 5. Pendiente: ver con el usuario si quiere misiones con Don Ñato o Don Efraín (cobradores que te persiguen) y ajustar montos.
+
+## 2026-12-18 · Música flaite "bajo reventando"
+- `game/flaitemusica.js` (`MUSICA_FLAITE`): 2 voces Web Audio (lowshelf + pasa-bajos + paneo + volumen) para los 2 autos flaites más
+  cercanos que tengan la música prendida (`c._mus`, cambia en ratos al azar). Emisora `🔊 Bajo Reventando` agregada a `RADIO.EMISORAS`
+  con `disponible()` (radio.js salta las emisoras no disponibles). Desbloqueo guardado en `LS+"radioFlaite"`.
+- Los temas reales apagan el dembow sintético de los autos del tráfico (`tuning.js`), que sigue si faltan los mp3.
+- Límite: el servidor de prueba no permite adelantar el mp3, así que cada auto empieza su tema desde el principio.
