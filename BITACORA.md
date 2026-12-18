@@ -6,13 +6,13 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 ## Dónde está todo
 | Qué | Dónde |
 |---|---|
-| Juego (con su git) | `C:\Users\sebax\proyectos\austral-punta-arenas` |
-| ZIP original descargado | `C:\Users\sebax\proyectos\austral-punta-arenas-ZIP-original.zip` |
-| GitHub de Rorro (el principal) | `rorritsss/austral-punta-arenas`, rama `main`; en el git local, remoto `rorro` |
-| Tu GitHub | `esebeex/austral-punta-arenas`; en el git local, remoto `esebeex`. Lo nuevo está en la rama `vida-nocturna-y-arte` |
-| Estado antes de reordenar el git | rama local `respaldo-local` |
+| Repo principal | `rorritsss/austral-punta-arenas` (GitHub de Rorro). `esebeex` es colaborador y sube por pull request |
+| Copia de Seba | `esebeex/austral-punta-arenas` (su `main` viejo del 10 dic quedó como rama `main-antiguo`) |
+| Música flaite (mp3) | Solo en el PC de Seba, en `game/assets/musica_flaite/`. No va a GitHub (derechos de autor); sin ella suena el ritmo sintético |
+| Notas privadas del editor | `data/editor_pedidos.json`, nunca se sube |
 
-Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
+**Para jugar:** `abrir.bat` y abrir http://127.0.0.1:8765/index.html (para probar sin tocar tu partida: `index.html?prueba=1`).
+**Quién hizo qué:** todos los commits salen a nombre de `rorritsss` (así está configurado el proyecto). En el registro de abajo, 🏠 = hecho en el PC de Rorro y 💻 = hecho en el PC de Seba.
 
 ## Qué es cada .md del proyecto
 | Archivo | Para qué sirve | ¿Se sigue actualizando? |
@@ -20,7 +20,7 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 | `BITACORA.md` | Este archivo: registro de qué se hizo, cuándo y cuánto | Sí, en cada commit |
 | `PLAN.md` | Bitácora técnica larga: cada pedido, cómo se hizo, pruebas y pendientes | Sí, en cada sesión |
 | `CLAUDE.md` | Manual para Claude: archivos, reglas y trampas conocidas. Claude lo lee al empezar | Sí, cuando hay algo nuevo |
-| `README.md` | Presentación corta del juego para quien abra el GitHub | Poco (es del 9 de dic) |
+| `README.md` | Presentación del juego para quien abra el GitHub: qué es, cómo jugar, controles | Sí, cuando cambia algo visible |
 | `HISTORIA.md` | Guion de misiones y personajes ficticios, todavía sin aprobar ni implementar | No, es una propuesta |
 | `AUDITORIA.md` | Revisión de bugs del 9 de dic | No, quedó como foto de ese día |
 | `CIUDAD_AVANCE.md` | Informe de los detalles de la ciudad (`ciudad_extra.js`) del 9 de dic | No, quedó como foto de ese día |
@@ -37,13 +37,39 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 ## Resumen por etapa
 | Fechas | Dónde | Qué se logró |
 |---|---|---|
-| 09 y 10 dic | 🏠 PC de Rorro | Mundo abierto 3D sobre el mapa real, tráfico, interiores, taller, mando, tele; autos nuevos con abolladuras, robo de autos, camiones (bomberos, basurero, aljibe) |
-| 10 dic, madrugada | Tu GitHub (`esebeex/main`) | Versión paralela más antigua: Errázuriz nocturno, carabineros con audio. Ya está incluida en la de Rorro |
-| 15 dic | 🏠 PC de Rorro | Colectivos reales, NPCs con memoria, eventos (mimo, malabaristas, paros, incendios), atropellos realistas, sangre, carabineros de a pie, juez satírico, fachadas con foto |
-| 16 y 17 dic | 🏠 PC de Rorro | Cárcel jugable (Módulo 3) y sus arreglos |
-| 17 dic, tarde | 💻 este PC | Vida nocturna (5 locales, curado, peleas) e identidad artística (murales, cielo austral, modo foto, música) |
+| 09 y 10 dic | 🏠 Rorro | Mundo abierto 3D sobre el mapa real, tráfico, interiores, taller, mando, tele; autos nuevos con abolladuras, robo de autos, camiones (bomberos, basurero, aljibe) |
+| 10 dic, madrugada | GitHub de Seba (`esebeex/main`) | Versión paralela más antigua: Errázuriz nocturno, carabineros con audio. Ya está incluida en la de Rorro |
+| 15 dic | 🏠 Rorro | Colectivos reales, NPCs con memoria, eventos (mimo, malabaristas, paros, incendios), atropellos realistas, sangre, carabineros de a pie, juez satírico, fachadas con foto |
+| 16 y 17 dic | 🏠 Rorro | Cárcel jugable (Módulo 3) y sus arreglos |
+| 17 dic, tarde | 💻 Seba | Vida nocturna (5 locales, curado, peleas) e identidad artística (murales, cielo austral, modo foto, música) |
+| 18 dic, madrugada | 💻 Seba | Protagonista Yonleixton Maikeljakson, extranjeros con diálogos, autos argentinos, mapa nuevo, música flaite con sonido por distancia, arreglo de la radio |
 
-## Sesiones de trabajo en este PC (detalle a mano)
+## Pendientes (al 18 dic)
+| Tema | Qué falta |
+|---|---|
+| Vida nocturna | Confirmar en Street View dónde quedan LUX y Broadway; karaoke; poder subir al altillo de Club K |
+| Historia | Misiones con Don Ñato y Don Efraín (hoy solo cobran por WhatsApp); ajustar montos de deudas y pasaje |
+| Vehículos | Motos (no existen); animación de subir y bajar del auto |
+| Ciudad | Zona Franca caminable (espera fotos del interior); Cerro de la Cruz, Mercado, Muelle Prat |
+| Interfaz | Pasar celular y tiendas a la letra y colores nuevos |
+| Rendimiento | Gráficos ALTOS ~32 fps por la oclusión ambiental; volver a medir la Costanera en MEDIA |
+| Pruebas | Todo con mando PS4/DualSense; conversación con IA de un extranjero |
+
+## Si algo falla: cómo probar rápido cada sistema
+Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12):
+| Sistema | Comando | Archivo |
+|---|---|---|
+| Presentación de Yonleixton | `PROTA.intro()` | `game/yonleixton.js` |
+| WhatsApp de cobradores | `PROTA.whatsapp("nato")` (o `"efrain"`, `"mama"`, `"primo"`) | `game/yonleixton.js` |
+| Auto argentino | `ARGENTINOS.forzar()` | `game/yonleixton.js` |
+| Música de un auto flaite | `TUNING.flaitear(cars.find(c => c.npc && !c.serv))` | `game/flaitemusica.js` |
+| Aurora austral | `ARTE.forzarAurora = true` | `game/arte.js` |
+| Paro / incendio | `GENTE.forzarParo()` / `GENTE.forzarIncendio()` | `game/gente.js` |
+| Arresto y juez | teclas F8 (delito bajo) / F9 (delito alto) | `game/arrestoUI.js` |
+| Cárcel | tecla F10 | `game/carcel.js` |
+| Adelantar 3 horas | tecla L | `game/clima.js` |
+
+## Sesiones de trabajo en el PC de Seba (detalle a mano)
 
 ### 2026-12-17 (jueves)
 - **16:26** Se descarga el ZIP del repo de Rorro (`austral-punta-arenas-main.zip`, 32 MB).
@@ -64,15 +90,13 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
   - ✨ Modo foto (tecla I) con filtros y postal; música de ambiente generada; hojas y ráfagas.
   - Rendimiento medido: 60 a 64 fps en MEDIA; 32 a 33 en ALTOS (igual que antes, por la oclusión ambiental).
 - **22:36** Los dos commits se montan sobre la historia de Rorro y se suben a `esebeex/austral-punta-arenas`, rama `vida-nocturna-y-arte`.
-- **22:59** El proyecto se mueve de Descargas a `C:\Users\sebax\proyectos\austral-punta-arenas` (copia verificada: 787 archivos, idénticos). Se crea esta bitácora.
+- **22:59** El proyecto se mueve de Descargas a la carpeta `proyectos` del PC de Seba (copia verificada: 787 archivos, idénticos). Se crea esta bitácora.
 - **Pendiente al cierre:** confirmar la ubicación de LUX y Broadway en Street View, karaoke, altillo de Club K, pasar celular/tiendas/mapa al estilo nuevo, probar con mando, motos, Zona Franca.
 
 ### 2026-12-18 (viernes)
-- **02:02** Se abre el juego desde la carpeta nueva y se sube todo a `esebeex/austral-punta-arenas` para compartirlo.
-  - Tu `main` antiguo (del 10 de dic) quedó respaldado en GitHub como rama `main-antiguo`; ahora `main` tiene todo al día.
-  - Pendiente: que Rorro agregue a `esebeex` como colaborador en su repo para poder subir allá también.
-
-- **02:54** Pedido: protagonista con historia, diálogos chistosos con extranjeros, autos argentinos y mapa más bonito.
+- **02:02** Se sube todo a `esebeex/austral-punta-arenas` para compartirlo.
+  - El `main` antiguo de esa copia (del 10 de dic) quedó respaldado en GitHub como rama `main-antiguo`; ahora `main` tiene todo al día.
+- **02:48 y 02:54** Pedido: protagonista con historia, diálogos chistosos con extranjeros, autos argentinos y mapa más bonito.
   - ✨ Protagonista **Yonleixton Maikeljakson** (colombiano de Cali, sin papeles): presentación la primera vez, deudas con Don Efraín (Cali) y Don Ñato (Punta Arenas), intereses diarios, WhatsApp de cobradores, mamá y primo, app **Mis Deudas** en el celular, pasaporte, pasaje y final con vuelta de tuerca. Archivo nuevo `game/yonleixton.js`.
   - ✨ Prontuario y juez con su nombre, nacionalidad y situación migratoria.
   - ✨ Venezolanos, colombianos y argentinos de compras caminando por la ciudad, con nombres y frases propias, y tallas chilenas sobre ellos y sobre Yonle. La IA de las personas habla según su país.
@@ -80,16 +104,14 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
   - ✨ Mapa grande rediseñado: estilo atlas nocturno, olas grabadas, costa iluminada, rosa de los vientos, escala, leyenda, ruta GPS animada y etiquetas que no se encuentran.
   - 🔧 Los avisos y WhatsApp ya no quedan encima del mapa. El mimo vuelve a su puesto si lo espantan.
   - ⚡ Con el mapa abierto el 3D no se dibuja: el mapa pasó de 26 a 65 fps. Juego en MEDIA: 53 fps en la Plaza.
-
 - **03:05** Pedido: música flaite "bajo reventando" en los autos flaites y en la radio.
   - ✨ 12 temas saturados del usuario en `game/assets/musica_flaite/` (lista en `lista.json`). **Los mp3 no se suben a GitHub** (derechos de autor y 84 MB): quien baje el juego escucha el dembow sintético de siempre.
   - ✨ Autos flaites del tráfico: prenden y apagan la música en ratos al azar; suena desde el auto con volumen por distancia, solo el bajo de lejos y paneo izquierda/derecha (`game/flaitemusica.js`).
   - ✨ Emisora "🔊 Bajo Reventando" en la radio si vas en un auto flaite; se desbloquea para siempre al tunear tu auto flaite (suspensión bajada + parlante + neón o polarizado), con aviso.
   - Probado: volumen 0,90 a 4 m, 0,42 a 60 m (solo bajo), silencio a 400 m; radio, desbloqueo y corte al bajarse.
-
-- 🔧 La música flaite ahora parte siempre en un minuto al azar del tema (autos y radio). El servidor del juego (`tools/servidor_juego.py`) aprendió a entregar pedazos de archivo para poder adelantar. Probado: minuto esperado = minuto real.
-
+- **03:13** 🔧 La música flaite ahora parte siempre en un minuto al azar del tema (autos y radio). El servidor del juego (`tools/servidor_juego.py`) aprendió a entregar pedazos de archivo para poder adelantar. Probado: minuto esperado = minuto real.
 - **03:18** 🔧 La radio no se podía apagar en autos con parlante (todos los flaites): con APAGADA sonaba el dembow sintético de `tuning.js`. Ahora APAGADA es silencio. Probado: APAGADA aparece en la ruedita y la emisora flaite se corta.
+- **03:53** Rorro invita a `esebeex` como colaborador; se ordenan los `.md` (bitácora, README) y todo lo del 17 y 18 de diciembre se manda a su repo en un pull request.
 
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
@@ -98,8 +120,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 10 commits · +771 / −101 líneas
+### 2026-12-18 (viernes) · 11 commits · +775 / −102 líneas
 
+- **03:18** 💻 `9534f0e` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **03:18** 💻 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
   - Tamaño: pequeño (+7 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
