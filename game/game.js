@@ -1215,7 +1215,7 @@ function frame(now) {
   cam.x += (focus.x + vx * 0.9 - cam.x) * Math.min(1, dt * 4);
   cam.y += (focus.y + vy * 0.9 - cam.y) * Math.min(1, dt * 4);
 
-  if (view && window.VISTA3D) { for (let i = parts.length - 1; i >= 0; i--) { parts[i].life -= dt; if (parts[i].life <= 0) parts.splice(i, 1); } window.VISTA3D.render(dt); }
+  if (view && window.VISTA3D) { for (let i = parts.length - 1; i >= 0; i--) { parts[i].life -= dt; if (parts[i].life <= 0) parts.splice(i, 1); } if (!mapaOn) window.VISTA3D.render(dt); } // con el mapa abierto el 3D no se ve: no se dibuja
   else {
   drawWorld();
   drawTrees();

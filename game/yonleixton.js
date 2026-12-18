@@ -102,6 +102,7 @@
   };
   let wspN = 0;
   function whatsapp(quien, txt) {
+    if (typeof mapaOn !== "undefined" && mapaOn) { setTimeout(() => whatsapp(quien, txt), 1200); return; } // con el mapa abierto, espera
     const ch = CHATS[quien], t = txt || P(ch.l), d = document.createElement("div"); d.className = "yoWsp"; d.style.top = (70 + (wspN++ % 2) * 8) + "px";
     d.innerHTML = `<div class="cab"><span>💬 ${ch.n}</span><span style="opacity:.8">WhatsApp</span></div><div class="txt">${t}</div>`;
     for (const o of document.querySelectorAll(".yoWsp")) o.remove();

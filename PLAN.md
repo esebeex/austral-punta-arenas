@@ -1142,3 +1142,14 @@ Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (
 4. HUD y portada con letra Bahnschrift (`--letra`) y paleta propia.
 5. Medido a 1920x945 en la Plaza y Club K: 55 a 60 fps sin oclusión ambiental, 32 a 33 en ALTOS (el GTAO ya era así de caro).
 6. Pendiente: pasar a la letra y paleta nuevas los menús viejos (celular, tiendas, mapa grande); probar todo con mando.
+
+## 2026-12-18 · Protagonista, extranjeros, autos argentinos y mapa nuevo
+1. `game/yonleixton.js`: `PROTA` (deudas `deudaCol`/`deudaPA`, `pasaje`, `pasaporte`, `fin`; guardado en `LS+"yonle_*"`), presentación
+   (`PROTA.intro()`), WhatsApp (`PROTA.whatsapp(quien)`), app "Mis Deudas" (`CELULAR.APPS` acepta apps con `pintar`/`tecla`), final.
+2. Extranjeros: arquetipos `venezolano`, `colombiano`, `argentino` en `GENTE.ARQ`; bancos `amb_/rajao_/leve_/contra_/huye_/manejo_<arq>`
+   en `TRANSITO.DIALOGOS`; respuestas del menú vía `window.FRASE_PEATON(p, "saludo"|"molesto"|"robado")`. IA: campo `origen`.
+3. Autos argentinos: `c.argentino`, patente negra (`plateTex(txt, "ar")`, no van instanciados), mal manejo en el envoltorio de `updateNPC`.
+   Para probar: `ARGENTINOS.forzar()`.
+4. Mapa (`mapa.js`): base propia `construirBase()` (reemplaza a `buildMapaBase`), etiquetas con cajas (`libre()`), barrios por
+   importancia (`rangos()`), z-index 30 y el 3D en pausa mientras está abierto.
+5. Pendiente: ver con el usuario si quiere misiones con Don Ñato o Don Efraín (cobradores que te persiguen) y ajustar montos.

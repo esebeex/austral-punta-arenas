@@ -72,6 +72,15 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
   - Tu `main` antiguo (del 10 de dic) quedó respaldado en GitHub como rama `main-antiguo`; ahora `main` tiene todo al día.
   - Pendiente: que Rorro agregue a `esebeex` como colaborador en su repo para poder subir allá también.
 
+- **02:54** Pedido: protagonista con historia, diálogos chistosos con extranjeros, autos argentinos y mapa más bonito.
+  - ✨ Protagonista **Yonleixton Maikeljakson** (colombiano de Cali, sin papeles): presentación la primera vez, deudas con Don Efraín (Cali) y Don Ñato (Punta Arenas), intereses diarios, WhatsApp de cobradores, mamá y primo, app **Mis Deudas** en el celular, pasaporte, pasaje y final con vuelta de tuerca. Archivo nuevo `game/yonleixton.js`.
+  - ✨ Prontuario y juez con su nombre, nacionalidad y situación migratoria.
+  - ✨ Venezolanos, colombianos y argentinos de compras caminando por la ciudad, con nombres y frases propias, y tallas chilenas sobre ellos y sobre Yonle. La IA de las personas habla según su país.
+  - ✨ Autos argentinos de patente negra (2,5 % de los autos, 7 % cerca de la Zona Franca y la Costanera): zigzaguean, frenan de golpe, no ceden y se pasan la roja.
+  - ✨ Mapa grande rediseñado: estilo atlas nocturno, olas grabadas, costa iluminada, rosa de los vientos, escala, leyenda, ruta GPS animada y etiquetas que no se encuentran.
+  - 🔧 Los avisos y WhatsApp ya no quedan encima del mapa. El mimo vuelve a su puesto si lo espantan.
+  - ⚡ Con el mapa abierto el 3D no se dibuja: el mapa pasó de 26 a 65 fps. Juego en MEDIA: 53 fps en la Plaza.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -79,8 +88,14 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 1 commit · +9 / −1 líneas
+### 2026-12-18 (viernes) · 3 commits · +370 / −17 líneas
 
+- **02:48** 💻 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
+  - Tamaño: mediano (+355 / −16 en 10 archivos) · ⚠️ motor
+  - Archivos: `game/yonleixton.js` +324/−0, `game/vida.js` +5/−5, `game/arrestoUI.js` +6/−3, `game/vista3d.js` +4/−3, `game/celular.js` +5/−1, `tools/servidor_editor.py` +4/−1 y 4 más
+- **02:02** 💻 `83d82de` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+6 / −0 en 1 archivos)
+  - Archivos: `BITACORA.md` +6/−0
 - **02:02** 💻 `0af280e` 📝 Notas — Bitácora: sesión del 18 de diciembre (subida a GitHub)
   - Tamaño: pequeño (+9 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +9/−1

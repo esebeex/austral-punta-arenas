@@ -219,3 +219,10 @@ que frena sin que se vea nada ahí. (3) ver el gotcha de `estado: "sentado"` má
 - `game/grabado.js` (dibujo) y `game/arte.js` (`ARTE`, `FOTO`). `ARTE.forzarAurora = true` muestra la aurora para probar.
 - Con `FOTO.on` el mundo está quieto y `vista3d.js` usa `FOTO.cam`.
 - **GOTCHA**: las casas de menos de 260 m² no se dibujan con `b.h`, sino con los pisos del estilo del barrio.
+
+## Protagonista y extranjeros (2026-12-18)
+- El jugador es **Yonleixton Maikeljakson**, colombiano de Cali sin papeles, con deudas en Cali y en Punta Arenas: `game/yonleixton.js` (`PROTA`).
+- Humor entre chilenos y extranjeros: tallas picantes sí, insultos racistas u odio no.
+- Apps nuevas del celular: empujar a `CELULAR.APPS` un objeto con `pintar($cel)` y `tecla(code)`.
+- **GOTCHA**: el mapa grande tapa todo (z-index 30) y mientras está abierto no se dibuja el 3D (`game.js`, `if (!mapaOn)`).
+- **GOTCHA**: los autos con patente especial no pueden ir instanciados (el atlas de patentes es solo chileno): ver `instanciable` en `autos3d.js`.
