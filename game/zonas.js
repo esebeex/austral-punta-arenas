@@ -130,6 +130,7 @@
       ${fila("Barrio", b || "—")}${fila("Posición", `${f.x.toFixed(0)}, ${f.y.toFixed(0)} m`)}
       ${fila("Límite norte (Río de las Minas)", dn.toFixed(0) + " m", "#f5c518")}${fila("Límite sur (Independencia / Allende)", ds.toFixed(0) + " m", "#5fd0ff")}
       ${fila("Peatones", (W.gente || []).length)}${fila("FPS", fps.v, fps.v >= 50 ? "#9fe07a" : "#ff7a6a")}
+      ${(DEV.filas || []).map(fn => fn(fila)).join("")}
       <div style="margin-top:8px;display:flex;gap:10px;font-size:12px"><span style="color:#f5c518">■ Norte</span><span style="color:#a259ff">■ Centro</span><span style="color:#5fd0ff">■ Sur</span></div>`;
   }
   requestAnimationFrame(loopDev);
