@@ -96,8 +96,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 7 commits · +724 / −89 líneas
+### 2026-12-18 (viernes) · 8 commits · +760 / −98 líneas
 
+- **03:13** 💻 `3f2b40a` ✨ Agregado — Música flaite: cada tema parte en un minuto al azar (servidor con pedidos por rango)
+  - Tamaño: pequeño (+36 / −9 en 4 archivos)
+  - Archivos: `tools/servidor_juego.py` +20/−0, `game/flaitemusica.js` +9/−7, `BITACORA.md` +6/−1, `PLAN.md` +1/−1
 - **03:05** 💻 `cf8e92d` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
