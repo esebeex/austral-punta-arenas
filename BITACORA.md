@@ -182,8 +182,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 29 commits · +3488 / −336 líneas
+### 2026-12-18 (viernes) · 30 commits · +3498 / −343 líneas
 
+- **05:47** 💻 `47f7c27` ✨ Agregado — Zonas: límites aprobados tal como están
+  - Tamaño: pequeño (+10 / −7 en 4 archivos)
+  - Archivos: `BITACORA.md` +4/−2, `PIZARRA.md` +3/−3, `registro/2026-12-18_zonas-modo-x.md` +2/−1, `registro/ultimo_chequeo.md` +1/−1
 - **05:26** 🏠 `45e67cb` ✨ Agregado — Fotos de referencia movidas al proyecto (solo locales, fuera de git)
   - Tamaño: pequeño (+14 / −3 en 5 archivos)
   - Archivos: `BITACORA.md` +7/−1, `.gitignore` +3/−0, `CLAUDE.md` +3/−0, `registro/ultimo_chequeo.md` +1/−1, `PIZARRA.md` +0/−1
