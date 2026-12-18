@@ -63,8 +63,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-17 (jueves) · 4 commits · +1250 / −112 líneas
+### 2026-12-17 (jueves) · 5 commits · +1563 / −113 líneas
 
+- **23:01** 💻 `796d938` 📝 Notas — Bitácora por día y hora (BITACORA.md) con registro automático desde git
+  - Tamaño: mediano (+313 / −1 en 3 archivos)
+  - Archivos: `BITACORA.md` +221/−0, `tools/bitacora.py` +90/−0, `CLAUDE.md` +2/−1
 - **18:33** 💻 `d7eab9e` ✨ Agregado — Identidad artística: grabados, murales, cielo austral, modo foto y música de ambiente
   - Tamaño: mediano (+354 / −37 en 8 archivos) · ⚠️ motor
   - Archivos: `game/arte.js` +146/−0, `game/grabado.js` +119/−0, `game/vista3d.js` +45/−21, `game/index.html` +21/−13, `PLAN.md` +10/−0, `game/game.js` +5/−3 y 2 más
