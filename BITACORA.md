@@ -68,7 +68,7 @@ Las horas con **~** son aproximadas; **—** = no quedó anotado. Las de "Listo"
 | R19 | 18/12 ~02:58 | 18/12 03:05 | Música flaite | 🔁 | 2 | Error de sintaxis en `tuning.js`, pillado antes de jugar | [📋 ficha](registro/2026-12-18_musica-flaite.md) |
 | R20 | 18/12 ~03:08 | 18/12 03:13 | Música en minuto al azar | 🔁 | 2 | El servidor no dejaba adelantar el mp3; se le agregó | [📋 ficha](registro/2026-12-18_musica-flaite.md) |
 | R21 | 18/12 ~04:05 | 18/12 04:27 | Zonas y modo desarrollador (X) | 🔁 | 3 | Cartel encima del aviso de cámara, nombre del Centro tapado, color sobre el mar | [📋 ficha](registro/2026-12-18_zonas-modo-x.md) |
-| R22 | 18/12 04:52 | 18/12 ~05:30 | Sistema de registro (fichas, conexiones, chequeo) | 🔁 | 3 | El mapa de conexiones no veía `W.ZONAS` ni el código dentro de textos, y tardaba 25 s; el chequeo daba 2 falsas alarmas | [📋 ficha](registro/2026-12-18_sistema-de-registro.md) |
+| R22 | 18/12 ~04:50 | 18/12 04:55 | Sistema de registro (fichas, conexiones, chequeo) | 🔁 | 3 | El mapa de conexiones no veía `W.ZONAS` ni el código dentro de textos, y tardaba 25 s; el chequeo daba 2 falsas alarmas | [📋 ficha](registro/2026-12-18_sistema-de-registro.md) |
 
 ## Puntos débiles: dónde se ha roto el juego
 | Sistema | Archivos | Veces que falló | Qué pasó | Estado |
@@ -175,83 +175,61 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 21 commits · +1396 / −249 líneas
+### 2026-12-18 (viernes) · 22 commits · +3361 / −276 líneas
 
-- **04:48** 💻 `37a965f` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
+- **04:55** 💻 `ffabdf9` ✨ Agregado — Registro completo: fichas por tarea, mapa de conexiones entre archivos (CONEXIONES.md) y chequeo automático de salud del juego
+  - Tamaño: grande (+1965 / −27 en 17 archivos)
+  - Archivos: `registro/conexiones.json` +747/−0, `CONEXIONES.md` +398/−0, `tools/conexiones.py` +156/−0, `BITACORA.md` +69/−25, `tools/chequeo.py` +85/−0, `registro/2026-12-18_zonas-modo-x.md` +62/−0 y 11 más
+  - 📋 Ficha: [Sistema de registro: fichas, conexiones y chequeo](registro/2026-12-18_sistema-de-registro.md)
 - **04:48** 💻 `9689524` 📝 Notas — Bitácora: registro de cada tarea (pedido, listo, resultado, intentos, qué falló) y puntos débiles del juego
   - Tamaño: pequeño (+49 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +48/−1, `CLAUDE.md` +1/−1
-- **04:46** 💻 `a6064bd` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
 - **04:46** 💻 `0f45307` 📝 Notas — Pizarra: todas las tareas del proyecto (hechas, pendientes e ideas) enlazadas a sus commits y a su documentación
   - Tamaño: mediano (+201 / −91 en 3 archivos)
   - Archivos: `PIZARRA.md` +196/−89, `BITACORA.md` +4/−1, `CLAUDE.md` +1/−1
-- **04:40** 💻 `a3ed2ea` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
 - **04:40** 💻 `1e34036` ✨ Agregado — Pizarra de tareas (PIZARRA.md): hecho, falta, tokens y tiempo aproximado
   - Tamaño: pequeño (+112 / −2 en 3 archivos)
   - Archivos: `PIZARRA.md` +106/−0, `BITACORA.md` +5/−1, `CLAUDE.md` +1/−1
-- **04:27** 💻 `01edd86` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+25 / −19 en 1 archivos)
-  - Archivos: `BITACORA.md` +25/−19
 - **04:27** 💻 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
   - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
   - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
   - Puede afectar a 7 archivos que dependen de lo tocado: `derrape.js`, `game.js`, `mando.js`, `pololos.js`, `puntos.js`, `vista3d.js`, `yonleixton.js`
-- **03:54** 🏠 `32d2520` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
+  - 📋 Ficha: [Mapa grande rediseñado](registro/2026-12-18_mapa-grande.md)
+  - 📋 Ficha: [Zonas Norte / Centro / Sur y modo desarrollador (X)](registro/2026-12-18_zonas-modo-x.md)
 - **03:54** 🏠 `80df39c` 📝 Notas — Documentación ordenada: bitácora con pendientes y pruebas rápidas, README al día
   - Tamaño: pequeño (+63 / −25 en 2 archivos)
   - Archivos: `BITACORA.md` +49/−24, `README.md` +14/−1
-- **03:18** 🏠 `9534f0e` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
 - **03:18** 🏠 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
   - Tamaño: pequeño (+7 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
   - Puede afectar a 9 archivos que dependen de lo tocado: `arte.js`, `bencineras.js`, `casino.js`, `dreams.js`, `gente.js`, `pololos.js`, `puntos.js`, `taco.js`, `vista3d.js`
-- **03:13** 🏠 `a360283` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
+  - 📋 Ficha: [Radio APAGADA que apaga de verdad](registro/2026-12-18_radio-apagada.md)
 - **03:13** 🏠 `3f2b40a` ✨ Agregado — Música flaite: cada tema parte en un minuto al azar (servidor con pedidos por rango)
   - Tamaño: pequeño (+36 / −9 en 4 archivos)
   - Archivos: `tools/servidor_juego.py` +20/−0, `game/flaitemusica.js` +9/−7, `BITACORA.md` +6/−1, `PLAN.md` +1/−1
   - Puede afectar a 1 archivos que dependen de lo tocado: `tuning.js`
-- **03:05** 🏠 `cf8e92d` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
+  - 📋 Ficha: [Música flaite "bajo reventando"](registro/2026-12-18_musica-flaite.md)
 - **03:05** 🏠 `09b20af` ✨ Agregado — Música flaite: temas saturados desde los autos flaites (sonido por distancia) y emisora Bajo Reventando que se desbloquea tuneando
   - Tamaño: mediano (+163 / −4 en 9 archivos) · ⚠️ motor
   - Archivos: `game/flaitemusica.js` +85/−0, `game/assets/musica_flaite/lista.json` +50/−0, `BITACORA.md` +10/−1, `PLAN.md` +7/−0, `CLAUDE.md` +4/−0, `game/tuning.js` +2/−2 y 3 más
   - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `bencineras.js`, `casino.js`, `dreams.js`, `gente.js`, `pololos.js`, `puntos.js`, `sonido.js`, `taco.js`, `vista3d.js`
-- **02:54** 🏠 `ed2f0a4` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+4 / −1 en 1 archivos)
-  - Archivos: `BITACORA.md` +4/−1
+  - 📋 Ficha: [Música flaite "bajo reventando"](registro/2026-12-18_musica-flaite.md)
 - **02:54** 🏠 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
   - Tamaño: mediano (+183 / −66 en 7 archivos) · ⚠️ motor
   - Archivos: `game/mapa.js` +146/−63, `BITACORA.md` +16/−1, `PLAN.md` +11/−0, `CLAUDE.md` +7/−0, `game/game.js` +1/−1, `game/index.html` +1/−1 y 1 más
   - Puede afectar a 46 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
+  - 📋 Ficha: [Mapa grande rediseñado](registro/2026-12-18_mapa-grande.md)
 - **02:48** 🏠 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
   - Tamaño: mediano (+355 / −16 en 10 archivos) · ⚠️ motor
   - Archivos: `game/yonleixton.js` +324/−0, `game/vida.js` +5/−5, `game/arrestoUI.js` +6/−3, `game/vista3d.js` +4/−3, `game/celular.js` +5/−1, `tools/servidor_editor.py` +4/−1 y 4 más
   - Puede afectar a 38 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `choques.js` y más
-- **02:02** 🏠 `83d82de` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+6 / −0 en 1 archivos)
-  - Archivos: `BITACORA.md` +6/−0
+  - 📋 Ficha: [Yonleixton, extranjeros con diálogos y autos argentinos](registro/2026-12-18_yonleixton-extranjeros.md)
 - **02:02** 🏠 `0af280e` 📝 Notas — Bitácora: sesión del 18 de diciembre (subida a GitHub)
   - Tamaño: pequeño (+9 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +9/−1
 
 ### 2026-12-17 (jueves) · 8 commits · +1586 / −116 líneas
 
-- **23:02** 🏠 `17f4089` 📝 Notas — Bitácora: registro al día
-  - Tamaño: pequeño (+8 / −2 en 1 archivos)
-  - Archivos: `BITACORA.md` +8/−2
 - **23:02** 🏠 `4d89668` 📝 Notas — Bitácora: qué es cada .md del proyecto
   - Tamaño: pequeño (+11 / −0 en 1 archivos)
   - Archivos: `BITACORA.md` +11/−0
@@ -265,10 +243,12 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
   - Tamaño: mediano (+354 / −37 en 8 archivos) · ⚠️ motor
   - Archivos: `game/arte.js` +146/−0, `game/grabado.js` +119/−0, `game/vista3d.js` +45/−21, `game/index.html` +21/−13, `PLAN.md` +10/−0, `game/game.js` +5/−3 y 2 más
   - Puede afectar a 44 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
+  - 📋 Ficha: [Identidad artística "Grabado del viento"](registro/2026-12-17_identidad-artistica.md)
 - **18:21** 🏠 `808a856` ✨ Agregado — Vida nocturna: 5 locales, efecto curado y peleas en interiores
   - Tamaño: mediano (+731 / −50 en 20 archivos) · ⚠️ motor
   - Archivos: `game/noche.js` +225/−0, `game/adentro.js` +145/−0, `game/noche3d.js` +99/−0, `game/curado.js` +98/−0, `game/interiores.js` +32/−16, `game/interiores3d.js` +33/−12 y 14 más
   - Puede afectar a 36 archivos que dependen de lo tocado: `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `celular.js` y más
+  - 📋 Ficha: [Vida nocturna: 5 locales, curado y peleas adentro](registro/2026-12-17_vida-nocturna.md)
 - **15:43** 🏠 `b2a4b4d` 📝 Notas — Actualiza CLAUDE.md con todo lo nuevo desde el 2026-12-10
   - Tamaño: pequeño (+111 / −2 en 1 archivos)
   - Archivos: `CLAUDE.md` +111/−2
