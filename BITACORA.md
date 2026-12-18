@@ -18,6 +18,7 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 | Archivo | Para qué sirve | ¿Se sigue actualizando? |
 |---|---|---|
 | `BITACORA.md` | Este archivo: registro de qué se hizo, cuándo y cuánto | Sí, en cada commit |
+| `PIZARRA.md` | Lista de tareas: qué está hecho, qué falta, tokens y tiempo aproximado de cada una, y quién aprobó | Sí, cada vez que se termina o se pide algo |
 | `PLAN.md` | Bitácora técnica larga: cada pedido, cómo se hizo, pruebas y pendientes | Sí, en cada sesión |
 | `CLAUDE.md` | Manual para Claude: archivos, reglas y trampas conocidas. Claude lo lee al empezar | Sí, cuando hay algo nuevo |
 | `README.md` | Presentación del juego para quien abra el GitHub: qué es, cómo jugar, controles | Sí, cuando cambia algo visible |
@@ -126,8 +127,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 14 commits · +997 / −132 líneas
+### 2026-12-18 (viernes) · 15 commits · +1022 / −151 líneas
 
+- **04:27** 💻 `01edd86` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+25 / −19 en 1 archivos)
+  - Archivos: `BITACORA.md` +25/−19
 - **04:27** 💻 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
   - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
   - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
