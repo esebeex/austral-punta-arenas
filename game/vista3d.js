@@ -2999,7 +2999,7 @@ function render(dt) {
       else { mm.rotation.set(0, -p.fall, -Math.PI / 2, "YXZ"); mm.position.y += 0.25; }
     } else {
       if (mm.userData.esQ && mm.userData.caido) mm.userData.caido(false);
-      mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
+      mm.rotation.set(0, -p.a, 0); mm.userData.walk(p.walk, p.estado === "charla" ? 0.12 : p.estado === "fijo" || p.estado === "malabar" || p.estado === "paro" || p.estado === "espera" || p.estado === "semaforo" || p.estado === "control" || p.estado === "saluda" || p.estado === "llama" || ((p.estado === "servicio" || p.estado === "reclama" || p.estado === "mira" || p.estado === "graba" || p.estado === "pelea") && !p.mov) ? 0 : p.estado === "pelea" ? 1.3 : p.estado === "huye" ? 1.6 : 1);
       mm.userData.reset(); if ((p.estado === "pelea" || p.rina) && p.golpeT > 0 && mm.userData.golpe) mm.userData.golpe(Math.sin((1 - p.golpeT / 0.35) * Math.PI)); else if (p.estado === "llama" || p.estado === "graba") mm.userData.saludo(0); else if (p.estado === "saluda" || (p.estado === "reclama" && p.gritando)) mm.userData.saludo(tSal * (p.estado === "reclama" ? 1.8 : 1));
       if (p.heridoN !== undefined && mm.userData._heridoN !== p.heridoN) { mm.userData._heridoN = p.heridoN; if (mm.userData.herido) mm.userData.herido(); }
       if (p.disparoN !== undefined && mm.userData._disparoN !== p.disparoN) { mm.userData._disparoN = p.disparoN; if (mm.userData.disparo) mm.userData.disparo(); }
@@ -3043,7 +3043,8 @@ function render(dt) {
   const fx = Math.cos(yaw), fz = Math.sin(yaw);
   // plano cercano según la cámara: más lejos = más precisión de profundidad (evita que el piso parpadee a distancia)
   { const nr = view === 1 ? (player.car ? 1.2 : 0.6) : player.car && A3.AUTOS[player.car.tipo] ? 0.12 : 0.3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
-  if (window.FOTO && FOTO.on) { const c = FOTO.cam, cp = Math.cos(c.pitch); camera.position.set(c.x, c.y, c.z); camera.lookAt(c.x + Math.cos(c.yaw) * cp, c.y + Math.sin(c.pitch), c.z + Math.sin(c.yaw) * cp); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
+  const camLibre = window.FOTO && FOTO.on ? FOTO.cam : window.DRON && DRON.on ? DRON.cam : null; // modo foto (I) o dron del modo X (J)
+  if (camLibre) { const c = camLibre, cp = Math.cos(c.pitch); camera.position.set(c.x, c.y, c.z); camera.lookAt(c.x + Math.cos(c.yaw) * cp, c.y + Math.sin(c.pitch), c.z + Math.sin(c.yaw) * cp); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   } else if (window.TALLER_CAM && player.car) { // taller: cámara que gira alrededor del auto
     const TC = window.TALLER_CAM, c = player.car, a = c.a + TC.ang, gh = H(c.x, c.y);
     camPos.set(c.x + Math.cos(a) * TC.dist, gh + TC.h, c.y + Math.sin(a) * TC.dist); camera.position.copy(camPos);

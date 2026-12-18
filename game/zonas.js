@@ -117,7 +117,7 @@
     requestAnimationFrame(loopDev); fps.n++; const ahora = performance.now(); if (ahora - fps.t > 1000) { fps.v = fps.n; fps.n = 0; fps.t = ahora; }
     if (!DEV.on || typeof player === "undefined") return;
     const w = innerWidth, h = innerHeight; if ($dv.width !== w || $dv.height !== h) { $dv.width = w; $dv.height = h; }
-    dg.clearRect(0, 0, w, h); const f = player.car || player, z = en(f.x, f.y), d = DEF[z];
+    dg.clearRect(0, 0, w, h); const f = W.DRON && DRON.on ? { x: DRON.cam.x, y: DRON.cam.z } : player.car || player, z = en(f.x, f.y), d = DEF[z];
     const ver = !(typeof mapaOn !== "undefined" && mapaOn); $dv.style.display = $dp.style.display = ver ? "block" : "none"; if (!ver) return;
     // borde de pantalla con el color de la zona
     const bd = dg.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.75); bd.addColorStop(0, d.col + "00"); bd.addColorStop(1, d.col + "55"); dg.fillStyle = bd; dg.fillRect(0, 0, w, h);
@@ -129,7 +129,7 @@
       <div style="font:800 24px var(--letra);color:${d.col};text-shadow:0 0 14px ${d.col}88">${d.n.toUpperCase()}</div>
       ${fila("Barrio", b || "—")}${fila("Posición", `${f.x.toFixed(0)}, ${f.y.toFixed(0)} m`)}
       ${fila("Límite norte (Río de las Minas)", dn.toFixed(0) + " m", "#f5c518")}${fila("Límite sur (Independencia / Allende)", ds.toFixed(0) + " m", "#5fd0ff")}
-      ${fila("Peatones", (W.gente || []).length)}${fila("FPS", fps.v, fps.v >= 50 ? "#9fe07a" : "#ff7a6a")}
+      ${fila("Dron", W.DRON && DRON.on ? "volando · J salir" : "J para volar", "#5fd0ff")}${fila("Peatones", (W.gente || []).length)}${fila("FPS", fps.v, fps.v >= 50 ? "#9fe07a" : "#ff7a6a")}
       ${(DEV.filas || []).map(fn => fn(fila)).join("")}
       <div style="margin-top:8px;display:flex;gap:10px;font-size:12px"><span style="color:#f5c518">■ Norte</span><span style="color:#a259ff">■ Centro</span><span style="color:#5fd0ff">■ Sur</span></div>`;
   }

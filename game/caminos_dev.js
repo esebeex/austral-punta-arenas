@@ -21,7 +21,7 @@
     for (let i = 0; i < r.p.length - 1; i++) {
       const L = puntoVereda(r, i, 0, side)[3], n = Math.max(1, Math.round(L / PASO));
       for (let k = i ? 1 : 0; k <= n; k++) {
-        const [x0, y0] = puntoVereda(r, i, L * k / n, side), [x, y] = fueraDeCalzada(x0, y0, r);
+        const [x0, y0] = puntoVereda(r, i, L * k / n, side), [x, y] = ajustarVereda(x0, y0, r);
         pts.push([x, y, malPunto(x, y)]);
       }
     }
@@ -35,39 +35,22 @@
   // Extremo de la vereda donde termina un peatón que llega al final (o al inicio) de su calle: igual que posPeaton.
   function extremoVereda(r, extremo, side) {
     const i = extremo ? r.p.length - 2 : 0, t = extremo ? puntoVereda(r, i, 0, side)[3] : 0;
-    return fueraDeCalzada(...puntoVereda(r, i, t, side).slice(0, 2), r);
+    return ajustarVereda(...puntoVereda(r, i, t, side).slice(0, 2), r);
   }
-  // Todos los cruces posibles en una esquina, con la misma regla que empezarCruce (vida.js).
+  // Los cruces que de verdad pueden tomar los peatones en una esquina (opcionesCruce de vida.js, sin los diagonales).
   function datosNodo(ex, ey) {
     const key = Math.round(ex) + "," + Math.round(ey);
     let d = cacheNodo.get(key); if (d) return d;
     d = []; const vistos = new Set();
     gQuery(roadGrid, roadSt, ex - 4, ey - 4, ex + 4, ey + 4, tmp);
-    const llegan = [];
-    for (const j of tmp) { const r = roads[j]; if (!CAMINABLE.has(r.k) || r.p.length < 2) continue;
-      if (Math.hypot(r.p[0][0] - ex, r.p[0][1] - ey) < 2.5) llegan.push([r, 0]);
-      else if (Math.hypot(r.p[r.p.length - 1][0] - ex, r.p[r.p.length - 1][1] - ey) < 2.5) llegan.push([r, 1]); }
-    for (const [ra, ea] of llegan) for (const sa of [1, -1]) {
-      const a = extremoVereda(ra, ea, sa);
-      for (const [rb, eb] of llegan) { if (rb === ra) continue;
-        for (const sb of [1, -1]) {
-          const i = eb ? rb.p.length - 2 : 0, L = puntoVereda(rb, i, 0, sb)[3], t = eb ? L - 0.5 : 0.5;
-          const b = fueraDeCalzada(...puntoVereda(rb, i, t, sb).slice(0, 2), rb);
-          if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 30) continue;
+    for (const j of tmp.slice()) { const r = roads[j]; if (!CAMINABLE.has(r.k) || r.p.length < 2) continue;
+      const ext = Math.hypot(r.p[0][0] - ex, r.p[0][1] - ey) < 2.5 ? 0 : Math.hypot(r.p[r.p.length - 1][0] - ex, r.p[r.p.length - 1][1] - ey) < 2.5 ? r.p.length - 1 : -1;
+      if (ext < 0) continue;
+      for (const sa of [1, -1]) { const a = extremoVereda(r, ext ? 1 : 0, sa);
+        for (const o of opcionesCruce(r, ext, a[0], a[1])) { const b = [o.tx, o.ty];
           const k = [a, b].map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).sort().join("|"); if (vistos.has(k)) continue; vistos.add(k);
-          d.push({ a, b, tipo: tipoCruce(a, b, ex, ey) });
-        } } }
+          d.push({ a, b, tipo: o.tipo }); } } }
     cacheNodo.set(key, d); return d;
-  }
-  function tipoCruce(a, b, ex, ey) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(L / 1.5));
-    let calzada = false;
-    for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
-      if (collideWorld(x, y, 0.2) || inSea(x, y)) return "mal";
-      if (enCalzada(x, y, 0)) calzada = true; }
-    if (!calzada) return "esquina";
-    const q = nearestOnSeg(ex, ey, a[0], a[1], b[0], b[1]);
-    return Math.hypot(q[0] - ex, q[1] - ey) < 2.5 ? "mal" : "cruce"; // en diagonal por el medio de la esquina
   }
   function actualizarCerca(f) {
     cx = f.x; cy = f.y; cerca = []; nodos = [];
@@ -83,7 +66,7 @@
   // ------------------------------------------------------------------ dibujo (canvas propio, encima del 3D)
   // Las líneas de vereda y cruces son cintas 3D de verdad dentro de la escena (los edificios las tapan). Lo que se mueve
   // (flechas y aros de cada peatón) va en un canvas encima, porque cambia en cada cuadro.
-  const stats = { veredaMal: 0, veredaTotal: 0, cruces: 0, esquinas: 0, crucesMal: 0, enCalle: 0 };
+  const stats = { esperan: 0, veredaMal: 0, veredaTotal: 0, cruces: 0, esquinas: 0, crucesMal: 0, enCalle: 0 };
   let T = null, escena = null, alturaT = null, grupo = null, mat = null;
   (W.EXTRAS3D = W.EXTRAS3D || []).push(({ THREE, scene, H }) => { T = THREE; escena = scene; alturaT = H; });
 
@@ -138,11 +121,12 @@
     g.closePath(); g.fill();
   }
   function dibujarGente(P, f) {
-    stats.enCalle = 0;
+    stats.enCalle = 0; stats.esperan = 0;
     for (const p of W.gente || []) {
       if (Math.hypot(p.x - f.x, p.y - f.y) > RADIO) continue;
       const enCalle = p.estado !== "cruza" && enCalzada(p.x, p.y, 0); if (enCalle) stats.enCalle++;
       const s = P(p.x, p.y, 0.2); if (!s) continue;
+      if (p.estado === "semaforo") { g.fillStyle = "#ff5a4a"; g.strokeStyle = "#0008"; g.lineWidth = 2; g.beginPath(); g.arc(s[0], s[1] - 6, 6, 0, Math.PI * 2); g.fill(); g.stroke(); stats.esperan++; }
       if (enCalle) { g.strokeStyle = C.mal; g.lineWidth = 3; g.beginPath(); g.arc(s[0], s[1], 14, 0, Math.PI * 2); g.stroke(); }
       if (p.estado === "camina" || p.estado === "cruza") { const d = P(p.x + Math.cos(p.a) * 1.2, p.y + Math.sin(p.a) * 1.2, 0.2);
         if (d) flecha(s, Math.atan2(d[1] - s[1], d[0] - s[0]), enCalle ? C.mal : p.estado === "cruza" ? C.cruce : "#fff6c8", 8); }
@@ -157,7 +141,7 @@
     $c.style.display = "block";
     const w = innerWidth, h = innerHeight; if ($c.width !== w || $c.height !== h) { $c.width = w; $c.height = h; }
     g.clearRect(0, 0, w, h);
-    const f = player.car || player;
+    const f = W.DRON && DRON.on ? { x: DRON.cam.x, y: DRON.cam.z } : player.car || player; // con el dron, alrededor del dron
     if (Math.hypot(f.x - cx, f.y - cy) > 25 || (!grupo && T)) { actualizarCerca(f); for (const k in stats) stats[k] = 0; construir3D(f); }
     if (grupo) grupo.visible = true;
     dibujarGente(P, f);
@@ -172,6 +156,7 @@
       + fila("Vereda mal ubicada", `${pct} %`, pct ? C.mal : "#9fe07a")
       + fila("Cruces de calzada", stats.cruces, C.cruce)
       + fila("Cruces mal hechos", stats.crucesMal, stats.crucesMal ? C.mal : "#9fe07a")
+      + fila("Esperando el verde", stats.esperan, "#ff5a4a")
       + fila("Peatones en la calzada", stats.enCalle, stats.enCalle ? C.mal : "#9fe07a")
       + `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px"><span style="color:${C.vereda}">━ vereda</span><span style="color:${C.cruce}">┅ cruce</span><span style="color:${C.esquina}">┈ esquina</span><span style="color:${C.mal}">━ mal</span></div>`;
   });

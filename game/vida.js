@@ -77,30 +77,79 @@ function spawnPeaton(cerca, dmin = 60, dmax = 220) {
 // --- cruzar la calle: al llegar al final de su cuadra, el peatón sigue por otra calle que sale de esa esquina
 // (a veces cruzando la calzada hasta la vereda de enfrente). Mientras cruza (estado "cruza") los autos le frenan.
 const _tmpCruce = [];
+// ¿Cómo es el cruce de a hasta b en la esquina (ex, ey)? "cruce" = cruza una calzada derecho (por donde va el paso de
+// peatones y el semáforo) · "esquina" = dobla sin pisar calzada · "mal" = en diagonal por el medio de la esquina o a
+// través de un edificio o el mar. Los "mal" no se usan: no hay otro camino que el paso de peatones.
+function tipoCruce(a, b, ex, ey) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(L / 1.5));
+  let calzada = false;
+  for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
+    if (collideWorld(x, y, 0.2) || inSea(x, y)) return "mal";
+    if (enCalzada(x, y, 0)) calzada = true; }
+  if (!calzada) return "esquina";
+  const q = nearestOnSeg(ex, ey, a[0], a[1], b[0], b[1]);
+  return Math.hypot(q[0] - ex, q[1] - ey) < 2.5 ? "mal" : "cruce";
+}
+// Caminos posibles para un peatón que está en (ox, oy), al final (extremo) de la calle r0. Lo usa también el modo X.
+function opcionesCruce(r0, extremo, ox, oy, conMal = false) {
+  const [ex, ey] = r0.p[extremo], out = [];
+  gQuery(roadGrid, roadSt, ex - 4, ey - 4, ex + 4, ey + 4, _tmpCruce);
+  for (const j of _tmpCruce) { const r = roads[j]; if (r === r0 || !CAMINABLE.has(r.k) || r.p.length < 2) continue;
+    let i, dir;
+    if (Math.hypot(r.p[0][0] - ex, r.p[0][1] - ey) < 2.5) { i = 0; dir = 1; }
+    else if (Math.hypot(r.p[r.p.length - 1][0] - ex, r.p[r.p.length - 1][1] - ey) < 2.5) { i = r.p.length - 2; dir = -1; }
+    else continue;
+    for (const side of [1, -1]) {
+      const L = puntoVereda(r, i, 0, side)[3], t = dir > 0 ? 0.5 : L - 0.5, [tx, ty] = ajustarVereda(...puntoVereda(r, i, t, side).slice(0, 2), r);
+      if (Math.hypot(tx - ox, ty - oy) > 30) continue;
+      const tipo = tipoCruce([ox, oy], [tx, ty], ex, ey);
+      if (tipo !== "mal" || conMal) out.push({ r, i, dir, side, t, tx, ty, tipo });
+    } }
+  return out;
+}
+// --- al llegar al final de su cuadra, el peatón sigue por otra calle que sale de esa esquina: dobla por la misma
+// vereda o cruza DERECHO la calzada (nunca en diagonal). Mientras cruza (estado "cruza") los autos le frenan.
+// Semáforo de una esquina (o null): el de tipo "S" más cercano a menos de 20 m. Se guarda por esquina.
+const _semEsq = new Map();
+function semaforoDe(ex, ey) {
+  const k = Math.round(ex) + "," + Math.round(ey); if (_semEsq.has(k)) return _semEsq.get(k);
+  let best = null, bd = 20; for (const sg of SIG) { if (sg.k !== "S") continue; const d = Math.hypot(sg.x - ex, sg.y - ey); if (d < bd) { bd = d; best = sg; } }
+  _semEsq.set(k, best); return best;
+}
+// ¿Puede cruzar ahora? Verde para los autos que van en su mismo sentido (luz de game.js) y le alcanza el verde para
+// llegar al otro lado. Fase de game.js: 0-8 s verde, 8-10 amarillo, 10-20 rojo.
+function verdePeaton(p) {
+  const c = p.cruce; if (!c || !c.sg) return true;
+  if (luz(c.sg, c.ns) !== "g") return false;
+  const t = (simT + c.sg.ph) % 20, a = c.ns ? (t + 10) % 20 : t, demora = Math.hypot(c.tx - p.x, c.ty - p.y) / (p.spd * 1.25);
+  return 8 - a >= demora;
+}
+// --- al llegar al final de su cuadra, el peatón sigue por otra calle que sale de esa esquina: dobla por la misma
+// vereda o cruza DERECHO la calzada (nunca en diagonal). Si hay semáforo espera su verde en la esquina (estado
+// "semaforo"); algún apurado se pasa igual. Mientras cruza (estado "cruza") los autos le frenan.
 function empezarCruce(p, extremo) {
   if (Math.random() < 0.25) return false; // a veces se devuelve igual
-  const [ex, ey] = p.r.p[extremo];
-  gQuery(roadGrid, roadSt, ex - 4, ey - 4, ex + 4, ey + 4, _tmpCruce);
-  const opc = [];
-  for (const j of _tmpCruce) { const r = roads[j]; if (r === p.r || !CAMINABLE.has(r.k) || r.p.length < 2) continue;
-    if (Math.hypot(r.p[0][0] - ex, r.p[0][1] - ey) < 2.5) opc.push([r, 0, 1]);
-    else if (Math.hypot(r.p[r.p.length - 1][0] - ex, r.p[r.p.length - 1][1] - ey) < 2.5) opc.push([r, r.p.length - 2, -1]); }
-  // seguir derecho por la misma vereda también es cruzar la calle transversal: elegimos una al azar
+  const opc = opcionesCruce(p.r, extremo, p.x, p.y);
   if (!opc.length) return false;
-  const [r, i, dir] = opc[Math.random() * opc.length | 0], side = Math.random() < 0.5 ? 1 : -1;
-  const [, , , L] = puntoVereda(r, i, 0, side), t = dir > 0 ? 0.5 : L - 0.5, [tx, ty] = fueraDeCalzada(...puntoVereda(r, i, t, side).slice(0, 2), r);
-  if (Math.hypot(tx - p.x, ty - p.y) > 30) return false;
-  p.estado = "cruza"; p.cruce = { r, i, dir, side, t, tx, ty }; return true;
+  const o = opc[Math.random() * opc.length | 0], [ex, ey] = p.r.p[extremo];
+  // el que arranca asustado (le robaste, le pegaste, vio un arma) cruza en rojo sin mirar: va preocupado por su vida
+  p.cruce = { r: o.r, i: o.i, dir: o.dir, side: o.side, t: o.t, tx: o.tx, ty: o.ty, huye: p.estado === "huye" ? Math.max(p.timer, 1.5) : 0 };
+  p.estado = "cruza";
+  if (o.tipo === "cruce") { const sg = semaforoDe(ex, ey);
+    if (sg) { p.cruce.sg = sg; p.cruce.ns = Math.abs(o.ty - p.y) > Math.abs(o.tx - p.x);
+      if (p.apurado === undefined) p.apurado = Math.random() < (p.ropa && p.ropa.flaite ? 0.4 : 0.05);
+      if (!p.apurado && !p.cruce.huye && !verdePeaton(p)) { p.estado = "semaforo"; p.esperaLuz = 0; p.a = Math.atan2(o.ty - p.y, o.tx - p.x); } } }
+  return true;
 }
 function cruzar(p, dt) {
-  const c = p.cruce, dx = c.tx - p.x, dy = c.ty - p.y, d = Math.hypot(dx, dy), v = p.spd * 1.25;
+  const c = p.cruce, dx = c.tx - p.x, dy = c.ty - p.y, d = Math.hypot(dx, dy), v = c.huye ? 4.5 : p.spd * 1.25;
   p.a = Math.atan2(dy, dx); p.walk += dt * v * 4.5;
-  if (d < 0.4) { p.r = c.r; p.i = c.i; p.dir = c.dir; p.side = c.side; p.t = c.t; p.estado = "camina"; p.cruce = null; posPeaton(p); return; }
+  if (d < 0.4) { p.r = c.r; p.i = c.i; p.dir = c.dir; p.side = c.side; p.t = c.t; p.estado = c.huye ? "huye" : "camina"; if (c.huye) p.timer = c.huye; p.cruce = null; posPeaton(p); return; }
   p.x += dx / d * Math.min(d, v * dt); p.y += dy / d * Math.min(d, v * dt);
 }
 function posPeaton(p) {
   let [x, y, a] = puntoVereda(p.r, p.i, p.t, p.side);
-  [x, y] = fueraDeCalzada(x, y, p.r);
+  [x, y] = ajustarVereda(x, y, p.r);
   p.x = x; p.y = y; p.a = p.dir > 0 ? a : a + Math.PI;
 }
 // En las esquinas la línea de vereda de una calle se mete en la calzada de la que cruza: se empuja el punto a la vereda
@@ -132,6 +181,13 @@ function fueraDeCalzada(x, y, propia) {
     const [qx, qy, d] = mejor, ux = d > 1e-3 ? (x - qx) / d : 1, uy = d > 1e-3 ? (y - qy) / d : 0, lim = d + mejor[3];
     x = qx + ux * (lim + 0.9); y = qy + uy * (lim + 0.9);
   }
+  return [x, y];
+}
+// Punto de vereda definitivo: fuera de la calzada de las calles que cruzan y, si eso lo dejó dentro de un edificio
+// (esquinas con casas pegadas a la solera, calles angostas), empujado afuera del muro. Lo usan los peatones y el modo X.
+function ajustarVereda(x, y, r) {
+  [x, y] = fueraDeCalzada(x, y, r);
+  for (let k = 0; k < 3; k++) { const h = collideWorld(x, y, 0.35); if (!h) break; x += h[0] * 1.05; y += h[1] * 1.05; }
   return [x, y];
 }
 // vereda caminable más cercana a (x, y): { r, i, t, side, qx, qy } o null. Sirve para "soltar" a un peatón en otro lugar.
@@ -192,6 +248,8 @@ function updateGente(dt) {
     }
     if (p.estado === "pelea") { if (window.PELEA) PELEA.peaton(p, dt); else p.estado = "huye"; continue; } // te está peleando (pelea.js)
     if (p.estado === "cruza") { cruzar(p, dt); continue; } // cruzando la calle
+    if (p.estado === "semaforo") { p.walk = 0; p.esperaLuz += dt; // esperando el verde en la esquina
+      if (verdePeaton(p) || p.esperaLuz > 45) p.estado = "cruza"; continue; }
     if (p.estado === "charla") { p.walk += dt * 2; continue; } // grupo conversando en la vereda
     if (p.estado === "llama") { p.walk = 0; continue; }
     if (p.estado === "mira" || p.estado === "graba") { if (window.IA) IA.peaton(p, dt); else p.estado = "camina"; continue; } // curiosos (ia.js) // testigo llamando a Carabineros (policia.js)
@@ -212,7 +270,15 @@ function updateGente(dt) {
     // Sin esto puntoVereda() reventaba en cada cuadro y el juego quedaba pegado.
     if (!p.r) { if (!anclarPeaton(p, p.x, p.y)) quitarPeaton(p); continue; }
     const sp = p.estado === "huye" ? 4.5 : p.spd;
-    if (p.estado === "huye") { p.timer -= dt; if (p.timer <= 0) p.estado = "camina"; }
+    // Asustado de verdad (le robaste, le pegaste, vio un arma: huye de 4,5 s o más): no se calma, corre hasta perderse
+    // y desaparece cuando está a unas dos cuadras o ya no lo ves. Si lo alcanzas igual le puedes pegar (combate.js).
+    if (p.estado === "huye" && !p.asustado && p.timer >= 4.5 && !p.base && !p.evento) p.asustado = true;
+    if (p.estado === "huye" && p.asustado) { p.timer = Math.max(p.timer, 2);
+      if ((p.vistaT = (p.vistaT || 0) - dt) <= 0) { p.vistaT = 0.5; const d = Math.hypot(p.x - f.x, p.y - f.y);
+        if (p !== viaje?.pasajero && p !== oferta?.pas && (d > 170 || (d > 70 && !aLaVista(f.x, f.y, p.x, p.y)))) { quitarPeaton(p); continue; } } }
+    if (p.estado === "huye") { p.timer -= dt; if (p.timer <= 0) { p.estado = "camina"; p.alejado = false; }
+      else if (!p.alejado && p.timer > 1) { p.alejado = true; const a = puntoVereda(p.r, p.i, p.t, p.side)[2]; // arranca alejándose de ti
+        if ((Math.cos(a) * (p.x - f.x) + Math.sin(a) * (p.y - f.y)) * p.dir < 0) p.dir = -p.dir; } }
     else if (p.estado !== "camina") p.estado = "camina"; // estado desconocido: que no quede congelado
     p.t += p.dir * sp * dt; p.walk += dt * sp * 4.5;
     const [, , , L] = puntoVereda(p.r, p.i, 0, p.side);
