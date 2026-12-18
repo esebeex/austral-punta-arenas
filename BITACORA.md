@@ -127,8 +127,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 15 commits · +1022 / −151 líneas
+### 2026-12-18 (viernes) · 16 commits · +1134 / −153 líneas
 
+- **04:40** 💻 `1e34036` ✨ Agregado — Pizarra de tareas (PIZARRA.md): hecho, falta, tokens y tiempo aproximado
+  - Tamaño: pequeño (+112 / −2 en 3 archivos)
+  - Archivos: `PIZARRA.md` +106/−0, `BITACORA.md` +5/−1, `CLAUDE.md` +1/−1
 - **04:27** 💻 `01edd86` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+25 / −19 en 1 archivos)
   - Archivos: `BITACORA.md` +25/−19
