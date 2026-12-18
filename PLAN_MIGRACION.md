@@ -102,6 +102,20 @@ probar), así que el tiempo real de cada fase es unas 3 a 5 veces eso; la column
   editar Blueprints. Claude escribe el código, genera los datos del mapa y guía; ustedes arman en el editor.
 - El juego terminado se empaqueta como un **.exe**: para jugar no se necesita Epic ni Unreal.
 
+## Regla de oro: hecho para trabajar con Claude
+Seba y Rorro trabajan siempre dando instrucciones a Claude. Por eso el proyecto se arma para que Claude pueda hacer
+casi todo sin tocar el editor:
+- **Código en C++, no en Blueprints** (Claude no puede editar Blueprints). Si hace falta alguno, que sea mínimo y solo
+  llame a C++.
+- **Datos en archivos de texto** (JSON o tablas CSV importadas como DataTables): peatones, autos, locales, diálogos,
+  misiones, precios. Claude los cambia directo.
+- **El mapa se genera con scripts** desde los datos de siempre (`map.js` / OSM), no a mano.
+- Cada uno necesita **Unreal instalado** en el PC desde donde le pide cosas a Claude (para compilar, probar y
+  empaquetar). **No hace falta tenerlo abierto**: Claude compila, importa, abre el juego para probar y empaqueta desde
+  la terminal. Mejor con el editor cerrado mientras Claude compila.
+- El modo desarrollador (X: dron, caminos, panel, notas del editor) va dentro del juego. Se empaqueta en
+  **Development** para ustedes y en **Shipping** (sin modo X ni consola) para jugadores.
+
 ## Primer paso cuando se decida
 Fase 0 completa y la tarea 14.1.6 con solo la Plaza y unas cuadras: así se ve cómo queda antes de mudar todo.
 
