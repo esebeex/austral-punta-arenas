@@ -36,6 +36,26 @@ class SinCache(http.server.SimpleHTTPRequestHandler):
             body = json.dumps(en_vivo(canal)).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
             return
+        rango = self.headers.get("Range")
+        ruta = self.translate_path(u.path)
+        if rango and os.path.isfile(ruta):  # pedazos de un archivo: el navegador los usa para adelantar audios (música flaite)
+            m = re.match(r"bytes=(\d*)-(\d*)", rango); tam = os.path.getsize(ruta)
+            if m and (m.group(1) or m.group(2)):
+                ini = int(m.group(1)) if m.group(1) else max(0, tam - int(m.group(2)))
+                fin = min(int(m.group(2)), tam - 1) if m.group(1) and m.group(2) else tam - 1
+                if ini >= tam:
+                    self.send_response(416); self.send_header("Content-Range", "bytes */%d" % tam); self.end_headers(); return
+                self.send_response(206); self.send_header("Content-Type", self.guess_type(ruta)); self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (ini, fin, tam)); self.send_header("Content-Length", str(fin - ini + 1)); self.end_headers()
+                with open(ruta, "rb") as fh:
+                    fh.seek(ini); falta = fin - ini + 1
+                    while falta > 0:
+                        bloque = fh.read(min(65536, falta))
+                        if not bloque: break
+                        try: self.wfile.write(bloque)
+                        except (BrokenPipeError, ConnectionResetError): return
+                        falta -= len(bloque)
+                return
         super().do_GET()
     def log_message(self, *a): pass
 http.server.ThreadingHTTPServer(("127.0.0.1", 8765), functools.partial(SinCache, directory=RAIZ)).serve_forever()

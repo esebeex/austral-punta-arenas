@@ -1159,4 +1159,4 @@ Se reemplazó el stub de `game/carcel.js` por el prototipo completo de cárcel (
   cercanos que tengan la música prendida (`c._mus`, cambia en ratos al azar). Emisora `🔊 Bajo Reventando` agregada a `RADIO.EMISORAS`
   con `disponible()` (radio.js salta las emisoras no disponibles). Desbloqueo guardado en `LS+"radioFlaite"`.
 - Los temas reales apagan el dembow sintético de los autos del tráfico (`tuning.js`), que sigue si faltan los mp3.
-- Límite: el servidor de prueba no permite adelantar el mp3, así que cada auto empieza su tema desde el principio.
+- Cada auto y la radio arrancan el tema en un minuto al azar (entre el 10 % y el 90 %): `tools/servidor_juego.py` ahora responde pedidos por pedazos (Range), sin eso el navegador no puede adelantar.

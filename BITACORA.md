@@ -87,6 +87,8 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
   - ✨ Emisora "🔊 Bajo Reventando" en la radio si vas en un auto flaite; se desbloquea para siempre al tunear tu auto flaite (suspensión bajada + parlante + neón o polarizado), con aviso.
   - Probado: volumen 0,90 a 4 m, 0,42 a 60 m (solo bajo), silencio a 400 m; radio, desbloqueo y corte al bajarse.
 
+- 🔧 La música flaite ahora parte siempre en un minuto al azar del tema (autos y radio). El servidor del juego (`tools/servidor_juego.py`) aprendió a entregar pedazos de archivo para poder adelantar. Probado: minuto esperado = minuto real.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -94,8 +96,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 6 commits · +720 / −88 líneas
+### 2026-12-18 (viernes) · 7 commits · +724 / −89 líneas
 
+- **03:05** 💻 `cf8e92d` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **03:05** 💻 `09b20af` ✨ Agregado — Música flaite: temas saturados desde los autos flaites (sonido por distancia) y emisora Bajo Reventando que se desbloquea tuneando
   - Tamaño: mediano (+163 / −4 en 9 archivos) · ⚠️ motor
   - Archivos: `game/flaitemusica.js` +85/−0, `game/assets/musica_flaite/lista.json` +50/−0, `BITACORA.md` +10/−1, `PLAN.md` +7/−0, `CLAUDE.md` +4/−0, `game/tuning.js` +2/−2 y 3 más

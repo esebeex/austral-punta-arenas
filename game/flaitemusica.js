@@ -30,8 +30,8 @@
   M.voces = VOCES; M.radio = () => radio; // para revisar desde la consola
   function preparar() { if (listo || !M.ok) return; const a = voz(4), b = voz(4); if (!a || !b) return; VOCES.push(a, b); listo = true; }
   function programa(c, t) { // cada auto flaite: rato con música, rato en silencio
-    if (c._mus === undefined) { c._mus = Math.random() < 0.55; c._musT = t + (c._mus ? R(40, 200) : R(20, 120)); c._tema = Math.random() * M.temas.length | 0; c._t0 = t - R(0, 150); }
-    if (t > c._musT) { c._mus = !c._mus; c._musT = t + (c._mus ? R(60, 240) : R(40, 180)); if (c._mus) { c._tema = Math.random() * M.temas.length | 0; c._t0 = t; } }
+    if (c._mus === undefined) { c._mus = Math.random() < 0.55; c._musT = t + (c._mus ? R(40, 200) : R(20, 120)); c._tema = Math.random() * M.temas.length | 0; c._t0 = t; c._off = R(0.11, 1); }
+    if (t > c._musT) { c._mus = !c._mus; c._musT = t + (c._mus ? R(60, 240) : R(40, 180)); if (c._mus) { c._tema = Math.random() * M.temas.length | 0; c._t0 = t; c._off = R(0.11, 1); } } // cada vez parte en un minuto al azar del tema
     return c._mus;
   }
   const ALCANCE = 150;
@@ -45,8 +45,8 @@
     for (const v of VOCES) if (v.car && !top.includes(v.car)) { v.car = null; v.g.gain.setTargetAtTime(0, v.A.currentTime, 0.4); setTimeout(() => { if (!v.car) v.el.pause(); }, 1500); }
     for (const c of top) { let v = VOCES.find(q => q.car === c); if (!v) { v = VOCES.find(q => !q.car); if (!v) continue; v.car = c; }
       if (v.tema !== c._tema || v.el.paused) { v.tema = c._tema; const url = DIR + M.temas[c._tema].a; if (!v.el.src.endsWith(url)) v.el.src = url;
-        const pos = t - c._t0; v.el.addEventListener("loadedmetadata", () => { if (v.el.duration) v.el.currentTime = pos % v.el.duration; }, { once: true });
-        if (v.el.readyState >= 1 && v.el.duration) v.el.currentTime = pos % v.el.duration; v.el.play().catch(() => {}); } }
+        const ir = () => { const D = v.el.duration; if (D && isFinite(D)) v.el.currentTime = (c._off * D * 0.9 + (performance.now() / 1000 - c._t0)) % D; }; // minuto al azar
+        if (v.el.readyState >= 1) ir(); else v.el.addEventListener("loadedmetadata", ir, { once: true }); v.el.play().catch(() => {}); } }
     // mezcla de cada voz según dónde está su auto
     const yaw = typeof look !== "undefined" && look.yaw !== undefined ? look.yaw : player.a, encerrado = !!player.car;
     for (const v of VOCES) { if (!v.car) continue; const c = v.car, d = Math.hypot(c.x - f.x, c.y - f.y), now = v.A.currentTime;
@@ -62,13 +62,15 @@
   let radio = null, orden = [], pos = 0;
   function agregarEmisora() { if (window.RADIO && !RADIO.EMISORAS.includes(EST)) RADIO.EMISORAS.push(EST); }
   const barajar = () => { orden = M.temas.map((_, i) => i).sort(() => Math.random() - 0.5); pos = 0; };
-  function siguiente() { if (!radio) return; if (pos >= orden.length) barajar(); const i = orden[pos++]; radio.el.src = DIR + M.temas[i].a; radio.el.play().catch(() => {});
+  function siguiente(alAzar) { if (!radio) return; if (pos >= orden.length) barajar(); const i = orden[pos++]; radio.el.src = DIR + M.temas[i].a;
+    if (alAzar === true) radio.el.addEventListener("loadedmetadata", () => { const D = radio.el.duration; if (D && isFinite(D)) radio.el.currentTime = R(0.1, 0.85) * D; }, { once: true }); // sintonizas a mitad de tema
+    radio.el.play().catch(() => {});
     sub(`🔊 <b style="color:#ff2f8e">Bajo Reventando</b> · ${M.temas[i].n}`, 3.5); }
   function tickRadio() {
     if (!M.ok || !window.RADIO) return;
     const quiere = player.car && RADIO.actual === EST.n && EST.disponible() && !mudo() && !(window.ARRESTO && ARRESTO.activo);
-    if (quiere && !radio) { radio = voz(7); if (!radio) return; radio.lp.frequency.value = 18000; radio.g.gain.value = 0.85; barajar(); radio.el.addEventListener("ended", siguiente); siguiente(); }
-    if (radio) { const on = !!quiere; if (!on && !radio.el.paused) radio.el.pause(); if (on && radio.el.paused && radio.el.src) radio.el.play().catch(() => {}); }
+    if (quiere && !radio) { radio = voz(7); if (!radio) return; radio.lp.frequency.value = 18000; radio.g.gain.value = 0.85; barajar(); radio.el.addEventListener("ended", () => siguiente()); siguiente(true); }
+    if (radio) { const on = !!quiere; if (!on && !radio.el.paused) radio.el.pause(); if (on && radio.el.paused && radio.el.src) { const D = radio.el.duration; if (D && isFinite(D)) radio.el.currentTime = R(0.1, 0.85) * D; radio.el.play().catch(() => {}); } } // al volver a sintonizar, otro minuto al azar
   }
   setInterval(tickRadio, 250);
   if (window.RADIO) { const d0 = RADIO.detener; RADIO.detener = () => { d0(); if (radio) radio.el.pause(); for (const v of VOCES) { v.el.pause(); v.car = null; v.g.gain.value = 0; } }; }
