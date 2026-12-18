@@ -175,8 +175,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 24 commits · +3448 / −314 líneas
+### 2026-12-18 (viernes) · 25 commits · +3454 / −320 líneas
 
+- **04:57** 💻 `e061d2c` 🔧 Arreglo — Bitácora: enlaza solo la ficha de cada tarea y reconoce mejor los arreglos
+  - Tamaño: pequeño (+6 / −6 en 3 archivos)
+  - Archivos: `BITACORA.md` +2/−3, `tools/bitacora.py` +3/−2, `registro/ultimo_chequeo.md` +1/−1
 - **04:56** 💻 `9faa48a` 📝 Notas — Ficha del sistema de registro y bitácora al día
   - Tamaño: pequeño (+83 / −37 en 4 archivos)
   - Archivos: `registro/2026-12-18_sistema-de-registro.md` +66/−0, `BITACORA.md` +15/−35, `PIZARRA.md` +1/−1, `registro/ultimo_chequeo.md` +1/−1
