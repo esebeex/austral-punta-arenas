@@ -184,8 +184,15 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 36 commits · +5035 / −1437 líneas
+### 2026-12-18 (viernes) · 38 commits · +5209 / −1495 líneas
 
+- **06:43** 💻 `69d92ef` 🔧 Arreglo — Asustados: desaparecen solo cuando ya no los ves, nunca frente a tus ojos
+  - Tamaño: pequeño (+21 / −8 en 4 archivos)
+  - Archivos: `game/vida.js` +14/−3, `registro/2026-12-18_semaforos-asustados-dron.md` +5/−3, `CLAUDE.md` +1/−1, `registro/ultimo_chequeo.md` +1/−1
+  - Puede afectar a 45 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `caminos_dev.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
+- **06:41** 💻 `c33ee1f` ✨ Agregado — Registro: semaforos, asustados y dron (2.4)
+  - Tamaño: mediano (+153 / −50 en 8 archivos)
+  - Archivos: `BITACORA.md` +43/−31, `registro/2026-12-18_semaforos-asustados-dron.md` +67/−0, `CONEXIONES.md` +19/−13, `registro/conexiones.json` +13/−0, `PIZARRA.md` +4/−3, `registro/ultimo_chequeo.md` +2/−2 y 2 más
 - **06:40** 💻 `235677c` ✨ Agregado — Peatones: semaforos, cruces derechos, fuera de edificios y asustados que huyen; dron en modo X
   - Tamaño: mediano (+361 / −215 en 6 archivos) · ⚠️ motor
   - Archivos: `game/caminos_dev.js` +180/−195, `game/vida.js` +81/−15, `game/dron_dev.js` +93/−0, `game/vista3d.js` +3/−2, `game/zonas.js` +2/−2, `game/index.html` +2/−1
