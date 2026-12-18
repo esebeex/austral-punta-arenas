@@ -49,6 +49,7 @@ cruces con semáforo (2.4).
 | X en la Plaza y en la esquina (-79, 25) vista desde arriba | Veredas, cruces y errores visibles y tapados por edificios | ✅ |
 | fps con X y sin X | Sin diferencia | ✅ 21 y 20 (la pestaña de prueba anda lenta igual) |
 | Consola | Sin errores del archivo nuevo | ✅ |
+| 45 peatones (el máximo de siempre) al mediodía en el Centro, 1 minuto | Ver si caminan por donde deben | 0 % en la calzada; 3,2 % del tiempo dentro de un edificio (esquinas de Bories y Errázuriz); 3 de 5 cruces en diagonal; ninguno pegado |
 | `CAMINOS_DEV.resumen(0, 0, 400)` | Números para la 2.2 | 565 de 6.399 puntos de vereda mal (9 %), 91 cruces, 69 cruces mal |
 
 ## Riesgos: qué se puede romper
