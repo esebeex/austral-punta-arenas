@@ -67,6 +67,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 - **22:59** El proyecto se mueve de Descargas a `C:\Users\sebax\proyectos\austral-punta-arenas` (copia verificada: 787 archivos, idénticos). Se crea esta bitácora.
 - **Pendiente al cierre:** confirmar la ubicación de LUX y Broadway en Street View, karaoke, altillo de Club K, pasar celular/tiendas/mapa al estilo nuevo, probar con mando, motos, Zona Franca.
 
+### 2026-12-18 (viernes)
+- **02:02** Se abre el juego desde la carpeta nueva y se sube todo a `esebeex/austral-punta-arenas` para compartirlo.
+  - Tu `main` antiguo (del 10 de dic) quedó respaldado en GitHub como rama `main-antiguo`; ahora `main` tiene todo al día.
+  - Pendiente: que Rorro agregue a `esebeex` como colaborador en su repo para poder subir allá también.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -74,8 +79,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-17 (jueves) · 7 commits · +1578 / −114 líneas
+### 2026-12-17 (jueves) · 8 commits · +1586 / −116 líneas
 
+- **23:02** 💻 `17f4089` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+8 / −2 en 1 archivos)
+  - Archivos: `BITACORA.md` +8/−2
 - **23:02** 💻 `4d89668` 📝 Notas — Bitácora: qué es cada .md del proyecto
   - Tamaño: pequeño (+11 / −0 en 1 archivos)
   - Archivos: `BITACORA.md` +11/−0
