@@ -46,7 +46,7 @@ const CHARLA = [
 
 // ------------------------------------------------------------------ peatones
 const gente = [];
-const GENTE_MAX = 45;
+let GENTE_MAX = 90; // cuántos peatones a la vez (se puede cambiar desde la consola para probar)
 window.gente = gente;
 const CAMINABLE = new Set(["residential", "tertiary", "secondary", "primary", "living_street", "unclassified", "pedestrian"]);
 function puntoVereda(r, i, t, side) {

@@ -155,9 +155,9 @@ export function crearPersona(o) {
       a.reset(); a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; a.fadeIn(0.12).play(); forzado = null; actual = null; }
     else { a.fadeOut(0.2); const idle = act(LOOPS.idle); if (idle) { idle.reset(); idle.fadeIn(0.3).play(); } actual = "idle"; forzado = null; } };
   let mano = null; cuerpo.traverse(b => { if (b.isBone && b.name === "hand_r") mano = b; });
-  // nivel de detalle: a más de 14 m, cuerpo liviano y sin ojos; a más de 26 m, sin sombra propia
+  // nivel de detalle: a más de 14 m, cuerpo liviano y sin ojos; a más de 20 m, sin sombra propia
   const piezas = []; cuerpo.traverse(m => { if (m.isMesh && m.visible) piezas.push({ m, g: m.geometry, l: m.geometry.userData.lejos || null }); }); let nivel = 0;
-  raiz.userData.detalle = (d) => { const n = d < 14 ? 0 : d < 26 ? 1 : 2; if (n === nivel) return; nivel = n; for (const q of piezas) { if (q.l) q.m.geometry = n ? q.l : q.g; else q.m.visible = !n; q.m.castShadow = n < 2; } };
+  raiz.userData.detalle = (d) => { const n = d < 14 ? 0 : d < 20 ? 1 : 2; if (n === nivel) return; nivel = n; for (const q of piezas) { if (q.l) q.m.geometry = n ? q.l : q.g; else q.m.visible = !n; q.m.castShadow = n < 2; } };
   raiz.userData.antebrazo = mano; raiz.userData.esQ = true;
   raiz.userData.tick = (dt, cerca) => {
     golpeando -= dt; if (!cerca) return;
@@ -169,6 +169,14 @@ export function crearPersona(o) {
   return raiz;
 }
 // avanza las animaciones de las personas cercanas a la cámara (las lejanas se quedan quietas: ahorro de CPU)
-export function actualizarPersonas(dt, cam) {
-  for (const r of vivos) { if (!r.parent) { vivos.delete(r); continue; } const d = r.visible ? Math.hypot(r.position.x - cam.x, r.position.z - cam.z) : 1e9; const u = r.userData; if (d > 38 && d < 90) { u.dtA = (u.dtA || 0) + dt; if ((u.nA = (u.nA ?? (Math.random() * 3 | 0)) + 1) % 3) continue; u.tick(u.dtA, true); u.dtA = 0; } else u.tick(dt, d < 90); } // de 38 a 90 m: 1 de cada 3 cuadros
+let _fr = null, _mf = null, _esf = null;
+export function actualizarPersonas(dt, cam, camara) {
+  // las que quedan fuera de la pantalla no se animan (se acumula su tiempo y siguen donde iban al volver a verse)
+  if (camara && T) { if (!_fr) { _fr = new T.Frustum(); _mf = new T.Matrix4(); _esf = new T.Sphere(new T.Vector3(), 1.6); }
+    _mf.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); _fr.setFromProjectionMatrix(_mf); }
+  for (const r of vivos) { if (!r.parent) { vivos.delete(r); continue; } const d = r.visible ? Math.hypot(r.position.x - cam.x, r.position.z - cam.z) : 1e9; const u = r.userData;
+    if (_fr && camara && d > 4 && d < 90) { _esf.center.set(r.position.x, r.position.y + 0.9, r.position.z); if (!_fr.intersectsSphere(_esf)) { u.dtA = Math.min(1, (u.dtA || 0) + dt); continue; } }
+    if (d > 38 && d < 90) { u.dtA = (u.dtA || 0) + dt; if ((u.nA = (u.nA ?? (Math.random() * 3 | 0)) + 1) % 3) continue; u.tick(u.dtA, true); u.dtA = 0; } // de 38 a 90 m: 1 de cada 3 cuadros
+    else { u.tick(dt + (u.dtA || 0), d < 90); u.dtA = 0; } }
 }
+

@@ -3029,7 +3029,7 @@ function render(dt) {
   updateAmbiente(dt);
   updateVidaAmbiental(dt);
   if (window.POSES3D) window.POSES3D(dt, pedMesh, genteMeshes, camera); // calle.js: bicis, poses callejeras, objetos y humo
-  actualizarPersonas(dt, camera.position);
+  actualizarPersonas(dt, camera.position, camera);
   updateMarcadores(performance.now() / 1000);
   updateSkid();
   updateSangre();
