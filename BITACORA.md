@@ -1,0 +1,221 @@
+# Bitácora de Austral (Punta Arenas)
+
+Registro ordenado de **qué se hizo, cuándo y cuánto**, para detectar rápido si un cambio rompió el juego.
+Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md` y `CLAUDE.md`.
+
+## Dónde está todo
+| Qué | Dónde |
+|---|---|
+| Juego (con su git) | `C:\Users\sebax\proyectos\austral-punta-arenas` |
+| ZIP original descargado | `C:\Users\sebax\proyectos\austral-punta-arenas-ZIP-original.zip` |
+| GitHub de Rorro (el principal) | `rorritsss/austral-punta-arenas`, rama `main`; en el git local, remoto `rorro` |
+| Tu GitHub | `esebeex/austral-punta-arenas`; en el git local, remoto `esebeex`. Lo nuevo está en la rama `vida-nocturna-y-arte` |
+| Estado antes de reordenar el git | rama local `respaldo-local` |
+
+Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
+
+## Cómo detectar qué cambio rompió algo
+1. Mira abajo el último commit que dice **⚠️ motor** o de tamaño **grande**: suele ser el culpable.
+2. `git log --oneline` para ver la lista, y `git show <código> --stat` para ver qué archivos tocó.
+3. Para probar una versión vieja sin perder nada: `git switch --detach <código>`, juegas, y vuelves con `git switch main`.
+4. Para encontrarlo automáticamente: `git bisect start`, `git bisect bad` (la versión actual está mala) y
+   `git bisect good <código que andaba>`. Git te va saltando a versiones intermedias; en cada una pruebas y le dices
+   `good` o `bad` hasta que nombra el commit culpable. Termina con `git bisect reset`.
+5. Para deshacer un commit sin borrar la historia: `git revert <código>`.
+
+## Resumen por etapa
+| Fechas | Dónde | Qué se logró |
+|---|---|---|
+| 09 y 10 dic | 🏠 PC de Rorro | Mundo abierto 3D sobre el mapa real, tráfico, interiores, taller, mando, tele; autos nuevos con abolladuras, robo de autos, camiones (bomberos, basurero, aljibe) |
+| 10 dic, madrugada | Tu GitHub (`esebeex/main`) | Versión paralela más antigua: Errázuriz nocturno, carabineros con audio. Ya está incluida en la de Rorro |
+| 15 dic | 🏠 PC de Rorro | Colectivos reales, NPCs con memoria, eventos (mimo, malabaristas, paros, incendios), atropellos realistas, sangre, carabineros de a pie, juez satírico, fachadas con foto |
+| 16 y 17 dic | 🏠 PC de Rorro | Cárcel jugable (Módulo 3) y sus arreglos |
+| 17 dic, tarde | 💻 este PC | Vida nocturna (5 locales, curado, peleas) e identidad artística (murales, cielo austral, modo foto, música) |
+
+## Sesiones de trabajo en este PC (detalle a mano)
+
+### 2026-12-17 (jueves)
+- **16:26** Se descarga el ZIP del repo de Rorro (`austral-punta-arenas-main.zip`, 32 MB).
+- **16:51** Se abre el proyecto y se leen `CLAUDE.md` y `PLAN.md`.
+- **17:48** Pedido: plan detallado para la vida nocturna.
+- **17:54** Pedido: que los tragos curen, se pueda pegar adentro y haya efecto borracho; después, un plan artístico para darle identidad al juego, y ejecutarlo.
+- **17:57** Commit `49e3e26` en el git local: respaldo del ZIP tal como llegó. Luego se reemplazó por la historia real de Rorro.
+- **18:21** Commit **vida nocturna**: `curado.js`, `adentro.js`, `noche.js`, `noche3d.js` y cambios en `game.js`/`ia.js`.
+  - ✨ Agregado: 5 locales (Dejavu, LUX, Club K, Muchacha, Broadway), de 22:00 a 05:00, con barra, baile, fila y guardia.
+  - ✨ Agregado: efecto curado (visión doble, caminar chueco, auto que se va), caña, desmayo y alcotest.
+  - ✨ Agregado: peleas adentro; el guardia te agarra (F para soltarse), te echa y te veta por 3 horas.
+  - 🔧 Arreglos: `ia.js` se caía con gente sin memoria; el HUD se congelaba dentro de los edificios; E abría el menú de la gente en vez de la puerta del local; se quitaron las rejas frente a los locales.
+  - ⚡ Personas más livianas: menos detalle de lejos, sin sombra a más de 26 m y no se dibujan fuera de cámara.
+- **18:33** Commit **identidad artística**: `grabado.js` y `arte.js` nuevos, y cambios en `vista3d.js`, `index.html`, `game.js` y `puntos.js`.
+  - ✨ Portada ilustrada animada, letra y paleta propias en el HUD, placa de calle.
+  - ✨ 12 murales (E para mirar, paga $8.000 cada uno y $250.000 al completarlos), lámina al entrar a un barrio, brújula del viento.
+  - ✨ Cielo nuevo: estrellas reales (Cruz del Sur), Vía Láctea, aurora austral, nubes lenticulares, atardecer rosado.
+  - ✨ Modo foto (tecla I) con filtros y postal; música de ambiente generada; hojas y ráfagas.
+  - Rendimiento medido: 60 a 64 fps en MEDIA; 32 a 33 en ALTOS (igual que antes, por la oclusión ambiental).
+- **22:36** Los dos commits se montan sobre la historia de Rorro y se suben a `esebeex/austral-punta-arenas`, rama `vida-nocturna-y-arte`.
+- **22:59** El proyecto se mueve de Descargas a `C:\Users\sebax\proyectos\austral-punta-arenas` (copia verificada: 787 archivos, idénticos). Se crea esta bitácora.
+- **Pendiente al cierre:** confirmar la ubicación de LUX y Broadway en Street View, karaoke, altillo de Club K, pasar celular/tiendas/mapa al estilo nuevo, probar con mando, motos, Zona Franca.
+
+<!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
+
+<!-- AUTO:INICIO -->
+## Registro de commits (automático)
+
+Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
+
+### 2026-12-17 (jueves) · 4 commits · +1250 / −112 líneas
+
+- **18:33** 💻 `d7eab9e` ✨ Agregado — Identidad artística: grabados, murales, cielo austral, modo foto y música de ambiente
+  - Tamaño: mediano (+354 / −37 en 8 archivos) · ⚠️ motor
+  - Archivos: `game/arte.js` +146/−0, `game/grabado.js` +119/−0, `game/vista3d.js` +45/−21, `game/index.html` +21/−13, `PLAN.md` +10/−0, `game/game.js` +5/−3 y 2 más
+- **18:21** 💻 `808a856` ✨ Agregado — Vida nocturna: 5 locales, efecto curado y peleas en interiores
+  - Tamaño: mediano (+731 / −50 en 20 archivos) · ⚠️ motor
+  - Archivos: `game/noche.js` +225/−0, `game/adentro.js` +145/−0, `game/noche3d.js` +99/−0, `game/curado.js` +98/−0, `game/interiores.js` +32/−16, `game/interiores3d.js` +33/−12 y 14 más
+- **15:43** 🏠 `b2a4b4d` 📝 Notas — Actualiza CLAUDE.md con todo lo nuevo desde el 2026-12-10
+  - Tamaño: pequeño (+111 / −2 en 1 archivos)
+  - Archivos: `CLAUDE.md` +111/−2
+  - Detalle: Documenta, para arrancar una sesion nueva sin tener que releer PLAN.md completo: el levantamiento de la regla de violencia grafica, fachadas foto-realistas (fachadas.js) y la historia completa de Maria Auxiliadora (por que quedo sin foto, no reintentar sin que lo pida el usuario), atropellos realistas + sangre, las animaciones reales de Quaternius conectadas (y el gotcha de estado "sentado" vs "se…
+- **15:35** 🏠 `e45323f` 🔧 Arreglo — Carcel: arregla gente sentada, porton transparente, litera y muros invisibles
+  - Tamaño: pequeño (+54 / −23 en 1 archivos)
+  - Archivos: `game/carcel.js` +54/−23
+  - Detalle: - estado "sentado" (placeholder "seguro" para NPCs sin vereda) chocaba con el mapeo de animaciones Quaternius agregado esta sesion (ese estado fuerza la pose de sentado sin importar el movimiento) -> toda la poblacion se veia sentada y hundida en el piso. Cambiado a "servicio" (igual de seguro en vida.js, sin animacion forzada), con un flag p.mov para que vista3d.js anime caminar/parado segun corr…
+
+### 2026-12-16 (miércoles) · 2 commits · +571 / −45 líneas
+
+- **00:04** 🏠 `7948a60` ✨ Agregado — Módulo 3: Complejo Penitenciario de Punta Arenas jugable (carcel.js)
+  - Tamaño: mediano (+529 / −7 en 5 archivos)
+  - Archivos: `game/carcel.js` +412/−3, `PLAN.md` +91/−0, `game/gente.js` +20/−2, `game/vida.js` +4/−1, `game/pelea.js` +2/−1
+  - Detalle: Reemplaza el stub de carcel.js por el prototipo completo (ubicado sobre un tramo real de Av. Circunvalación Gral. Ramón Cañas Montalva, ya que el edificio no existe en los datos OSM): muros con colisión real, portón, garitas, patio, pesas, pabellón de celdas, comedor y caseta de visitas (EXTRAS3D), población de reos/gendarmes (nuevos arquetipos en gente.js) con IA de patrulla/persecución simple, H…
+- **00:00** 🏠 `04f2810` ↩️ Revertido — Maria Auxiliadora: restaurar la iglesia generica 3D original (sin foto)
+  - Tamaño: pequeño (+42 / −38 en 2 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +5/−38, `PLAN.md` +37/−0
+  - Detalle: El usuario tampoco queria el panel plano con foto: pedia la iglesia generica 3D de siempre (torre + campanario + cupula + cruz, sin foto real). Se encontro que ese bloque original (desde el primer commit del proyecto) nunca se borro, solo quedo dormido detras de un !map.has() cuando se agrego el bloque con foto despues. Se saca el bloque con foto por completo (no se reemplaza por un duplicado) par…
+
+### 2026-12-15 (martes) · 27 commits · +1767 / −249 líneas
+
+- **23:52** 🏠 `a621824` ↩️ Revertido — Revertir Maria Auxiliadora al panel plano: el volumen con torre no convencio
+  - Tamaño: pequeño (+25 / −68 en 1 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +25/−68
+  - Detalle: El usuario rechazo el resultado del intento de volumen 3D (nave+torre separada, foto cortada por partes): dos iteraciones del mismo enfoque y las dos veces no convencio visualmente. Vuelve a la version anterior (panel plano con la foto completa + cuerpo generico con texFachada), conservando solo el sentido del panel (mirando hacia afuera, no hacia el muro) del intento descartado.
+- **23:45** 🏠 `214b1e3` ✨ Agregado — Maria Auxiliadora: volumen real (nave+torre centrada) en vez de panel plano
+  - Tamaño: pequeño (+116 / −28 en 2 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +68/−28, `PLAN.md` +48/−0
+  - Detalle: El usuario rechazo el enfoque anterior (un cubo liso con la foto completa pegada encima): pidio una forma 3D que se parezca de verdad, la foto cortada en pedazos aplicados cara por cara, y color liso sacado de la misma foto donde no hay cobertura, en vez de la textura sintetica de ventanas. - Reemplaza extruirConFachada+panel por geometria propia: nave extruida (13 m) + techo plano, y una torre ap…
+- **23:28** 🏠 `e35c74c` ✨ Agregado — Corte de audio al arrestar + secuencia de esposas/prontuario/juez satírico
+  - Tamaño: mediano (+218 / −6 en 11 archivos) · ⚠️ motor
+  - Archivos: `game/arrestoUI.js` +168/−0, `game/sonido.js` +15/−0, `game/vida.js` +8/−2, `game/carabineros.js` +6/−1, `game/carcel.js` +6/−0, `game/radio.js` +4/−1 y 5 más
+  - Detalle: Módulo 1: stopAllGameplayAudio() centralizado en sonido.js, que corta de golpe (sin rampa) los loops de motor/viento/mar/ruedas/tráfico/lluvia/ sirena sintética, las 2 voces de sirena real/sintética de carabineros.js y pausa la radio del auto (radio.js) — nada queda pegado al ser arrestado. Módulo 2 (game/arrestoUI.js, nuevo): registrarDelito()/delitosCometidos clasifica cada delito (bajo/alto) en…
+- **23:18** 🏠 `935e812` 🔧 Arreglo — Fachada Maria Auxiliadora: arregla normal al reves (edgeFrame apunta al centroide)
+  - Tamaño: pequeño (+59 / −2 en 2 archivos) · ⚠️ motor
+  - Archivos: `PLAN.md` +49/−0, `game/vista3d.js` +10/−2
+  - Detalle: El fix anterior (elegir borde por vista despejada real) seguia sin mostrar la foto: edgeFrame() calcula nx,nz apuntando hacia el centroide del poligono (no hacia afuera), asi que despejado() escaneaba hacia ADENTRO del propio edificio y rechazaba los 4 bordes realmente abiertos, quedandose con un recoveco de 3.8 m por descarte. Confirmado con collideWorld directo en consola (+n choca siempre y mas…
+- **23:01** 🏠 `64d8307` ✨ Agregado — Animaciones reales de Quaternius: caída, golpes recibidos, forcejeo y disparo
+  - Tamaño: pequeño (+100 / −14 en 5 archivos) · ⚠️ motor
+  - Archivos: `PLAN.md` +58/−0, `game/vista3d.js` +19/−6, `game/personajes.js` +13/−4, `game/vida.js` +8/−3, `game/pelea.js` +2/−1
+  - Detalle: Conecta 4 clips de la Universal Animation Library que ya venían con el personaje pero no se usaban (Death01, Hit_Chest/Head, Push_Loop, Pistol_Aim/Shoot). Reemplaza el hack de rotar el mesh a la fuerza al caer por la animación real de caída, agrega reacción a golpes/balazos que no tumban, pose de forcejeo durante el arresto de Carabineros, y pose de apuntar/disparar para el carabinero que dispara.
+- **17:58** 🏠 `ca9fb3d` ✨ Agregado — Sonidos reales de Carabineros: bocina de escolta, pedir el paso y sirena de persecucion
+  - Tamaño: pequeño (+37 / −6 en 4 archivos)
+  - Archivos: `game/carabineros.js` +37/−6, `game/assets/sonido/carabineros/bocina_escolta.mp3` (binario), `game/assets/sonido/carabineros/bocina_pedir_paso.mp3` (binario), `game/assets/sonido/carabineros/sirena_persecucion.mp3` (binario)
+  - Detalle: 3 grabaciones del usuario (antes en E:\Austral punta arenas\sounds fx\carabineros, copiadas a game/assets/sonido/carabineros/ para que el servidor local las sirva) reemplazan/complementan el sintetizador procedural que ya existia en carabineros.js: - bocina_escolta.mp3: llamar la atencion (bocinaPol), se intenta primero que la sintetica. - bocina_pedir_paso.mp3: nuevo tipo "pedirPaso", usado espec…
+- **17:55** 🏠 `04713e1` ✨ Agregado — Audiencia con el juez al ser detenido: lee tu prontuario y dicta una condena irrisoria
+  - Tamaño: pequeño (+21 / −2 en 2 archivos) · ⚠️ motor
+  - Archivos: `game/vida.js` +19/−1, `game/game.js` +2/−1
+  - Detalle: Nuevo prontuario persistente (DELITOS: choques, atropellados, "fallecidos" segun velocidad del atropello, robos), incrementado en los puntos donde ya ocurrian esos eventos (vida.js atropello y robo, game.js choque de autos con danio). Al detenerte (detener(), tanto por patrulla en auto como por el nuevo agarre a pie), ademas de la multa de siempre, una secuencia de texto satiriza una audiencia jud…
+- **17:51** 🏠 `94a2a1f` ✨ Agregado — Sangre visible en golpes, atropellos y disparos; unifica la vida del jugador
+  - Tamaño: pequeño (+56 / −21 en 4 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +35/−0, `game/vida.js` +16/−18, `game/game.js` +3/−2, `game/pelea.js` +2/−1
+  - Detalle: Nuevo window.sangrar(x,y,fuerza) en vista3d.js: decals de sangre en el suelo (InstancedMesh, textura de canvas, buffer FIFO de 220). Se llama desde vida.js (atropellos a peatones y al jugador, golpe con el menu de interaccion), pelea.js (P.golpear, cada golpe que conecta) y el disparo de Carabineros a pie. Splat en el impacto y otro donde queda tendido (charco), sin duplicar via un flag p.sangrado…
+- **17:40** 🏠 `d27fb19` ✨ Agregado — Se levanta la regla de "sin violencia graficia": decision explicita del usuario
+  - Tamaño: pequeño (+7 / −0 en 1 archivos)
+  - Archivos: `PLAN.md` +7/−0
+  - Detalle: El combate, los atropellos y los disparos de Carabineros ya pueden tener sangre/heridas visibles de ahora en adelante. Las menciones viejas de "sin violencia grafica" en comentarios de codigo quedan como criterio obsoleto, no hace falta reescribirlas todas.
+- **17:34** 🏠 `f4b33c0` 📝 Notas — Bitacora: mecanica de arresto a pie completa, decision de vida real aplicada
+  - Tamaño: pequeño (+20 / −9 en 1 archivos)
+  - Archivos: `PLAN.md` +20/−9
+- **17:34** 🏠 `5061e57` ✨ Agregado — Carabineros de a pie: agarre, forcejeo, disparo con vida real del jugador
+  - Tamaño: pequeño (+67 / −2 en 1 archivos)
+  - Archivos: `game/vida.js` +67/−2
+  - Detalle: Con buscado > 0, un Carabinero de a pie que te alcanza de cerca y a la vista te agarra: F para forcejear (probabilidad segun estrellas) o quedarte quieto para que te detengan (reusa detener() que ya existia para las patrullas en auto, multa incluida). Si en vez de quedarte quieto te alejas, no te detuviste: te disparan, con probabilidad segun distancia. Nuevo player.hp (100 por defecto, se regener…
+- **04:25** 🏠 `3da506a` 📝 Notas — Bitacora: atropellos realistas + carabinero a pie (primera pieza), decision pendiente
+  - Tamaño: pequeño (+26 / −0 en 1 archivos)
+  - Archivos: `PLAN.md` +26/−0
+- **04:25** 🏠 `75149b8` ✨ Agregado — Carabinero de a pie: nuevo arquetipo de peaton (uniforme verde, primera pieza)
+  - Tamaño: pequeño (+14 / −10 en 1 archivos)
+  - Archivos: `game/gente.js` +14/−10
+  - Detalle: Se agrega "carabinero" al sistema de arquetipos de gente.js (mismo patron que tradicional/ cuico/flaite/etc.): uniforme verde oscuro, gorra oscura, patrulla el centro como cualquier peaton (peso bajo en centro/errazuriz/costanera, nulo en barrios/ripio). Probado en el navegador: se ve el uniforme correcto, sin errores de consola. Esto es solo la base visual + presencia en el mundo. Pendiente para …
+- **04:20** 🏠 `16ed8e2` ✨ Agregado — Atropellos realistas segun velocidad, tanto a peatones como al jugador
+  - Tamaño: pequeño (+43 / −6 en 3 archivos) · ⚠️ motor
+  - Archivos: `game/game.js` +26/−2, `game/vida.js` +15/−3, `game/vista3d.js` +2/−1
+  - Detalle: Antes: el peaton atropellado simplemente "caia" en el sitio por 3s fijos, sin importar la velocidad del auto. Ahora sale lanzado en la direccion del impacto a una fraccion de la velocidad real del auto, desliza con friccion (rebota un poco contra muros) hasta pararse, y el tiempo tirado tambien escala con la velocidad (2.2s a baja velocidad, hasta 9s a mas de 60 km/h). Mismo tratamiento nuevo para…
+- **04:15** 🏠 `37ac968` 📝 Notas — Encargo para Gemini: layout del Modulo Central de la Zona Franca
+  - Tamaño: pequeño (+73 / −0 en 2 archivos)
+  - Archivos: `investigacion/10_zona_franca_modulo_central_PROMPT.md` +46/−0, `PLAN.md` +27/−0
+  - Detalle: El usuario quiere esa zona como parte del mundo abierto (sin pantalla de carga), no como interior aparte: patio de comidas, cine, pista de patinaje, NPCs vitrineando. No hay plano oficial en la web, asi que se escribe el prompt para que Gemini investigue con fotos propias del usuario y arme un "mapa hablado" del recorrido antes de modelar.
+- **04:13** 🏠 `a126972` ✨ Agregado — Maria Auxiliadora: cuerpo general con textura de ventanas, no color plano
+  - Tamaño: pequeño (+5 / −1 en 1 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +5/−1
+  - Detalle: El usuario vio el edificio como "un bloque blanco": la foto real solo cubre el unico borde con vista despejada (5m de 39m de perimetro), y el resto usaba un MeshStandardMaterial sin textura (color solido), que se ve como un bloque liso desde cualquier otro angulo. Ahora el cuerpo usa texFachada() con ventanas, igual que otros hitos del juego.
+- **04:06** 🏠 `ca74dbf` ✨ Agregado — Fachadas Maria Auxiliadora: elegir frente/lateral por vista despejada real, no por borde mas largo
+  - Tamaño: pequeño (+53 / −5 en 3 archivos) · ⚠️ motor
+  - Archivos: `PLAN.md` +32/−0, `game/vista3d.js` +19/−4, `game/fachadas.js` +2/−1
+  - Detalle: El borde mas largo del poligono de la Catedral da de lleno contra edificios vecinos pegados (5 de 6 bordes bloqueados incluso a 2m); por eso la foto nunca se veia caminando. Ahora se eligen los bordes con collideWorld real hacia afuera, priorizando el mas largo que de verdad tenga vista. Verificado in-game con colision real: se ve la foto de la torre/reloj de la iglesia.
+- **03:54** 🏠 `a67acee` ✨ Agregado — FASE 2: mimo de la Costanera, malabaristas de fuego, paro con batucada e incendios de casas
+  - Tamaño: mediano (+343 / −4 en 4 archivos) · ⚠️ motor
+  - Archivos: `game/gente.js` +185/−1, `PLAN.md` +106/−0, `game/vista3d.js` +50/−2, `game/vida.js` +2/−1
+  - Detalle: Eventos y Personajes Locales del roadmap grande: NPC fijo del mimo en la Costanera, malabaristas de fuego rotando por semáforos reales, manifestación esporádica con letrero y batucada procedural (Plaza Muñoz Gamero / Zona Franca), e incendios aleatorios de casas con fuego/humo que se apagan solos. Nuevo sistema de fuego genérico en puntos fijos (vista3d.js updateFuegoExtra) independiente del de lo…
+- **03:37** 🏠 `ee17de6` ↩️ Revertido — Revertir micro/interurbano/SAMU a la carroceria vieja: el usuario prefiere como estaban
+  - Tamaño: pequeño (+22 / −37 en 4 archivos) · ⚠️ motor
+  - Archivos: `game/autos3d.js` +0/−23, `PLAN.md` +20/−0, `game/carroceria.js` +1/−13, `game/vista3d.js` +1/−1
+- **03:33** 🏠 `b69aa28` 📝 Notas — Bitacora: Fase 1 de fachadas foto-realistas terminada y probada
+  - Tamaño: pequeño (+16 / −4 en 1 archivos)
+  - Archivos: `PLAN.md` +16/−4
+- **03:33** 🏠 `02dd967` ✨ Agregado — Fachadas foto-realistas (Fase 1): de una foto saca albedo+normal(Sobel)+roughness+emissive nocturno, con respaldo si falta la foto
+  - Tamaño: pequeño (+101 / −0 en 4 archivos)
+  - Archivos: `game/fachadas.js` +67/−0, `game/fachadas_test.html` +34/−0, `game/assets/fachadas/maria_auxiliadora_frente.jpg` (binario), `game/assets/fachadas/maria_auxiliadora_lateral.jpg` (binario)
+- **03:28** 🏠 `56b5b9a` 📝 Notas — Encargo Maria Auxiliadora para Gemini (fachada foto-realista) + bitacora del sistema de shaders pedido
+  - Tamaño: pequeño (+100 / −0 en 2 archivos)
+  - Archivos: `investigacion/09_maria_auxiliadora_PROMPT.md` +53/−0, `PLAN.md` +47/−0
+- **03:26** 🏠 `a1fda3d` ✨ Agregado — NPCs con memoria: atropellarlos tambien queda grabado (antes solo pegarles o robarles)
+  - Tamaño: pequeño (+11 / −6 en 2 archivos)
+  - Archivos: `game/ia.js` +9/−5, `game/vida.js` +2/−1
+- **03:20** 🏠 `0f6d094` 📝 Notas — Colectivos reales de Punta Arenas (9 lineas, patente amarilla, cartel de tarifa); encargo Palacio Sara Braun
+  - Tamaño: pequeño (+101 / −7 en 5 archivos) · ⚠️ motor
+  - Archivos: `investigacion/08_palacio_sara_braun_PROMPT.md` +42/−0, `PLAN.md` +33/−0, `game/game.js` +15/−1, `game/vista3d.js` +6/−5, `game/autos3d.js` +5/−1
+- **03:00** 🏠 `a3feff3` ✨ Agregado — Micro, interurbano y ambulancia SAMU sobre la carroceria nueva (bus/sprinter), con librea
+  - Tamaño: pequeño (+89 / −3 en 4 archivos) · ⚠️ motor
+  - Archivos: `PLAN.md` +46/−0, `game/autos3d.js` +26/−0, `game/carroceria.js` +16/−2, `game/vista3d.js` +1/−1
+- **02:40** 🏠 `9e273aa` ⚡ Rendimiento — Rendimiento: la oclusion ambiental (GTAO) corre solo en graficos ALTOS
+  - Tamaño: pequeño (+5 / −3 en 1 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +5/−3
+  - Detalle: Medido en la plaza: con GTAO en MEDIOS costaba ~27 fps; sin el, ~50 fps (el bloom y la gradacion de color casi no pesan). MEDIOS pasa de ~27 a ~48 fps; ALTOS queda igual (~25 fps, su proposito es la calidad maxima).
+- **02:32** 🏠 `18ee1cf` ✨ Agregado — El juego parte directo en tercera persona, con pantalla de carga estilo GTA (radar) mientras arma el mundo 3D
+  - Tamaño: pequeño (+39 / −5 en 2 archivos) · ⚠️ motor
+  - Archivos: `game/index.html` +21/−2, `game/game.js` +18/−3
+
+### 2026-12-10 (jueves) · 6 commits · +14658 / −430 líneas
+
+- **20:22** 🏠 `c9735d8` ✨ Agregado — Manejo mas liviano, estacionados fuera de avenidas y reclamos por tapar el transito
+  - Tamaño: pequeño (+126 / −20 en 9 archivos) · ⚠️ motor
+  - Archivos: `game/taco.js` +91/−0, `game/estacionados.js` +11/−8, `game/fisica.js` +9/−7, `PLAN.md` +6/−0, `game/game.js` +4/−1, `game/transito.js` +2/−2 y 3 más
+- **19:36** 🏠 `5cea9da` 📝 Notas — Autos estacionados, robo con puerta, alarma, encargo por robo y controles que revisan el auto
+  - Tamaño: mediano (+161 / −12 en 11 archivos) · ⚠️ motor
+  - Archivos: `game/robo.js` +68/−0, `game/estacionados.js` +47/−0, `game/fiscaliza.js` +10/−3, `game/game.js` +8/−5, `PLAN.md` +12/−0, `CLAUDE.md` +6/−0 y 5 más
+- **19:25** 🏠 `baebdec` ✨ Agregado — Autos nuevos: carroceria continua, interior, instancias, abolladuras y fisica de neumaticos
+  - Tamaño: mediano (+707 / −51 en 9 archivos) · ⚠️ motor
+  - Archivos: `game/carroceria.js` +326/−0, `game/autos3d.js` +185/−0, `game/fisica.js` +101/−0, `game/game.js` +22/−35, `game/vista3d.js` +32/−12, `game/estudio.html` +36/−0 y 3 más
+- **18:44** 🏠 `2fa2667` ✨ Agregado — Camiones de bomberos, basurero y aljibe; fuego en 3D; autos con proporciones reales
+  - Tamaño: mediano (+391 / −77 en 23 archivos) · ⚠️ motor
+  - Archivos: `game/vista3d.js` +115/−33, `game/camiones.js` +122/−0, `game/game.js` +42/−19, `tools/sculta/bomberos.sculta` +39/−19, `tools/sculta/basurero.sculta` +28/−0, `tools/sculta/aljibe.sculta` +26/−0 y 17 más
+- **18:26** 🏠 `92382a1` ✨ Agregado — Sculta para modelado 3D y primer modelo: carro de bomberos
+  - Tamaño: pequeño (+26 / −0 en 4 archivos)
+  - Archivos: `tools/sculta/bomberos.sculta` +19/−0, `CLAUDE.md` +7/−0, `tools/sculta/bomberos.glb` (binario), `tools/sculta/bomberos.png` (binario)
+- **18:09** 🏠 `73a19cc` 📝 Notas — Integra la version avanzada (interiores, trafico, taller, mando, tele) y encargo de investigacion 07
+  - Tamaño: grande (+13247 / −270 en 48 archivos) · ⚠️ motor
+  - Archivos: `para_ai_studio/02_CODIGO_JUEGO.txt` +7896/−0, `game/vista3d.js` +943/−126, `para_ai_studio/01_CONTEXTO_PROYECTO.md` +575/−0, `game/interiores.js` +400/−0, `game/calle.js` +313/−0, `game/ciudad_extra.js` +245/−28 y 42 más
+
+### 2026-12-09 (miércoles) · 1 commit · +404262 / −0 líneas
+
+- **07:45** 🏠 `714a2b0` ✨ Agregado — Austral: juego de mundo abierto en Punta Arenas
+  - Tamaño: grande (+404262 / −0 en 674 archivos) · ⚠️ motor
+  - Archivos: `data/osm_raw.json` +196212/−0, `data/pois_raw.json` +9100/−0, `data/modelos/car-kit/Models/OBJ format/kart-oobi.obj` +6371/−0, `data/modelos/car-kit/Models/OBJ format/kart-oodi.obj` +6023/−0, `data/modelos/car-kit/Models/OBJ format/kart-oopi.obj` +6017/−0, `data/modelos/car-kit/Models/OBJ format/kart-oozi.obj` +5992/−0 y 668 más
+<!-- AUTO:FIN -->

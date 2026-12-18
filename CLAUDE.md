@@ -58,7 +58,8 @@ low, salida estructurada `{texto, animo}`, fallbacks "default"). Credenciales: `
 nunca en el navegador ni en el repo.
 
 ## Avance y pendientes
-`PLAN.md` es la bitácora (leerla primero). `AUDITORIA.md` bugs, `HISTORIA.md` guion de misiones (sin aprobar),
+`PLAN.md` es la bitácora técnica (leerla primero). `BITACORA.md` es el registro por día y hora: después de cada
+commit, agregar a mano la sesión (qué se pidió, qué se agregó/arregló) y correr `python tools/bitacora.py`. `AUDITORIA.md` bugs, `HISTORIA.md` guion de misiones (sin aprobar),
 `CIUDAD_AVANCE.md` detalles de la ciudad.
 
 ## Sistemas recientes (ver PLAN.md, iteraciones h-l)
