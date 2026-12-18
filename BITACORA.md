@@ -14,6 +14,17 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 
 Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
+## Qué es cada .md del proyecto
+| Archivo | Para qué sirve | ¿Se sigue actualizando? |
+|---|---|---|
+| `BITACORA.md` | Este archivo: registro de qué se hizo, cuándo y cuánto | Sí, en cada commit |
+| `PLAN.md` | Bitácora técnica larga: cada pedido, cómo se hizo, pruebas y pendientes | Sí, en cada sesión |
+| `CLAUDE.md` | Manual para Claude: archivos, reglas y trampas conocidas. Claude lo lee al empezar | Sí, cuando hay algo nuevo |
+| `README.md` | Presentación corta del juego para quien abra el GitHub | Poco (es del 9 de dic) |
+| `HISTORIA.md` | Guion de misiones y personajes ficticios, todavía sin aprobar ni implementar | No, es una propuesta |
+| `AUDITORIA.md` | Revisión de bugs del 9 de dic | No, quedó como foto de ese día |
+| `CIUDAD_AVANCE.md` | Informe de los detalles de la ciudad (`ciudad_extra.js`) del 9 de dic | No, quedó como foto de ese día |
+
 ## Cómo detectar qué cambio rompió algo
 1. Mira abajo el último commit que dice **⚠️ motor** o de tamaño **grande**: suele ser el culpable.
 2. `git log --oneline` para ver la lista, y `git show <código> --stat` para ver qué archivos tocó.
