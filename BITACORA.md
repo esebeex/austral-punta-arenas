@@ -72,6 +72,7 @@ Las horas con **~** son aproximadas; **—** = no quedó anotado. Las de "Listo"
 | R22 | 18/12 ~04:50 | 18/12 04:55 | Sistema de registro (fichas, conexiones, chequeo) | 🔁 | 3 | El mapa de conexiones no veía `W.ZONAS` ni el código dentro de textos, y tardaba 25 s; el chequeo daba 2 falsas alarmas | [📋 ficha](registro/2026-12-18_sistema-de-registro.md) |
 | R23 | 18/12 ~05:30 | 18/12 05:56 | Caminos de peatones visibles con X (2.1) | 🔁 | 3 | Las líneas se veían a través de los edificios; se pasaron a 3D | [📋 ficha](registro/2026-12-18_caminos-peatones.md) |
 | R24 | 18/12 ~06:05 | 18/12 06:40 | Semáforos, cruces derechos, asustados que huyen y dron del modo X (2.4) | 🔁 | 2 | Python cambió los saltos de línea de `vida.js`; se devolvieron | [📋 ficha](registro/2026-12-18_semaforos-asustados-dron.md) |
+| R25 | 18/12 ~06:50 | 18/12 07:05 | Más peatones (45 → 90) sin perder fps | ✅ | 1 | | [📋 ficha](registro/2026-12-18_mas-peatones.md) |
 
 ## Puntos débiles: dónde se ha roto el juego
 | Sistema | Archivos | Veces que falló | Qué pasó | Estado |
@@ -184,8 +185,16 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 38 commits · +5209 / −1495 líneas
+### 2026-12-18 (viernes) · 40 commits · +5232 / −1503 líneas
 
+- **07:05** 💻 `d4a64de` ✨ Agregado — Peatones: 90 en vez de 45; las personas fuera de pantalla no se animan y su sombra llega a 20 m
+  - Tamaño: pequeño (+14 / −6 en 3 archivos) · ⚠️ motor
+  - Archivos: `game/personajes.js` +12/−4, `game/vida.js` +1/−1, `game/vista3d.js` +1/−1
+  - Puede afectar a 45 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `caminos_dev.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
+  - 📋 Ficha: [Más peatones: de 45 a 90](registro/2026-12-18_mas-peatones.md)
+- **06:44** 💻 `bf1ada8` 📝 Notas — Bitacora: registro al dia
+  - Tamaño: pequeño (+9 / −2 en 2 archivos)
+  - Archivos: `BITACORA.md` +8/−1, `CONEXIONES.md` +1/−1
 - **06:43** 💻 `69d92ef` 🔧 Arreglo — Asustados: desaparecen solo cuando ya no los ves, nunca frente a tus ojos
   - Tamaño: pequeño (+21 / −8 en 4 archivos)
   - Archivos: `game/vida.js` +14/−3, `registro/2026-12-18_semaforos-asustados-dron.md` +5/−3, `CLAUDE.md` +1/−1, `registro/ultimo_chequeo.md` +1/−1

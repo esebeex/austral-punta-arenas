@@ -58,6 +58,7 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 | H.28 | Caminos de peatones visibles con X: veredas, cruces y lo que está mal (falta que Seba lo mire) | 18 dic | [`5273587`](https://github.com/rorritsss/austral-punta-arenas/commit/5273587) | [📋 ficha](registro/2026-12-18_caminos-peatones.md) |
 | H.29 | Peatones: esperan el semáforo y cruzan con su verde, solo cruces derechos, fuera de los edificios; los asustados huyen en rojo hasta perderse | 18 dic | [`235677c`](https://github.com/rorritsss/austral-punta-arenas/commit/235677c) | [📋 ficha](registro/2026-12-18_semaforos-asustados-dron.md) |
 | H.30 | Dron / modo espectador en el modo X (J): vuela libre para revisar y arreglar | 18 dic | [`235677c`](https://github.com/rorritsss/austral-punta-arenas/commit/235677c) | [📋 ficha](registro/2026-12-18_semaforos-asustados-dron.md) |
+| H.31 | Más peatones: 90 en vez de 45, sin perder fps (no se animan los que están fuera de pantalla) | 18 dic | [`d4a64de`](https://github.com/rorritsss/austral-punta-arenas/commit/d4a64de) | [📋 ficha](registro/2026-12-18_mas-peatones.md) |
 
 ---|---|
 | Mundo | Mapa real de Punta Arenas en 3D: calles, 57 mil edificios, relieve, mar, árboles con viento, clima y hora, cielo austral con aurora |
