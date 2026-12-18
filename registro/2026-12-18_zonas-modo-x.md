@@ -59,4 +59,5 @@ verlo en una imagen con colores (norte amarillo, centro morado, sur celeste) y e
 `git revert b6f29b6`.
 
 ## Pendiente
-- Confirmar El Pingüino, Barrio Croata y La Chilota (1.4); subirlo a GitHub (1.5); barrios dentro de cada zona (1.6).
+- ✅ Límites aprobados por Seba tal como están (El Pingüino en Centro, Barrio Croata en Norte). ✅ Subido a GitHub.
+- Barrios dentro de cada zona, incluida La Chilota (1.6).

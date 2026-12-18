@@ -18,7 +18,7 @@ lo que se demoran en probar. Son estimaciones: si aparece un error difícil, pue
 **Regla:** cuando una tarea pasa a ✅, se mueve a "Ya hecho" con su enlace al cambio en GitHub y el lugar de
 `BITACORA.md` o `PLAN.md` donde quedó cómo se hizo y cómo se probó. Si no está documentada, no se marca como hecha.
 
-**Próximos sugeridos:** 1.4 → 2.1 → 2.2 → 2.4 → 2.5
+**Próximos sugeridos:** 2.1 → 2.2 → 2.4 → 2.5
 
 ---
 
@@ -79,8 +79,7 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 ### 1. Zonas y mapa
 | # | Tarea | Detalle | Tokens | Tiempo |
 |---|---|---|---|---|
-| 1.4 | Confirmar barrios dudosos | El Pingüino (quedó en Centro), Barrio Croata (quedó en Norte), dónde queda La Chilota | 30k | 10 min |
-| 1.6 | Barrios dentro de cada zona | Revisar los 188 nombres y agregar los que falten o se conozcan distinto | 80k | 30 min |
+| 1.6 | Barrios dentro de cada zona | Revisar los 188 nombres y agregar los que falten o se conozcan distinto (por ejemplo La Chilota, que no aparece en el mapa) | 80k | 30 min |
 | 1.7 | Ruta del GPS dibujada sobre la calle en 3D | Hoy solo se ve en el mapa y el minimapa | 150k | 45 min |
 
 ### 2. Zona Centro
@@ -209,3 +208,4 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 | Fecha | Qué | Aprobó |
 |---|---|---|
 | 2026-12-18 | Zonas Norte / Centro / Sur (delimitación) | Seba |
+| 2026-12-18 | Límites finales tal como están: El Pingüino en Centro, Barrio Croata en Norte | Seba |

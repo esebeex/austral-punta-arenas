@@ -173,6 +173,8 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 - **05:25** La carpeta `imagenes referencia` se mueve de Descargas a `referencias/fotos/` (117 archivos, verificados uno por uno, y se borra de Descargas). Queda fuera de git.
 
+- **05:30** ✅ Seba aprueba los límites de las zonas tal como están: la franja del Centro corresponde al centro real; El Pingüino queda en Centro y Barrio Croata en Norte.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -180,9 +182,9 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 28 commits · +3484 / −335 líneas
+### 2026-12-18 (viernes) · 29 commits · +3488 / −336 líneas
 
-- **05:26** 💻 `45e67cb` ✨ Agregado — Fotos de referencia movidas al proyecto (solo locales, fuera de git)
+- **05:26** 🏠 `45e67cb` ✨ Agregado — Fotos de referencia movidas al proyecto (solo locales, fuera de git)
   - Tamaño: pequeño (+14 / −3 en 5 archivos)
   - Archivos: `BITACORA.md` +7/−1, `.gitignore` +3/−0, `CLAUDE.md` +3/−0, `registro/ultimo_chequeo.md` +1/−1, `PIZARRA.md` +0/−1
 - **05:20** 🏠 `7f7938d` ✨ Agregado — Pizarra: zonas ya están en GitHub
