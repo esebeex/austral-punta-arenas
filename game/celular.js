@@ -10,12 +10,14 @@
     { id: "muro", n: "Muro Austral", d: "Trabajos y pololos", ico: "📣", col: "#4a8cff" },
     { id: "gps", n: "GPS", d: "Mapa y destino", ico: "🗺️", col: "#9fe07a" },
   ];
-  const C = window.CELULAR = { pantalla: "inicio", sel: 0, selPost: 0 };
+  const C = window.CELULAR = { pantalla: "inicio", sel: 0, selPost: 0, APPS }; // otras apps se suman con { id, n, d, ico, col, pintar($cel), tecla(code) }
+  const appExt = (id) => APPS.find(a => a.id === id && a.pintar);
   let menuPropio = false;
   const tecla = (code) => { const k = code.startsWith("Digit") ? code.slice(-1) : code.replace(/^Key/, "").toLowerCase();
     dispatchEvent(new KeyboardEvent("keydown", { code, key: k, bubbles: true })); dispatchEvent(new KeyboardEvent("keyup", { code, key: k, bubbles: true })); };
   const appActual = () => window.POLOLOS ? POLOLOS.app : "ruta";
   function irApp(id) {
+    if (appExt(id)) { C.pantalla = id; pintarCel(); if (window.SND && SND.cel) SND.cel(); return; }
     if (id === "gps") { cerrar(); if (typeof toggleMapa === "function" && !mapaOn) toggleMapa(); return; }
     C.pantalla = id; C.selPost = 0; if (appActual() !== id) tecla("KeyQ"); else pintarCel(); if (window.SND && SND.cel) SND.cel();
   }
@@ -34,6 +36,7 @@
     if (!celAbierto && menuPropio) { window.MENU_ABIERTO = false; menuPropio = false; }
     if (!celAbierto) { $cel.style.display = "none"; return; }
     if (C.pantalla === "inicio") return pintarInicio();
+    if (appExt(C.pantalla)) return appExt(C.pantalla).pintar($cel);
     pintarApp();
     if (C.pantalla === "muro") { const cards = [...$cel.querySelectorAll(".card")]; if (cards.length > 1 || (cards[0] && !/curso/.test(cards[0].textContent))) { C.selPost = Math.min(C.selPost, cards.length - 1); cards.forEach((d, i) => d.style.outline = i === C.selPost ? "2px solid #4a8cff" : ""); } }
     $cel.insertAdjacentHTML("beforeend", `<div style="color:#777;font-size:10px;text-align:center;margin-top:4px">Esc/○: volver al inicio</div>`);
@@ -57,6 +60,7 @@
       return pintarCel();
     }
     if (e.code === "Escape") { C.pantalla = "inicio"; return pintarCel(); }
+    if (appExt(C.pantalla)) return appExt(C.pantalla).tecla(e.code);
     if (C.pantalla === "ruta") { if (e.code === "Enter") tecla("KeyY"); else if (e.code === "ArrowUp") { C.pantalla = "inicio"; pintarCel(); } return; }
     if (C.pantalla === "muro") {
       const n = $cel.querySelectorAll(".card").length;

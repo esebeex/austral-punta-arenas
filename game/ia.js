@@ -94,7 +94,8 @@
     return { nombre: p.nombre, edad: f.edad, personalidad: f.caracter, barrio: currentBarrio(p.x, p.y), calle: currentStreet(p.x, p.y), hora: `${Math.floor(C.hora ?? 12)}:00`,
       clima: C.tipo || "", haciendo: p.estadoAntes === "sentado" ? "sentado en una banca" : p.base === "paradero" ? "esperando la micro" : "caminando por la vereda",
       ropa: p.ropa && p.ropa.flaite ? "buzo deportivo y jockey" : "parka y ropa de abrigo", recuerdos: f.recuerdos.join("; ") || "nada, no lo conoces",
-      jugador: `persona con parka ${RJ.jacket || ""}${RJ.cara ? ", con la cara tapada" : ""}${window.ARMAS && ARMAS.actual !== "mano" ? ", con un " + ARMAS.DEF[ARMAS.actual].n.toLowerCase() + " en la mano" : ""}${typeof buscado !== "undefined" && buscado > 0 ? ", lo anda buscando Carabineros" : ""}` };
+      origen: { venezolano: "venezolano/a, llegaste a Punta Arenas hace unos años", colombiano: "colombiano/a, llegaste a Punta Arenas hace unos años", argentino: "argentino/a de Río Gallegos o Río Grande, viniste de compras a la Zona Franca" }[p.ropa && p.ropa.arq] || "magallánico/a de toda la vida",
+      jugador: `${window.PROTA ? "Yonleixton, un colombiano de Cali (se le nota el acento), " : ""}persona con parka ${RJ.jacket || ""}${RJ.cara ? ", con la cara tapada" : ""}${window.ARMAS && ARMAS.actual !== "mano" ? ", con un " + ARMAS.DEF[ARMAS.actual].n.toLowerCase() + " en la mano" : ""}${typeof buscado !== "undefined" && buscado > 0 ? ", lo anda buscando Carabineros" : ""}` };
   }
   const OFFLINE = { tranquilo: ["Ya po, ¿y qué más?", "Mmm, puede ser.", "Hace frío pa' estar conversando en la calle, ¿no?", "Pucha, no sé qué decirte."],
     simpatico: ["¡Jaja, buena! Que te vaya bien.", "Oye, qué buena onda. ¡Cuídate del viento!"], molesto: ["Oye, no me molestí.", "¿Y qué querís conmigo?"],

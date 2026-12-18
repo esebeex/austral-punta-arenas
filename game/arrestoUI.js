@@ -60,7 +60,7 @@
   // --- Paso 2: prontuario estilo "Alerta Máxima"
   function pasoProntuario(cb) {
     const tipos = [...new Set(DC.map(d => d.tipo))], lista = tipos.length ? tipos : ["DESÓRDENES EN LA VÍA PÚBLICA"];
-    const edad = 18 + Math.floor(Math.random() * 22), nombre = NOMBRES[Math.random() * NOMBRES.length | 0];
+    const edad = window.PROTA ? PROTA.edad : 18 + Math.floor(Math.random() * 22), nombre = window.PROTA ? PROTA.nombre.toUpperCase() : NOMBRES[Math.random() * NOMBRES.length | 0];
     $ov.innerHTML = `
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,#040810,#0a1220 55%,#05070c)"></div>
       <div style="position:absolute;inset:0;opacity:.3;background:repeating-linear-gradient(90deg,#000 0 16px,transparent 16px 64px);filter:blur(2px)"></div>
@@ -82,7 +82,8 @@
     const $d = document.getElementById("arrDatos");
     const items = [
       `<div style="font:900 25px Arial;color:#ffd84a;border-bottom:3px solid #ffd84a;padding-bottom:5px;margin-bottom:10px;letter-spacing:3px">PRONTUARIO</div>`,
-      `<div style="margin-bottom:8px"><span style="color:#ffd84a;font-weight:bold">NOMBRE</span> <b>${nombre}</b> &nbsp;&nbsp; <span style="color:#ffd84a;font-weight:bold">ALIAS</span> <b>"${ALIAS}"</b></div>`,
+      `<div style="margin-bottom:8px"><span style="color:#ffd84a;font-weight:bold">NOMBRE</span> <b>${nombre}</b> &nbsp;&nbsp; <span style="color:#ffd84a;font-weight:bold">ALIAS</span> <b>"${window.PROTA ? PROTA.alias : ALIAS}"</b></div>`,
+      ...(window.PROTA ? [`<div style="margin-bottom:8px"><span style="color:#ffd84a;font-weight:bold">NACIONALIDAD</span> <b>COLOMBIANA</b> &nbsp;&nbsp; <span style="color:#ffd84a;font-weight:bold">SITUACIÓN MIGRATORIA</span> <b style="color:#ff8a7a">IRREGULAR (VISA VENCIDA)</b></div>`] : []),
       `<div style="margin-bottom:8px"><span style="color:#ffd84a;font-weight:bold">EDAD</span> <b>${edad} AÑOS</b></div>`,
       `<div><span style="color:#ffd84a;font-weight:bold">ANTECEDENTES / DENUNCIAS</span><ul style="margin:6px 0 0 20px;padding:0">${lista.map(x => `<li>${x}</li>`).join("")}</ul></div>`,
     ];
@@ -100,14 +101,16 @@
   const LIBRES = [
     `"Considerando que el imputado es joven, tiene irreprochable conducta anterior (de hace 5 minutos) y los deportivos robados tenían seguro, queda con firma mensual y clases de ética. ¡Váyase para la casa!"`,
     `"Por un error de tipeo en el parte policial, se declara ilegal la detención. Queda libre con prohibición de acercarse a la Costanera los martes."`,
+    `"Se ordena la expulsión del imputado del territorio nacional. Como la PDI no tiene presupuesto para el pasaje, queda libre con la obligación de irse solo. ¡Buen viaje, caballero!"`,
   ];
   const PRESOS = [
     `"¡Inaceptable! Pegarle un charchazo a un vecino o rayar un espejo demuestra un peligro inminente para la sociedad magallánica. ¡Prisión preventiva efectiva en Circunvalación! ¡Gendarmería, llévenselo!"`,
     `"Cero tolerancia con los desórdenes menores en la plaza. Se decreta internación inmediata en el Complejo Penitenciario de Punta Arenas."`,
+    `"El imputado no tiene papeles, no tiene domicilio y no tiene parka. Lo único que tiene son deudas. Prisión preventiva: al menos allá hay calefacción."`,
   ];
   function pasoJuez() {
     const alto = DC.some(d => d.nivel === "alto"), libre = Math.random() < (alto ? 0.8 : 0.2);
-    const frase = (libre ? LIBRES : PRESOS)[Math.random() * 2 | 0];
+    const frase = (libre ? LIBRES : PRESOS)[Math.random() * (libre ? LIBRES : PRESOS).length | 0];
     $ov.innerHTML = `
       <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 28%,#3a2a1a,#140d08 78%)"></div>
       <svg width="240" height="280" style="position:absolute;left:50%;top:5%;transform:translateX(-50%)" viewBox="0 0 240 280">

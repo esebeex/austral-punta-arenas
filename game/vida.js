@@ -457,10 +457,10 @@ window.jugadorHeridoN = 0; // contador: cada golpe/balazo que recibe el jugador 
 window.accionJugador = () => ({ golpe: golpeT, saludo: saludoT, forcejeo: !!FOOT.grab, heridoN: window.jugadorHeridoN });
 const $menu = document.createElement("div");
 $menu.id = "menuP";
-$menu.style.cssText = "position:fixed;display:none;z-index:6;background:linear-gradient(90deg,#0d0f12f0,#0d0f12c0);border-left:4px solid #ffd84a;border-radius:6px;padding:10px 12px;font:bold 16px Arial;color:#fff;min-width:180px;box-shadow:0 6px 20px #000a";
+$menu.style.cssText = "position:fixed;display:none;z-index:6;background:linear-gradient(120deg,#0b1119f2,#123a4ad8);border-left:4px solid #e2a93b;border-radius:12px;padding:10px 12px;font:bold 16px var(--letra,Arial);color:#fff;min-width:180px;box-shadow:0 6px 20px #000a";
 // aviso flotante sobre el peatón (estilo GTA VI)
 const $aviso = document.createElement("div");
-$aviso.style.cssText = "position:fixed;display:none;z-index:5;transform:translate(-50%,-100%);background:#0d0f12dd;border-radius:6px;padding:5px 10px;font:bold 14px Arial;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0008";
+$aviso.style.cssText = "position:fixed;display:none;z-index:5;transform:translate(-50%,-100%);background:linear-gradient(120deg,#0b1119e6,#123a4acc);border-radius:20px;padding:5px 12px;font:bold 14px var(--letra,Arial);color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0008";
 function pintarAviso() { const pad = window.PAD && PAD.usandoPad;
   $aviso.innerHTML = pad ? `<span style="display:inline-flex;align-items:center">${PAD.S ? PAD.S("interactuar").replace("<b ", '<b style="display:inline-block;min-width:20px;text-align:center;border:1px solid currentColor;border-radius:11px;margin-right:6px;padding:0 5px" data-x ') : "✕"}Interactuar</span>`
     : `<span style="background:#ffd84a;color:#111;border-radius:4px;padding:1px 6px;margin-right:6px">E</span>Interactuar <span style="color:#aaa">· clic der.</span>`; }
@@ -517,10 +517,10 @@ function hacer(a) {
   if (a === "3" || a === "4") window.SND?.golpe();
   if (a === "1") { // saludar
     saludoT = 1.5; if (p.estado !== "sentado") { p.estado = "saluda"; p.timer = 2; }
-    sub(`<b class="az">Peatón:</b> "${pick(SALUDOS)}"`, 3.5);
+    sub(`<b class="az">${p.nombre || "Peatón"}:</b> "${(window.FRASE_PEATON && FRASE_PEATON(p, "saludo")) || pick(SALUDOS)}"`, 3.5);
   } else if (a === "2") { // molestar
     p.estado = "huye"; p.timer = 3;
-    sub(`<b class="az">Peatón:</b> "${pick(MOLESTO)}"`, 3.5);
+    sub(`<b class="az">${p.nombre || "Peatón"}:</b> "${(window.FRASE_PEATON && FRASE_PEATON(p, "molesto")) || pick(MOLESTO)}"`, 3.5);
     if (Math.random() < 0.3) { buscado = Math.max(buscado, 1); buscadoT = 20; }
   } else if (a === "3") { // pegar
     golpeT = 0.35;
@@ -534,7 +534,7 @@ function hacer(a) {
       dinero += botin; DELITOS.robados++; guardar();
       if (window.registrarDelito) registrarDelito("HURTO SIMPLE", "bajo");
       flash(`+${fmt(botin)}`, "#9fe07a");
-      sub(`Le robaste ${fmt(botin)}. <b class="az">Peatón:</b> "${pick(ROBADO)}"`, 4);
+      sub(`Le robaste ${fmt(botin)}. <b class="az">${p.nombre || "Peatón"}:</b> "${(window.FRASE_PEATON && FRASE_PEATON(p, "robado")) || pick(ROBADO)}"`, 4);
       p.estado = "huye"; p.timer = 6;
       buscado = Math.min(5, buscado + 1); buscadoT = 35;
     } else {

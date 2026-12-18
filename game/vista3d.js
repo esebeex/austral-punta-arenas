@@ -2385,9 +2385,10 @@ function patente() {
 function plateTex(txt, amarilla) { // colectivos en Punta Arenas llevan patente de fondo amarillo (taxis/colectivos, no particulares)
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 84;
   const g = cv.getContext("2d");
-  g.fillStyle = amarilla ? "#f0c020" : "#f4f4f0"; g.fillRect(0, 0, 256, 84); g.strokeStyle = "#111"; g.lineWidth = 6; g.strokeRect(3, 3, 250, 78);
-  g.fillStyle = "#111"; g.font = "bold 46px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 128, 50);
-  g.font = "bold 13px Arial"; g.fillText("CHILE", 128, 14);
+  const ar = amarilla === "ar"; // autos argentinos (yonleixton.js): patente negra de letras blancas, como las de antes
+  g.fillStyle = ar ? "#121212" : amarilla ? "#f0c020" : "#f4f4f0"; g.fillRect(0, 0, 256, 84); g.strokeStyle = ar ? "#d8d8d8" : "#111"; g.lineWidth = ar ? 4 : 6; g.strokeRect(3, 3, 250, 78);
+  g.fillStyle = ar ? "#f2f2f2" : "#111"; g.font = "bold 46px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 128, 50);
+  g.font = "bold 13px Arial"; g.fillText(ar ? "REPÚBLICA ARGENTINA" : "CHILE", 128, 14);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function signTex(num) { // letrero de techo del colectivo: color real de su línea si está en COLECTIVOS_REAL, si no el genérico de antes

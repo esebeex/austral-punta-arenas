@@ -292,6 +292,8 @@
     MALAB.rotT -= dt; if (MALAB.rotT <= 0 && MALAB.activos.length) { MALAB.rotT = 75 + Math.random() * 45;
       const np = nuevoMalabarista(); if (np) { const viejo = MALAB.activos.shift(); quitarMalabarista(viejo); MALAB.activos.push(np); } }
     tickBatucada(dt); tickParoEvento(dt); tickIncendioEvento(dt);
+    if (MIMO && (MIMO.base !== "fijo" || !gente.includes(MIMO)) && Math.hypot(player.x - MIMO.x, player.y - MIMO.y) > 90) { // lo espantaron: vuelve otro día
+      if (gente.includes(MIMO)) quitarPeaton(MIMO); MIMO = null; crearMimo(); }
   }
   window.GENTE.tickEvento = function (p, dt) {
     if (p.estado === "fijo") tickMimo(p, dt);

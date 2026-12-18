@@ -67,7 +67,7 @@ export function crearAutos(D) {
   const patGeo = new THREE.PlaneGeometry(0.36, 0.13).rotateY(Math.PI / 2);
   const prepPat = (im, L) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(im.count * 2), 2); if (L.celda) a.array.set(L.celda.array); im.geometry = L.geo.clone(); im.geometry.setAttribute("celda", a); L.celda = a; };
   const frenteDe = (Q) => Q._pl || (Q._pl = ["placaF", "placaB"].map((k) => { const [p, n] = Q.q[k], m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, k === "placaB" ? Math.PI : 0, 0)); m.premultiply(new THREE.Matrix4().makeRotationZ(Math.atan2(n[1], Math.abs(n[0])) * (k === "placaB" ? -1 : 1))); m.setPosition(p[0] + n[0] * 0.022, p[1], 0); return m; }));
-  const instanciable = (c) => AUTOS[c.tipo] && !c.mod && !c.serv && !c.colectivo && !c.dead && !c.camion && !(c.golpes && c.golpes.length) && !(c.puerta > 0) && c !== player.car && !c.vidrioRoto;
+  const instanciable = (c) => AUTOS[c.tipo] && !c.mod && !c.serv && !c.colectivo && !c.argentino && !c.dead && !c.camion && !(c.golpes && c.golpes.length) && !(c.puerta > 0) && c !== player.car && !c.vidrioRoto;
   const giro = new THREE.Matrix4(), rueM = new THREE.Matrix4(), esc = new THREE.Matrix4();
   let ENC = 0;
   function inicio(enc) { ENC = enc; for (const k in lotes) lotes[k].n = 0; M.faroEnc.emissiveIntensity = 0.5 + enc * 3.5; }
@@ -118,7 +118,7 @@ export function crearAutos(D) {
     const encima = (x0, x1, z0, z1, mat, alza = 0.008, k = 14) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, k, 4).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + (x0 + x1) / 2, Z = p.getZ(i) + (z0 + z1) / 2; p.setXYZ(i, X, Q.alto(X, Z) + alza, Z); } g.computeVertexNormals(); const me = new THREE.Mesh(g, mat); chasis.add(me); detalles.push(me); return me; };
     const caja = (sx, sy, sz, mat, x, y, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); me.position.set(x, y, z); me.castShadow = true; chasis.add(me); detalles.push(me); return me; };
     // patentes
-    { const pm = new THREE.MeshStandardMaterial({ map: D.plateTex(c.patente, !!c.colectivo), roughness: 0.5 }); for (const w of frenteDe(Q)) { const me = new THREE.Mesh(patGeo, pm); me.applyMatrix4(w); chasis.add(me); detalles.push(me); } }
+    { const pm = new THREE.MeshStandardMaterial({ map: D.plateTex(c.patente, c.argentino ? "ar" : !!c.colectivo), roughness: 0.5 }); for (const w of frenteDe(Q)) { const me = new THREE.Mesh(patGeo, pm); me.applyMatrix4(w); chasis.add(me); detalles.push(me); } }
     const baliza = (a, b, yy = E.yr) => { const an = W * 0.62, xc = (E.cab[1] + E.cab[3]) / 2 + 0.25, mA = new THREE.MeshStandardMaterial({ color: a, emissive: a, emissiveIntensity: 0.4, roughness: 0.3 }), mB = new THREE.MeshStandardMaterial({ color: b, emissive: b, emissiveIntensity: 0.4, roughness: 0.3 });
       caja(0.3, 0.04, an + 0.04, D.rugosoMat, xc, yy + 0.06, 0); for (const s of [1, -1]) caja(0.08, 0.06, 0.05, D.rugosoMat, xc, yy + 0.02, s * (an / 2 - 0.1)); const dom = caja(0.27, 0.1, an, D.micaMat, xc, yy + 0.13, 0); dom.castShadow = false; caja(0.18, 0.06, an * 0.12, D.reflMat, xc, yy + 0.12, 0);
       for (const s of [1, -1]) for (let i = 0; i < 3; i++) caja(0.2, 0.062, an * 0.12, s > 0 ? mA : mB, xc, yy + 0.12, s * (an * 0.12 + i * an * 0.135)); for (const s of [1, -1]) { const p = q.luzF; caja(0.02, 0.04, 0.12, s > 0 ? mA : mB, E.xf + 0.005, q.placaF[0][1] + 0.16, s * 0.26); } u.balizas = [mA, mB]; };

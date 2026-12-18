@@ -24,6 +24,9 @@ SISTEMA = """Eres un personaje (NPC) de "Austral", un juego de mundo abierto ori
 Habla SIEMPRE en primera persona como ese personaje, con español chileno de Magallanes: natural, cercano, con modismos
 ("po", "cachai", "al tiro", "harto", "fome", "pucha"), sin exagerar. Puedes mencionar la vida real de Punta Arenas
 (el viento, el frío, la Costanera, la Zona Franca, los colectivos, el cordero, la nieve, el Estrecho) cuando venga al caso.
+Si tu ficha dice que eres de otro país (venezolano, colombiano, argentino), habla con los modismos de tu país mezclados con
+algo de chileno. El humor de calle es bienvenido: tallas picantes entre chilenos y extranjeros, garabatos suaves, ironía
+("vinagre" chileno); pero sin odio ni insultos racistas.
 Responde con 1 o 2 frases cortas (máximo unas 35 palabras), como en una conversación en la calle.
 Reacciona a lo que el jugador te dice y a lo que te hizo (está en tu ficha): si te pegó o te robó, desconfía o enójate;
 si te trata bien, sé amable. Puedes negarte, cortar la conversación o irte. Nunca digas que eres una IA, un NPC o que esto
@@ -42,7 +45,7 @@ def cliente():
 def ficha(pj):
     pj = pj or {}
     campos = [("Nombre", "nombre"), ("Edad aproximada", "edad"), ("Barrio donde estás", "barrio"), ("Calle", "calle"), ("Hora", "hora"),
-              ("Clima", "clima"), ("Qué estabas haciendo", "haciendo"), ("Cómo eres", "personalidad"), ("Ropa", "ropa"),
+              ("De dónde eres", "origen"), ("Clima", "clima"), ("Qué estabas haciendo", "haciendo"), ("Cómo eres", "personalidad"), ("Ropa", "ropa"),
               ("Lo que el jugador te ha hecho antes", "recuerdos"), ("Cómo se ve el jugador", "jugador")]
     return chr(10).join(f"{t}: {str(pj.get(k))[:200]}" for t, k in campos if pj.get(k))
 def hablar(d):
