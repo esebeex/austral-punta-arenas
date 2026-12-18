@@ -74,8 +74,14 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-17 (jueves) · 5 commits · +1563 / −113 líneas
+### 2026-12-17 (jueves) · 7 commits · +1578 / −114 líneas
 
+- **23:02** 💻 `4d89668` 📝 Notas — Bitácora: qué es cada .md del proyecto
+  - Tamaño: pequeño (+11 / −0 en 1 archivos)
+  - Archivos: `BITACORA.md` +11/−0
+- **23:01** 💻 `57895c9` 📝 Notas — Bitácora: incluye su propio commit
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **23:01** 💻 `796d938` 📝 Notas — Bitácora por día y hora (BITACORA.md) con registro automático desde git
   - Tamaño: mediano (+313 / −1 en 3 archivos)
   - Archivos: `BITACORA.md` +221/−0, `tools/bitacora.py` +90/−0, `CLAUDE.md` +2/−1
