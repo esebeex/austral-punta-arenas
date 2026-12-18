@@ -98,8 +98,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 9 commits · +764 / −99 líneas
+### 2026-12-18 (viernes) · 10 commits · +771 / −101 líneas
 
+- **03:18** 💻 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
+  - Tamaño: pequeño (+7 / −2 en 2 archivos)
+  - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
 - **03:13** 💻 `a360283` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
