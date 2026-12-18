@@ -88,8 +88,11 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 3 commits · +370 / −17 líneas
+### 2026-12-18 (viernes) · 4 commits · +553 / −83 líneas
 
+- **02:54** 💻 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
+  - Tamaño: mediano (+183 / −66 en 7 archivos) · ⚠️ motor
+  - Archivos: `game/mapa.js` +146/−63, `BITACORA.md` +16/−1, `PLAN.md` +11/−0, `CLAUDE.md` +7/−0, `game/game.js` +1/−1, `game/index.html` +1/−1 y 1 más
 - **02:48** 💻 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
   - Tamaño: mediano (+355 / −16 en 10 archivos) · ⚠️ motor
   - Archivos: `game/yonleixton.js` +324/−0, `game/vida.js` +5/−5, `game/arrestoUI.js` +6/−3, `game/vista3d.js` +4/−3, `game/celular.js` +5/−1, `tools/servidor_editor.py` +4/−1 y 4 más
