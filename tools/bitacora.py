@@ -44,23 +44,48 @@ def commits():
         yield dict(h=h, fecha=fecha, hora=hora, dia=DIAS[int(dia) - 1], titulo=titulo, cuerpo=cuerpo, archivos=archivos)
 
 
+def conexiones():
+    """Quién depende de cada archivo (lo arma tools/conexiones.py; se regenera aquí para que esté al día)."""
+    import json, sys
+    sys.path.insert(0, os.path.join(RAIZ, "tools"))
+    import conexiones as cx
+    cx.main()
+    return json.load(io.open(os.path.join(RAIZ, "registro", "conexiones.json"), encoding="utf-8"))
+
+
+def fichas():
+    """Fichas de registro/ que nombran cada commit: {hash: [(archivo, título)]}."""
+    out = {}
+    for f in sorted(os.listdir(os.path.join(RAIZ, "registro"))):
+        if not f.endswith(".md") or f in ("README.md", "PLANTILLA.md", "ultimo_chequeo.md"): continue
+        txt = io.open(os.path.join(RAIZ, "registro", f), encoding="utf-8").read()
+        tit = (re.search(r"^# (.+)$", txt, re.M) or [None, f])[1]
+        for h in set(re.findall(r"`([0-9a-f]{7})`", txt)):
+            out.setdefault(h, []).append((f, tit))
+    return out
+
+
 def tam(n):
     return "pequeño" if n < 150 else "mediano" if n < 800 else "grande"
 
 
 def generar():
+    cx, fi = conexiones(), fichas()
     por_dia = collections.OrderedDict()
     for c in commits():
         por_dia.setdefault(c["fecha"], []).append(c)
     out = ["## Registro de commits (automático)", "",
            "Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. "
            "**⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): "
-           "si algo se rompe, sospechar primero de esos.", ""]
+           "si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó "
+           "(según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, "
+           "conectó y probó.", ""]
     for fecha, cs in reversed(por_dia.items()):
         mas = sum(a for c in cs for _, a, _, _ in c["archivos"])
         menos = sum(b for c in cs for _, _, b, _ in c["archivos"])
         out += [f"### {fecha} ({cs[0]['dia']}) · {len(cs)} commit{'s' * (len(cs) > 1)} · +{mas} / −{menos} líneas", ""]
         for c in reversed(cs):
+            if c["titulo"] == "Bitácora: registro al día": continue  # solo regenera este archivo: no aporta
             mas = sum(a for _, a, _, _ in c["archivos"]); menos = sum(b for _, _, b, _ in c["archivos"])
             motor = any(f in MOTOR for f, *_ in c["archivos"])
             origen = "🏠" if de_rorro(c["h"]) else "💻"
@@ -71,6 +96,13 @@ def generar():
             out.append("  - Archivos: " + ", ".join(
                 f"`{f}`" + (" (binario)" if bin_ else f" +{a}/−{b}") for f, a, b, bin_ in top)
                 + (f" y {len(c['archivos']) - 6} más" if len(c["archivos"]) > 6 else ""))
+            tocados = {f[5:] for f, *_ in c["archivos"] if f.startswith("game/") and f.endswith(".js")}
+            afecta = sorted({o for t in tocados if t in cx for o in cx[t]["lo_usan"] + cx[t]["lo_modifican"]} - tocados)
+            if afecta:
+                out.append(f"  - Puede afectar a {len(afecta)} archivos que dependen de lo tocado: "
+                           + ", ".join(f"`{a}`" for a in afecta[:10]) + (" y más" if len(afecta) > 10 else ""))
+            for archivo, tit in fi.get(c["h"], []):
+                out.append(f"  - 📋 Ficha: [{tit}](registro/{archivo})")
             if c["cuerpo"]:
                 txt = re.sub(r"\s+", " ", c["cuerpo"])
                 out.append("  - Detalle: " + (txt[:400] + "…" if len(txt) > 400 else txt))

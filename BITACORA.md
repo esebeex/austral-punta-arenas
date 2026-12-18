@@ -18,6 +18,8 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 | Archivo | Para qué sirve | ¿Se sigue actualizando? |
 |---|---|---|
 | `BITACORA.md` | Este archivo: registro de qué se hizo, cuándo y cuánto | Sí, en cada commit |
+| `registro/` | Una **ficha** por tarea (cómo se hizo, conectó y probó, qué falló, qué se puede romper), el último chequeo y cómo funciona todo el registro (`registro/README.md`) | Sí, una ficha por tarea |
+| `CONEXIONES.md` | Qué archivo usa o modifica a cuál: dónde chocan los sistemas. Automático | Solo, con `python tools/bitacora.py` |
 | `PIZARRA.md` | Lista de tareas: qué está hecho, qué falta, tokens y tiempo aproximado de cada una, y quién aprobó | Sí, cada vez que se termina o se pide algo |
 | `PLAN.md` | Bitácora técnica larga: cada pedido, cómo se hizo, pruebas y pendientes | Sí, en cada sesión |
 | `CLAUDE.md` | Manual para Claude: archivos, reglas y trampas conocidas. Claude lo lee al empezar | Sí, cuando hay algo nuevo |
@@ -27,6 +29,7 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 | `CIUDAD_AVANCE.md` | Informe de los detalles de la ciudad (`ciudad_extra.js`) del 9 de dic | No, quedó como foto de ese día |
 
 ## Cómo detectar qué cambio rompió algo
+0. `python tools/chequeo.py`: en segundos dice si hay un archivo roto (ver `registro/README.md` para el paso a paso completo).
 1. Mira abajo el último commit que dice **⚠️ motor** o de tamaño **grande**: suele ser el culpable.
 2. `git log --oneline` para ver la lista, y `git show <código> --stat` para ver qué archivos tocó.
 3. Para probar una versión vieja sin perder nada: `git switch --detach <código>`, juegas, y vuelves con `git switch main`.
@@ -42,29 +45,30 @@ Las horas con **~** son aproximadas; **—** = no quedó anotado. Las de "Listo"
 **Resultado:** ✅ funcionó al primer intento · 🔁 funcionó después de varios intentos (en la misma sesión) ·
 🩹 quedó roto y se arregló días después · ↩️ se deshizo (no funcionó o no gustó) · ❌ roto, sin arreglar · ❓ sin confirmar
 
-| # | Pedido | Listo | Tarea | Resultado | Intentos | Qué pasó |
-|---|---|---|---|---|---|---|
-| R1 | — | 09/12 07:45 | Juego base (mundo abierto sobre el mapa real) | ❓ | — | La auditoría del 9 dic encontró 3 errores críticos y 11 importantes; no está confirmado cuáles siguen (pizarra 11.1) |
-| R2 | — | 09-10/12 | Barrios con colores de Street View | 🔁 | 2 | Un número negativo dejaba la vista 3D en negro; se arregló en la misma sesión |
-| R3 | — | 10/12 ~06:38 | Edición de `vista3d.js` | 🔁 | 2 | Un cambio automático rompió el archivo y congeló el juego; se corrigió y desde ahí se revisa la sintaxis después de cada cambio |
-| R4 | — | 10/12 20:22 | Autos nuevos, camiones, estacionados, robo | ✅ | 1 | |
-| R5 | — | 15/12 02:40 | Rendimiento en MEDIOS | ✅ | 1 | De ~27 a ~48 fps sacando la oclusión ambiental de MEDIOS |
-| R6 | — | 15/12 03:37 | Micro, interurbano y SAMU con carrocería nueva | ↩️ | 1 | Hecho a las 03:00, deshecho 37 min después: no gustó (el frente del bus no queda plano) |
-| R7 | — | 16/12 00:00 | Fachada con foto de la Catedral / María Auxiliadora | ↩️ | 5 | Panel con foto, normal al revés, volumen con torre, panel otra vez… al final se volvió a la iglesia 3D original. **No tocar sin pedido** |
-| R8 | — | 15/12 03:54 | Mimo, malabaristas, paro, incendios | 🩹 | 2 | Si espantabas al mimo no volvía nunca; arreglado el 18/12 02:48 (3 días después) |
-| R9 | — | 15/12 17:58 | Atropellos, Carabineros de a pie, sangre, juez, sonidos | ✅ | 1 | |
-| R10 | — | 15/12 23:01 | Animaciones reales (caída, golpes, forcejeo) | ✅ | 1 | |
-| R11 | — | 16/12 00:04 | Cárcel jugable | 🩹 | 2 | Presos sentados y hundidos en el piso, portón transparente, muros invisibles; arreglado el 17/12 15:35 (~39 h después) |
-| R12 | — | original | Radio APAGADA | 🩹 | 2 | En autos con parlante sonaba igual; se notó el 18/12 03:16 y se arregló a las 03:18 |
-| R13 | 17/12 17:54 | 17/12 18:21 | Vida nocturna | 🔁 | 2 | `ia.js` se caía con gente sin memoria, el HUD se congelaba adentro, E abría el menú equivocado; arreglado en la sesión |
-| R14 | 17/12 17:54 | 17/12 18:33 | Identidad artística | ✅ | 1 | |
-| R15 | 17/12 ~22:25 | 17/12 22:36 | Subir a GitHub | 🔁 | 2 | La historia local no calzaba con la de Rorro; se reordenó encima de la suya |
-| R16 | 17/12 ~22:45 | 17/12 22:59 | Mover el proyecto a `proyectos` | 🔁 | 2 | La carpeta estaba ocupada; se copió, se verificaron los 787 archivos y se borró la original |
-| R17 | 18/12 ~02:10 | 18/12 02:48 | Yonleixton, extranjeros, autos argentinos | 🔁 | 2 | La línea de deudas no aparecía en el HUD; el prontuario mostraba una edad al azar |
-| R18 | 18/12 ~02:20 | 18/12 02:54 | Mapa grande rediseñado | 🔁 | 3 | Nombres debajo de la leyenda, 26 fps (subió a 65), rosa de los vientos deforme |
-| R19 | 18/12 ~02:58 | 18/12 03:05 | Música flaite | 🔁 | 2 | Error de sintaxis en `tuning.js`, pillado antes de jugar |
-| R20 | 18/12 ~03:08 | 18/12 03:13 | Música en minuto al azar | 🔁 | 2 | El servidor no dejaba adelantar el mp3; se le agregó |
-| R21 | 18/12 ~04:05 | 18/12 04:27 | Zonas y modo desarrollador (X) | 🔁 | 3 | Cartel encima del aviso de cámara, nombre del Centro tapado, color sobre el mar |
+| # | Pedido | Listo | Tarea | Resultado | Intentos | Qué pasó | Detalle |
+|---|---|---|---|---|---|---|---|
+| R1 | — | 09/12 07:45 | Juego base (mundo abierto sobre el mapa real) | ❓ | — | La auditoría del 9 dic encontró 3 errores críticos y 11 importantes; no está confirmado cuáles siguen (pizarra 11.1) | AUDITORIA.md |
+| R2 | — | 09-10/12 | Barrios con colores de Street View | 🔁 | 2 | Un número negativo dejaba la vista 3D en negro; se arregló en la misma sesión | PLAN: punto 220 |
+| R3 | — | 10/12 ~06:38 | Edición de `vista3d.js` | 🔁 | 2 | Un cambio automático rompió el archivo y congeló el juego; se corrigió y desde ahí se revisa la sintaxis después de cada cambio | PLAN: punto 295 |
+| R4 | — | 10/12 20:22 | Autos nuevos, camiones, estacionados, robo | ✅ | 1 | | PLAN: "Autos realistas…" |
+| R5 | — | 15/12 02:40 | Rendimiento en MEDIOS | ✅ | 1 | De ~27 a ~48 fps sacando la oclusión ambiental de MEDIOS | PLAN: "Auditoría + roadmap grande" |
+| R6 | — | 15/12 03:37 | Micro, interurbano y SAMU con carrocería nueva | ↩️ | 1 | Hecho a las 03:00, deshecho 37 min después: no gustó (el frente del bus no queda plano) | PLAN: "revertida la carrocería nueva" |
+| R7 | — | 16/12 00:00 | Fachada con foto de la Catedral / María Auxiliadora | ↩️ | 5 | Panel con foto, normal al revés, volumen con torre, panel otra vez… al final se volvió a la iglesia 3D original. **No tocar sin pedido** | CLAUDE.md: "María Auxiliadora" |
+| R8 | — | 15/12 03:54 | Mimo, malabaristas, paro, incendios | 🩹 | 2 | Si espantabas al mimo no volvía nunca; arreglado el 18/12 02:48 (3 días después) | PLAN: "FASE 2" → "Qué quedó pendiente" |
+| R9 | — | 15/12 17:58 | Atropellos, Carabineros de a pie, sangre, juez, sonidos | ✅ | 1 | | PLAN: "Atropellos realistas…" |
+| R10 | — | 15/12 23:01 | Animaciones reales (caída, golpes, forcejeo) | ✅ | 1 | | PLAN: "Animaciones reales" |
+| R11 | — | 16/12 00:04 | Cárcel jugable | 🩹 | 2 | Presos sentados y hundidos en el piso, portón transparente, muros invisibles; arreglado el 17/12 15:35 (~39 h después) | PLAN: "Módulo 3" |
+| R12 | — | original | Radio APAGADA | 🩹 | 2 | En autos con parlante sonaba igual; se notó el 18/12 03:16 y se arregló a las 03:18 | [📋 ficha](registro/2026-12-18_radio-apagada.md) |
+| R13 | 17/12 17:54 | 17/12 18:21 | Vida nocturna | 🔁 | 2 | `ia.js` se caía con gente sin memoria, el HUD se congelaba adentro, E abría el menú equivocado; arreglado en la sesión | [📋 ficha](registro/2026-12-17_vida-nocturna.md) |
+| R14 | 17/12 17:54 | 17/12 18:33 | Identidad artística | ✅ | 1 | | [📋 ficha](registro/2026-12-17_identidad-artistica.md) |
+| R15 | 17/12 ~22:25 | 17/12 22:36 | Subir a GitHub | 🔁 | 2 | La historia local no calzaba con la de Rorro; se reordenó encima de la suya | — |
+| R16 | 17/12 ~22:45 | 17/12 22:59 | Mover el proyecto a `proyectos` | 🔁 | 2 | La carpeta estaba ocupada; se copió, se verificaron los 787 archivos y se borró la original | — |
+| R17 | 18/12 ~02:10 | 18/12 02:48 | Yonleixton, extranjeros, autos argentinos | 🔁 | 2 | La línea de deudas no aparecía en el HUD; el prontuario mostraba una edad al azar | [📋 ficha](registro/2026-12-18_yonleixton-extranjeros.md) |
+| R18 | 18/12 ~02:20 | 18/12 02:54 | Mapa grande rediseñado | 🔁 | 3 | Nombres debajo de la leyenda, 26 fps (subió a 65), rosa de los vientos deforme | [📋 ficha](registro/2026-12-18_mapa-grande.md) |
+| R19 | 18/12 ~02:58 | 18/12 03:05 | Música flaite | 🔁 | 2 | Error de sintaxis en `tuning.js`, pillado antes de jugar | [📋 ficha](registro/2026-12-18_musica-flaite.md) |
+| R20 | 18/12 ~03:08 | 18/12 03:13 | Música en minuto al azar | 🔁 | 2 | El servidor no dejaba adelantar el mp3; se le agregó | [📋 ficha](registro/2026-12-18_musica-flaite.md) |
+| R21 | 18/12 ~04:05 | 18/12 04:27 | Zonas y modo desarrollador (X) | 🔁 | 3 | Cartel encima del aviso de cámara, nombre del Centro tapado, color sobre el mar | [📋 ficha](registro/2026-12-18_zonas-modo-x.md) |
+| R22 | 18/12 04:52 | 18/12 ~05:30 | Sistema de registro (fichas, conexiones, chequeo) | 🔁 | 3 | El mapa de conexiones no veía `W.ZONAS` ni el código dentro de textos, y tardaba 25 s; el chequeo daba 2 falsas alarmas | [📋 ficha](registro/2026-12-18_sistema-de-registro.md) |
 
 ## Puntos débiles: dónde se ha roto el juego
 | Sistema | Archivos | Veces que falló | Qué pasó | Estado |
@@ -169,10 +173,13 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 <!-- AUTO:INICIO -->
 ## Registro de commits (automático)
 
-Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
+Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 20 commits · +1392 / −248 líneas
+### 2026-12-18 (viernes) · 21 commits · +1396 / −249 líneas
 
+- **04:48** 💻 `37a965f` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **04:48** 💻 `9689524` 📝 Notas — Bitácora: registro de cada tarea (pedido, listo, resultado, intentos, qué falló) y puntos débiles del juego
   - Tamaño: pequeño (+49 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +48/−1, `CLAUDE.md` +1/−1
@@ -194,6 +201,7 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **04:27** 💻 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
   - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
   - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
+  - Puede afectar a 7 archivos que dependen de lo tocado: `derrape.js`, `game.js`, `mando.js`, `pololos.js`, `puntos.js`, `vista3d.js`, `yonleixton.js`
 - **03:54** 🏠 `32d2520` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
@@ -206,27 +214,32 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **03:18** 🏠 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
   - Tamaño: pequeño (+7 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
+  - Puede afectar a 9 archivos que dependen de lo tocado: `arte.js`, `bencineras.js`, `casino.js`, `dreams.js`, `gente.js`, `pololos.js`, `puntos.js`, `taco.js`, `vista3d.js`
 - **03:13** 🏠 `a360283` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
 - **03:13** 🏠 `3f2b40a` ✨ Agregado — Música flaite: cada tema parte en un minuto al azar (servidor con pedidos por rango)
   - Tamaño: pequeño (+36 / −9 en 4 archivos)
   - Archivos: `tools/servidor_juego.py` +20/−0, `game/flaitemusica.js` +9/−7, `BITACORA.md` +6/−1, `PLAN.md` +1/−1
+  - Puede afectar a 1 archivos que dependen de lo tocado: `tuning.js`
 - **03:05** 🏠 `cf8e92d` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
 - **03:05** 🏠 `09b20af` ✨ Agregado — Música flaite: temas saturados desde los autos flaites (sonido por distancia) y emisora Bajo Reventando que se desbloquea tuneando
   - Tamaño: mediano (+163 / −4 en 9 archivos) · ⚠️ motor
   - Archivos: `game/flaitemusica.js` +85/−0, `game/assets/musica_flaite/lista.json` +50/−0, `BITACORA.md` +10/−1, `PLAN.md` +7/−0, `CLAUDE.md` +4/−0, `game/tuning.js` +2/−2 y 3 más
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `bencineras.js`, `casino.js`, `dreams.js`, `gente.js`, `pololos.js`, `puntos.js`, `sonido.js`, `taco.js`, `vista3d.js`
 - **02:54** 🏠 `ed2f0a4` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
 - **02:54** 🏠 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
   - Tamaño: mediano (+183 / −66 en 7 archivos) · ⚠️ motor
   - Archivos: `game/mapa.js` +146/−63, `BITACORA.md` +16/−1, `PLAN.md` +11/−0, `CLAUDE.md` +7/−0, `game/game.js` +1/−1, `game/index.html` +1/−1 y 1 más
+  - Puede afectar a 46 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
 - **02:48** 🏠 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
   - Tamaño: mediano (+355 / −16 en 10 archivos) · ⚠️ motor
   - Archivos: `game/yonleixton.js` +324/−0, `game/vida.js` +5/−5, `game/arrestoUI.js` +6/−3, `game/vista3d.js` +4/−3, `game/celular.js` +5/−1, `tools/servidor_editor.py` +4/−1 y 4 más
+  - Puede afectar a 38 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js`, `choques.js` y más
 - **02:02** 🏠 `83d82de` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+6 / −0 en 1 archivos)
   - Archivos: `BITACORA.md` +6/−0
@@ -251,9 +264,11 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **18:33** 🏠 `d7eab9e` ✨ Agregado — Identidad artística: grabados, murales, cielo austral, modo foto y música de ambiente
   - Tamaño: mediano (+354 / −37 en 8 archivos) · ⚠️ motor
   - Archivos: `game/arte.js` +146/−0, `game/grabado.js` +119/−0, `game/vista3d.js` +45/−21, `game/index.html` +21/−13, `PLAN.md` +10/−0, `game/game.js` +5/−3 y 2 más
+  - Puede afectar a 44 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **18:21** 🏠 `808a856` ✨ Agregado — Vida nocturna: 5 locales, efecto curado y peleas en interiores
   - Tamaño: mediano (+731 / −50 en 20 archivos) · ⚠️ motor
   - Archivos: `game/noche.js` +225/−0, `game/adentro.js` +145/−0, `game/noche3d.js` +99/−0, `game/curado.js` +98/−0, `game/interiores.js` +32/−16, `game/interiores3d.js` +33/−12 y 14 más
+  - Puede afectar a 36 archivos que dependen de lo tocado: `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `celular.js` y más
 - **15:43** 🏠 `b2a4b4d` 📝 Notas — Actualiza CLAUDE.md con todo lo nuevo desde el 2026-12-10
   - Tamaño: pequeño (+111 / −2 en 1 archivos)
   - Archivos: `CLAUDE.md` +111/−2
@@ -261,6 +276,7 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **15:35** 🏠 `e45323f` 🔧 Arreglo — Carcel: arregla gente sentada, porton transparente, litera y muros invisibles
   - Tamaño: pequeño (+54 / −23 en 1 archivos)
   - Archivos: `game/carcel.js` +54/−23
+  - Puede afectar a 7 archivos que dependen de lo tocado: `adentro.js`, `arrestoUI.js`, `arte.js`, `clima.js`, `pelea.js`, `vida.js`, `zonas.js`
   - Detalle: - estado "sentado" (placeholder "seguro" para NPCs sin vereda) chocaba con el mapeo de animaciones Quaternius agregado esta sesion (ese estado fuerza la pose de sentado sin importar el movimiento) -> toda la poblacion se veia sentada y hundida en el piso. Cambiado a "servicio" (igual de seguro en vida.js, sin animacion forzada), con un flag p.mov para que vista3d.js anime caminar/parado segun corr…
 
 ### 2026-12-16 (miércoles) · 2 commits · +571 / −45 líneas
@@ -268,10 +284,12 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **00:04** 🏠 `7948a60` ✨ Agregado — Módulo 3: Complejo Penitenciario de Punta Arenas jugable (carcel.js)
   - Tamaño: mediano (+529 / −7 en 5 archivos)
   - Archivos: `game/carcel.js` +412/−3, `PLAN.md` +91/−0, `game/gente.js` +20/−2, `game/vida.js` +4/−1, `game/pelea.js` +2/−1
+  - Puede afectar a 41 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `casino.js`, `celular.js` y más
   - Detalle: Reemplaza el stub de carcel.js por el prototipo completo (ubicado sobre un tramo real de Av. Circunvalación Gral. Ramón Cañas Montalva, ya que el edificio no existe en los datos OSM): muros con colisión real, portón, garitas, patio, pesas, pabellón de celdas, comedor y caseta de visitas (EXTRAS3D), población de reos/gendarmes (nuevos arquetipos en gente.js) con IA de patrulla/persecución simple, H…
 - **00:00** 🏠 `04f2810` ↩️ Revertido — Maria Auxiliadora: restaurar la iglesia generica 3D original (sin foto)
   - Tamaño: pequeño (+42 / −38 en 2 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +5/−38, `PLAN.md` +37/−0
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El usuario tampoco queria el panel plano con foto: pedia la iglesia generica 3D de siempre (torre + campanario + cupula + cruz, sin foto real). Se encontro que ese bloque original (desde el primer commit del proyecto) nunca se borro, solo quedo dormido detras de un !map.has() cuando se agrego el bloque con foto despues. Se saca el bloque con foto por completo (no se reemplaza por un duplicado) par…
 
 ### 2026-12-15 (martes) · 27 commits · +1767 / −249 líneas
@@ -279,34 +297,42 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **23:52** 🏠 `a621824` ↩️ Revertido — Revertir Maria Auxiliadora al panel plano: el volumen con torre no convencio
   - Tamaño: pequeño (+25 / −68 en 1 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +25/−68
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El usuario rechazo el resultado del intento de volumen 3D (nave+torre separada, foto cortada por partes): dos iteraciones del mismo enfoque y las dos veces no convencio visualmente. Vuelve a la version anterior (panel plano con la foto completa + cuerpo generico con texFachada), conservando solo el sentido del panel (mirando hacia afuera, no hacia el muro) del intento descartado.
 - **23:45** 🏠 `214b1e3` ✨ Agregado — Maria Auxiliadora: volumen real (nave+torre centrada) en vez de panel plano
   - Tamaño: pequeño (+116 / −28 en 2 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +68/−28, `PLAN.md` +48/−0
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El usuario rechazo el enfoque anterior (un cubo liso con la foto completa pegada encima): pidio una forma 3D que se parezca de verdad, la foto cortada en pedazos aplicados cara por cara, y color liso sacado de la misma foto donde no hay cobertura, en vez de la textura sintetica de ventanas. - Reemplaza extruirConFachada+panel por geometria propia: nave extruida (13 m) + techo plano, y una torre ap…
 - **23:28** 🏠 `e35c74c` ✨ Agregado — Corte de audio al arrestar + secuencia de esposas/prontuario/juez satírico
   - Tamaño: mediano (+218 / −6 en 11 archivos) · ⚠️ motor
   - Archivos: `game/arrestoUI.js` +168/−0, `game/sonido.js` +15/−0, `game/vida.js` +8/−2, `game/carabineros.js` +6/−1, `game/carcel.js` +6/−0, `game/radio.js` +4/−1 y 5 más
+  - Puede afectar a 41 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `casino.js`, `celular.js`, `choques.js` y más
   - Detalle: Módulo 1: stopAllGameplayAudio() centralizado en sonido.js, que corta de golpe (sin rampa) los loops de motor/viento/mar/ruedas/tráfico/lluvia/ sirena sintética, las 2 voces de sirena real/sintética de carabineros.js y pausa la radio del auto (radio.js) — nada queda pegado al ser arrestado. Módulo 2 (game/arrestoUI.js, nuevo): registrarDelito()/delitosCometidos clasifica cada delito (bajo/alto) en…
 - **23:18** 🏠 `935e812` 🔧 Arreglo — Fachada Maria Auxiliadora: arregla normal al reves (edgeFrame apunta al centroide)
   - Tamaño: pequeño (+59 / −2 en 2 archivos) · ⚠️ motor
   - Archivos: `PLAN.md` +49/−0, `game/vista3d.js` +10/−2
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El fix anterior (elegir borde por vista despejada real) seguia sin mostrar la foto: edgeFrame() calcula nx,nz apuntando hacia el centroide del poligono (no hacia afuera), asi que despejado() escaneaba hacia ADENTRO del propio edificio y rechazaba los 4 bordes realmente abiertos, quedandose con un recoveco de 3.8 m por descarte. Confirmado con collideWorld directo en consola (+n choca siempre y mas…
 - **23:01** 🏠 `64d8307` ✨ Agregado — Animaciones reales de Quaternius: caída, golpes recibidos, forcejeo y disparo
   - Tamaño: pequeño (+100 / −14 en 5 archivos) · ⚠️ motor
   - Archivos: `PLAN.md` +58/−0, `game/vista3d.js` +19/−6, `game/personajes.js` +13/−4, `game/vida.js` +8/−3, `game/pelea.js` +2/−1
+  - Puede afectar a 42 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
   - Detalle: Conecta 4 clips de la Universal Animation Library que ya venían con el personaje pero no se usaban (Death01, Hit_Chest/Head, Push_Loop, Pistol_Aim/Shoot). Reemplaza el hack de rotar el mesh a la fuerza al caer por la animación real de caída, agrega reacción a golpes/balazos que no tumban, pose de forcejeo durante el arresto de Carabineros, y pose de apuntar/disparar para el carabinero que dispara.
 - **17:58** 🏠 `ca9fb3d` ✨ Agregado — Sonidos reales de Carabineros: bocina de escolta, pedir el paso y sirena de persecucion
   - Tamaño: pequeño (+37 / −6 en 4 archivos)
   - Archivos: `game/carabineros.js` +37/−6, `game/assets/sonido/carabineros/bocina_escolta.mp3` (binario), `game/assets/sonido/carabineros/bocina_pedir_paso.mp3` (binario), `game/assets/sonido/carabineros/sirena_persecucion.mp3` (binario)
+  - Puede afectar a 4 archivos que dependen de lo tocado: `fiscaliza.js`, `mapa.js`, `sonido.js`, `taco.js`
   - Detalle: 3 grabaciones del usuario (antes en E:\Austral punta arenas\sounds fx\carabineros, copiadas a game/assets/sonido/carabineros/ para que el servidor local las sirva) reemplazan/complementan el sintetizador procedural que ya existia en carabineros.js: - bocina_escolta.mp3: llamar la atencion (bocinaPol), se intenta primero que la sintetica. - bocina_pedir_paso.mp3: nuevo tipo "pedirPaso", usado espec…
 - **17:55** 🏠 `04713e1` ✨ Agregado — Audiencia con el juez al ser detenido: lee tu prontuario y dicta una condena irrisoria
   - Tamaño: pequeño (+21 / −2 en 2 archivos) · ⚠️ motor
   - Archivos: `game/vida.js` +19/−1, `game/game.js` +2/−1
+  - Puede afectar a 49 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
   - Detalle: Nuevo prontuario persistente (DELITOS: choques, atropellados, "fallecidos" segun velocidad del atropello, robos), incrementado en los puntos donde ya ocurrian esos eventos (vida.js atropello y robo, game.js choque de autos con danio). Al detenerte (detener(), tanto por patrulla en auto como por el nuevo agarre a pie), ademas de la multa de siempre, una secuencia de texto satiriza una audiencia jud…
 - **17:51** 🏠 `94a2a1f` ✨ Agregado — Sangre visible en golpes, atropellos y disparos; unifica la vida del jugador
   - Tamaño: pequeño (+56 / −21 en 4 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +35/−0, `game/vida.js` +16/−18, `game/game.js` +3/−2, `game/pelea.js` +2/−1
+  - Puede afectar a 47 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
   - Detalle: Nuevo window.sangrar(x,y,fuerza) en vista3d.js: decals de sangre en el suelo (InstancedMesh, textura de canvas, buffer FIFO de 220). Se llama desde vida.js (atropellos a peatones y al jugador, golpe con el menu de interaccion), pelea.js (P.golpear, cada golpe que conecta) y el disparo de Carabineros a pie. Splat en el impacto y otro donde queda tendido (charco), sin duplicar via un flag p.sangrado…
 - **17:40** 🏠 `d27fb19` ✨ Agregado — Se levanta la regla de "sin violencia graficia": decision explicita del usuario
   - Tamaño: pequeño (+7 / −0 en 1 archivos)
@@ -318,6 +344,7 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **17:34** 🏠 `5061e57` ✨ Agregado — Carabineros de a pie: agarre, forcejeo, disparo con vida real del jugador
   - Tamaño: pequeño (+67 / −2 en 1 archivos)
   - Archivos: `game/vida.js` +67/−2
+  - Puede afectar a 44 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
   - Detalle: Con buscado > 0, un Carabinero de a pie que te alcanza de cerca y a la vista te agarra: F para forcejear (probabilidad segun estrellas) o quedarte quieto para que te detengan (reusa detener() que ya existia para las patrullas en auto, multa incluida). Si en vez de quedarte quieto te alejas, no te detuviste: te disparan, con probabilidad segun distancia. Nuevo player.hp (100 por defecto, se regener…
 - **04:25** 🏠 `3da506a` 📝 Notas — Bitacora: atropellos realistas + carabinero a pie (primera pieza), decision pendiente
   - Tamaño: pequeño (+26 / −0 en 1 archivos)
@@ -325,10 +352,12 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **04:25** 🏠 `75149b8` ✨ Agregado — Carabinero de a pie: nuevo arquetipo de peaton (uniforme verde, primera pieza)
   - Tamaño: pequeño (+14 / −10 en 1 archivos)
   - Archivos: `game/gente.js` +14/−10
+  - Puede afectar a 6 archivos que dependen de lo tocado: `adentro.js`, `calle.js`, `carcel.js`, `noche.js`, `vida.js`, `yonleixton.js`
   - Detalle: Se agrega "carabinero" al sistema de arquetipos de gente.js (mismo patron que tradicional/ cuico/flaite/etc.): uniforme verde oscuro, gorra oscura, patrulla el centro como cualquier peaton (peso bajo en centro/errazuriz/costanera, nulo en barrios/ripio). Probado en el navegador: se ve el uniforme correcto, sin errores de consola. Esto es solo la base visual + presencia en el mundo. Pendiente para …
 - **04:20** 🏠 `16ed8e2` ✨ Agregado — Atropellos realistas segun velocidad, tanto a peatones como al jugador
   - Tamaño: pequeño (+43 / −6 en 3 archivos) · ⚠️ motor
   - Archivos: `game/game.js` +26/−2, `game/vida.js` +15/−3, `game/vista3d.js` +2/−1
+  - Puede afectar a 48 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
   - Detalle: Antes: el peaton atropellado simplemente "caia" en el sitio por 3s fijos, sin importar la velocidad del auto. Ahora sale lanzado en la direccion del impacto a una fraccion de la velocidad real del auto, desliza con friccion (rebota un poco contra muros) hasta pararse, y el tiempo tirado tambien escala con la velocidad (2.2s a baja velocidad, hasta 9s a mas de 60 km/h). Mismo tratamiento nuevo para…
 - **04:15** 🏠 `37ac968` 📝 Notas — Encargo para Gemini: layout del Modulo Central de la Zona Franca
   - Tamaño: pequeño (+73 / −0 en 2 archivos)
@@ -337,18 +366,22 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **04:13** 🏠 `a126972` ✨ Agregado — Maria Auxiliadora: cuerpo general con textura de ventanas, no color plano
   - Tamaño: pequeño (+5 / −1 en 1 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +5/−1
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El usuario vio el edificio como "un bloque blanco": la foto real solo cubre el unico borde con vista despejada (5m de 39m de perimetro), y el resto usaba un MeshStandardMaterial sin textura (color solido), que se ve como un bloque liso desde cualquier otro angulo. Ahora el cuerpo usa texFachada() con ventanas, igual que otros hitos del juego.
 - **04:06** 🏠 `ca74dbf` ✨ Agregado — Fachadas Maria Auxiliadora: elegir frente/lateral por vista despejada real, no por borde mas largo
   - Tamaño: pequeño (+53 / −5 en 3 archivos) · ⚠️ motor
   - Archivos: `PLAN.md` +32/−0, `game/vista3d.js` +19/−4, `game/fachadas.js` +2/−1
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: El borde mas largo del poligono de la Catedral da de lleno contra edificios vecinos pegados (5 de 6 bordes bloqueados incluso a 2m); por eso la foto nunca se veia caminando. Ahora se eligen los bordes con collideWorld real hacia afuera, priorizando el mas largo que de verdad tenga vista. Verificado in-game con colision real: se ve la foto de la torre/reloj de la iglesia.
 - **03:54** 🏠 `a67acee` ✨ Agregado — FASE 2: mimo de la Costanera, malabaristas de fuego, paro con batucada e incendios de casas
   - Tamaño: mediano (+343 / −4 en 4 archivos) · ⚠️ motor
   - Archivos: `game/gente.js` +185/−1, `PLAN.md` +106/−0, `game/vista3d.js` +50/−2, `game/vida.js` +2/−1
+  - Puede afectar a 42 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
   - Detalle: Eventos y Personajes Locales del roadmap grande: NPC fijo del mimo en la Costanera, malabaristas de fuego rotando por semáforos reales, manifestación esporádica con letrero y batucada procedural (Plaza Muñoz Gamero / Zona Franca), e incendios aleatorios de casas con fuego/humo que se apagan solos. Nuevo sistema de fuego genérico en puntos fijos (vista3d.js updateFuegoExtra) independiente del de lo…
 - **03:37** 🏠 `ee17de6` ↩️ Revertido — Revertir micro/interurbano/SAMU a la carroceria vieja: el usuario prefiere como estaban
   - Tamaño: pequeño (+22 / −37 en 4 archivos) · ⚠️ motor
   - Archivos: `game/autos3d.js` +0/−23, `PLAN.md` +20/−0, `game/carroceria.js` +1/−13, `game/vista3d.js` +1/−1
+  - Puede afectar a 11 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `robo.js`, `transito.js`, `vida.js` y más
 - **03:33** 🏠 `b69aa28` 📝 Notas — Bitacora: Fase 1 de fachadas foto-realistas terminada y probada
   - Tamaño: pequeño (+16 / −4 en 1 archivos)
   - Archivos: `PLAN.md` +16/−4
@@ -361,44 +394,55 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
 - **03:26** 🏠 `a1fda3d` ✨ Agregado — NPCs con memoria: atropellarlos tambien queda grabado (antes solo pegarles o robarles)
   - Tamaño: pequeño (+11 / −6 en 2 archivos)
   - Archivos: `game/ia.js` +9/−5, `game/vida.js` +2/−1
+  - Puede afectar a 43 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **03:20** 🏠 `0f6d094` 📝 Notas — Colectivos reales de Punta Arenas (9 lineas, patente amarilla, cartel de tarifa); encargo Palacio Sara Braun
   - Tamaño: pequeño (+101 / −7 en 5 archivos) · ⚠️ motor
   - Archivos: `investigacion/08_palacio_sara_braun_PROMPT.md` +42/−0, `PLAN.md` +33/−0, `game/game.js` +15/−1, `game/vista3d.js` +6/−5, `game/autos3d.js` +5/−1
+  - Puede afectar a 46 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **03:00** 🏠 `a3feff3` ✨ Agregado — Micro, interurbano y ambulancia SAMU sobre la carroceria nueva (bus/sprinter), con librea
   - Tamaño: pequeño (+89 / −3 en 4 archivos) · ⚠️ motor
   - Archivos: `PLAN.md` +46/−0, `game/autos3d.js` +26/−0, `game/carroceria.js` +16/−2, `game/vista3d.js` +1/−1
+  - Puede afectar a 11 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `robo.js`, `transito.js`, `vida.js` y más
 - **02:40** 🏠 `9e273aa` ⚡ Rendimiento — Rendimiento: la oclusion ambiental (GTAO) corre solo en graficos ALTOS
   - Tamaño: pequeño (+5 / −3 en 1 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +5/−3
+  - Puede afectar a 10 archivos que dependen de lo tocado: `arte.js`, `carcel.js`, `casino.js`, `editor.js`, `game.js`, `interiores.js`, `pelea.js`, `transito.js`, `vida.js`, `zonas.js`
   - Detalle: Medido en la plaza: con GTAO en MEDIOS costaba ~27 fps; sin el, ~50 fps (el bloom y la gradacion de color casi no pesan). MEDIOS pasa de ~27 a ~48 fps; ALTOS queda igual (~25 fps, su proposito es la calidad maxima).
 - **02:32** 🏠 `18ee1cf` ✨ Agregado — El juego parte directo en tercera persona, con pantalla de carga estilo GTA (radar) mientras arma el mundo 3D
   - Tamaño: pequeño (+39 / −5 en 2 archivos) · ⚠️ motor
   - Archivos: `game/index.html` +21/−2, `game/game.js` +18/−3
+  - Puede afectar a 48 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
 
 ### 2026-12-10 (jueves) · 6 commits · +14658 / −430 líneas
 
 - **20:22** 🏠 `c9735d8` ✨ Agregado — Manejo mas liviano, estacionados fuera de avenidas y reclamos por tapar el transito
   - Tamaño: pequeño (+126 / −20 en 9 archivos) · ⚠️ motor
   - Archivos: `game/taco.js` +91/−0, `game/estacionados.js` +11/−8, `game/fisica.js` +9/−7, `PLAN.md` +6/−0, `game/game.js` +4/−1, `game/transito.js` +2/−2 y 3 más
+  - Puede afectar a 45 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js` y más
 - **19:36** 🏠 `5cea9da` 📝 Notas — Autos estacionados, robo con puerta, alarma, encargo por robo y controles que revisan el auto
   - Tamaño: mediano (+161 / −12 en 11 archivos) · ⚠️ motor
   - Archivos: `game/robo.js` +68/−0, `game/estacionados.js` +47/−0, `game/fiscaliza.js` +10/−3, `game/game.js` +8/−5, `PLAN.md` +12/−0, `CLAUDE.md` +6/−0 y 5 más
+  - Puede afectar a 43 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **19:25** 🏠 `baebdec` ✨ Agregado — Autos nuevos: carroceria continua, interior, instancias, abolladuras y fisica de neumaticos
   - Tamaño: mediano (+707 / −51 en 9 archivos) · ⚠️ motor
   - Archivos: `game/carroceria.js` +326/−0, `game/autos3d.js` +185/−0, `game/fisica.js` +101/−0, `game/game.js` +22/−35, `game/vista3d.js` +32/−12, `game/estudio.html` +36/−0 y 3 más
+  - Puede afectar a 45 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **18:44** 🏠 `2fa2667` ✨ Agregado — Camiones de bomberos, basurero y aljibe; fuego en 3D; autos con proporciones reales
   - Tamaño: mediano (+391 / −77 en 23 archivos) · ⚠️ motor
   - Archivos: `game/vista3d.js` +115/−33, `game/camiones.js` +122/−0, `game/game.js` +42/−19, `tools/sculta/bomberos.sculta` +39/−19, `tools/sculta/basurero.sculta` +28/−0, `tools/sculta/aljibe.sculta` +26/−0 y 17 más
+  - Puede afectar a 44 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `carabineros.js`, `carcel.js`, `casino.js` y más
 - **18:26** 🏠 `92382a1` ✨ Agregado — Sculta para modelado 3D y primer modelo: carro de bomberos
   - Tamaño: pequeño (+26 / −0 en 4 archivos)
   - Archivos: `tools/sculta/bomberos.sculta` +19/−0, `CLAUDE.md` +7/−0, `tools/sculta/bomberos.glb` (binario), `tools/sculta/bomberos.png` (binario)
 - **18:09** 🏠 `73a19cc` 📝 Notas — Integra la version avanzada (interiores, trafico, taller, mando, tele) y encargo de investigacion 07
   - Tamaño: grande (+13247 / −270 en 48 archivos) · ⚠️ motor
   - Archivos: `para_ai_studio/02_CODIGO_JUEGO.txt` +7896/−0, `game/vista3d.js` +943/−126, `para_ai_studio/01_CONTEXTO_PROYECTO.md` +575/−0, `game/interiores.js` +400/−0, `game/calle.js` +313/−0, `game/ciudad_extra.js` +245/−28 y 42 más
+  - Puede afectar a 24 archivos que dependen de lo tocado: `adentro.js`, `armas.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `camiones.js`, `carcel.js`, `casino3d.js`, `curado.js`, `derrape.js` y más
 
 ### 2026-12-09 (miércoles) · 1 commit · +404262 / −0 líneas
 
 - **07:45** 🏠 `714a2b0` ✨ Agregado — Austral: juego de mundo abierto en Punta Arenas
   - Tamaño: grande (+404262 / −0 en 674 archivos) · ⚠️ motor
   - Archivos: `data/osm_raw.json` +196212/−0, `data/pois_raw.json` +9100/−0, `data/modelos/car-kit/Models/OBJ format/kart-oobi.obj` +6371/−0, `data/modelos/car-kit/Models/OBJ format/kart-oodi.obj` +6023/−0, `data/modelos/car-kit/Models/OBJ format/kart-oopi.obj` +6017/−0, `data/modelos/car-kit/Models/OBJ format/kart-oozi.obj` +5992/−0 y 668 más
+  - Puede afectar a 29 archivos que dependen de lo tocado: `adentro.js`, `arrestoUI.js`, `arte.js`, `autos3d.js`, `bencineras.js`, `calle.js`, `camiones.js`, `carabineros.js`, `carcel.js`, `celular.js` y más
 <!-- AUTO:FIN -->

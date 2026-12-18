@@ -1,0 +1,747 @@
+{
+ "adentro.js": {
+  "lo_usan": [
+   "interiores.js",
+   "interiores3d.js",
+   "noche.js"
+  ],
+  "lo_modifican": []
+ },
+ "armas.js": {
+  "lo_usan": [
+   "adentro.js",
+   "combate.js",
+   "ia.js",
+   "noche.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "noche.js"
+  ]
+ },
+ "arrestoUI.js": {
+  "lo_usan": [
+   "adentro.js",
+   "arte.js",
+   "carcel.js",
+   "clima.js",
+   "fiscaliza.js",
+   "flaitemusica.js",
+   "game.js",
+   "noche.js",
+   "pelea.js",
+   "robo.js",
+   "vida.js",
+   "yonleixton.js",
+   "zonas.js"
+  ],
+  "lo_modifican": [
+   "carcel.js"
+  ]
+ },
+ "arte.js": {
+  "lo_usan": [
+   "game.js",
+   "puntos.js",
+   "vista3d.js",
+   "yonleixton.js",
+   "zonas.js"
+  ],
+  "lo_modifican": []
+ },
+ "autos3d.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "bencineras.js": {
+  "lo_usan": [
+   "puntos.js"
+  ],
+  "lo_modifican": []
+ },
+ "calle.js": {
+  "lo_usan": [
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "caminos_ripio.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "camiones.js": {
+  "lo_usan": [
+   "game.js"
+  ],
+  "lo_modifican": []
+ },
+ "carabineros.js": {
+  "lo_usan": [
+   "fiscaliza.js",
+   "mapa.js",
+   "sonido.js",
+   "taco.js"
+  ],
+  "lo_modifican": []
+ },
+ "carcel.js": {
+  "lo_usan": [
+   "adentro.js",
+   "arrestoUI.js",
+   "arte.js",
+   "clima.js",
+   "pelea.js",
+   "vida.js",
+   "zonas.js"
+  ],
+  "lo_modifican": []
+ },
+ "carroceria.js": {
+  "lo_usan": [
+   "robo.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "robo.js"
+  ]
+ },
+ "casino.js": {
+  "lo_usan": [
+   "armas.js",
+   "arte.js",
+   "carabineros.js",
+   "combate.js",
+   "curado.js",
+   "dreams.js",
+   "estacionados.js",
+   "flaitemusica.js",
+   "game.js",
+   "interiores.js",
+   "noche.js",
+   "puntos.js",
+   "sonido.js",
+   "vida.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "vista3d.js"
+  ]
+ },
+ "casino3d.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "celular.js": {
+  "lo_usan": [
+   "yonleixton.js"
+  ],
+  "lo_modifican": [
+   "yonleixton.js"
+  ]
+ },
+ "choques.js": {
+  "lo_usan": [
+   "game.js",
+   "robo.js",
+   "taco.js",
+   "vida.js"
+  ],
+  "lo_modifican": []
+ },
+ "ciudad_extra.js": {
+  "lo_usan": [
+   "costanera_noche.js",
+   "game.js",
+   "interiores.js",
+   "tienda.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "clima.js": {
+  "lo_usan": [
+   "arte.js",
+   "calle.js",
+   "celular.js",
+   "ciudad_extra.js",
+   "costanera_noche.js",
+   "curado.js",
+   "fiscaliza.js",
+   "game.js",
+   "gente.js",
+   "ia.js",
+   "interiores.js",
+   "interiores3d.js",
+   "noche.js",
+   "pololos.js",
+   "sonido.js",
+   "transito.js",
+   "tuning.js",
+   "vista3d.js",
+   "yonleixton.js"
+  ],
+  "lo_modifican": [
+   "curado.js",
+   "interiores.js"
+  ]
+ },
+ "combate.js": {
+  "lo_usan": [
+   "adentro.js",
+   "mando.js"
+  ],
+  "lo_modifican": [
+   "adentro.js"
+  ]
+ },
+ "costanera_noche.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "curado.js": {
+  "lo_usan": [
+   "adentro.js",
+   "casino.js",
+   "fiscaliza.js",
+   "game.js",
+   "interiores.js",
+   "noche.js",
+   "noche3d.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "derrape.js": {
+  "lo_usan": [
+   "game.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "dreams.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "editor.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "estacionados.js": {
+  "lo_usan": [
+   "fiscaliza.js"
+  ],
+  "lo_modifican": []
+ },
+ "estilos_barrios.js": {
+  "lo_usan": [
+   "arte.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "fachadas.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "fiscaliza.js": {
+  "lo_usan": [
+   "mando.js",
+   "mapa.js",
+   "puntos.js",
+   "taco.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "fisica.js": {
+  "lo_usan": [
+   "game.js"
+  ],
+  "lo_modifican": []
+ },
+ "flaitemusica.js": {
+  "lo_usan": [
+   "tuning.js"
+  ],
+  "lo_modifican": []
+ },
+ "game.js": {
+  "lo_usan": [
+   "adentro.js",
+   "armas.js",
+   "arrestoUI.js",
+   "arte.js",
+   "autos3d.js",
+   "bencineras.js",
+   "calle.js",
+   "camiones.js",
+   "carabineros.js",
+   "carcel.js",
+   "casino.js",
+   "celular.js",
+   "choques.js",
+   "ciudad_extra.js",
+   "clima.js",
+   "combate.js",
+   "costanera_noche.js",
+   "curado.js",
+   "derrape.js",
+   "dreams.js",
+   "editor.js",
+   "estacionados.js",
+   "fiscaliza.js",
+   "flaitemusica.js",
+   "gente.js",
+   "grabado.js",
+   "ia.js",
+   "interiores.js",
+   "mando.js",
+   "mapa.js",
+   "noche.js",
+   "pelea.js",
+   "personajes.js",
+   "policia.js",
+   "pololos.js",
+   "puntos.js",
+   "radio.js",
+   "robo.js",
+   "sonido.js",
+   "super.js",
+   "taco.js",
+   "tienda.js",
+   "transito.js",
+   "tuning.js",
+   "vida.js",
+   "vista3d.js",
+   "yonleixton.js",
+   "zonas.js"
+  ],
+  "lo_modifican": [
+   "autos3d.js",
+   "calle.js",
+   "camiones.js",
+   "carabineros.js",
+   "casino.js",
+   "ciudad_extra.js",
+   "costanera_noche.js",
+   "curado.js",
+   "derrape.js",
+   "editor.js",
+   "interiores.js",
+   "mapa.js",
+   "noche.js",
+   "pelea.js",
+   "pololos.js",
+   "robo.js",
+   "sonido.js",
+   "taco.js",
+   "tuning.js",
+   "vida.js",
+   "yonleixton.js"
+  ]
+ },
+ "gente.js": {
+  "lo_usan": [
+   "adentro.js",
+   "calle.js",
+   "carcel.js",
+   "noche.js",
+   "vida.js",
+   "yonleixton.js"
+  ],
+  "lo_modifican": []
+ },
+ "grabado.js": {
+  "lo_usan": [
+   "arte.js",
+   "yonleixton.js",
+   "zonas.js"
+  ],
+  "lo_modifican": []
+ },
+ "ia.js": {
+  "lo_usan": [
+   "arte.js",
+   "camiones.js",
+   "celular.js"
+  ],
+  "lo_modifican": []
+ },
+ "interiores.js": {
+  "lo_usan": [
+   "adentro.js",
+   "arte.js",
+   "calle.js",
+   "carabineros.js",
+   "curado.js",
+   "estacionados.js",
+   "flaitemusica.js",
+   "game.js",
+   "gente.js",
+   "interiores3d.js",
+   "noche.js",
+   "noche3d.js",
+   "puntos.js",
+   "sonido.js",
+   "tele.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "interiores3d.js": {
+  "lo_usan": [
+   "tele.js"
+  ],
+  "lo_modifican": []
+ },
+ "mando.js": {
+  "lo_usan": [
+   "adentro.js",
+   "calle.js",
+   "casino.js",
+   "costanera_noche.js",
+   "game.js",
+   "mapa.js",
+   "puntos.js",
+   "robo.js",
+   "tuning.js",
+   "vida.js"
+  ],
+  "lo_modifican": []
+ },
+ "mapa.js": {
+  "lo_usan": [
+   "derrape.js",
+   "mando.js",
+   "pololos.js",
+   "puntos.js"
+  ],
+  "lo_modifican": [
+   "mando.js"
+  ]
+ },
+ "noche.js": {
+  "lo_usan": [
+   "adentro.js",
+   "arte.js",
+   "bencineras.js",
+   "calle.js",
+   "carcel.js",
+   "dreams.js",
+   "interiores.js",
+   "noche3d.js",
+   "puntos.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "arte.js",
+   "bencineras.js",
+   "calle.js",
+   "carcel.js",
+   "dreams.js"
+  ]
+ },
+ "noche3d.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "pelea.js": {
+  "lo_usan": [
+   "adentro.js",
+   "carcel.js",
+   "combate.js",
+   "fiscaliza.js",
+   "interiores.js",
+   "noche.js",
+   "transito.js",
+   "vida.js"
+  ],
+  "lo_modifican": [
+   "carcel.js",
+   "interiores.js",
+   "noche.js",
+   "transito.js"
+  ]
+ },
+ "personajes.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "policia.js": {
+  "lo_usan": [
+   "carabineros.js",
+   "casino3d.js",
+   "fiscaliza.js",
+   "ia.js",
+   "interiores3d.js",
+   "mando.js",
+   "puntos.js",
+   "robo.js",
+   "super.js",
+   "vida.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "fiscaliza.js",
+   "robo.js"
+  ]
+ },
+ "pololos.js": {
+  "lo_usan": [
+   "celular.js",
+   "puntos.js",
+   "vida.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "puntos.js": {
+  "lo_usan": [
+   "mapa.js"
+  ],
+  "lo_modifican": []
+ },
+ "radio.js": {
+  "lo_usan": [
+   "flaitemusica.js",
+   "sonido.js"
+  ],
+  "lo_modifican": [
+   "flaitemusica.js"
+  ]
+ },
+ "robo.js": {
+  "lo_usan": [
+   "game.js"
+  ],
+  "lo_modifican": []
+ },
+ "sonido.js": {
+  "lo_usan": [
+   "adentro.js",
+   "armas.js",
+   "arrestoUI.js",
+   "arte.js",
+   "bencineras.js",
+   "calle.js",
+   "camiones.js",
+   "carabineros.js",
+   "carcel.js",
+   "casino.js",
+   "celular.js",
+   "combate.js",
+   "costanera_noche.js",
+   "curado.js",
+   "derrape.js",
+   "fiscaliza.js",
+   "flaitemusica.js",
+   "game.js",
+   "gente.js",
+   "interiores.js",
+   "noche.js",
+   "pelea.js",
+   "pololos.js",
+   "puntos.js",
+   "robo.js",
+   "super.js",
+   "taco.js",
+   "tele.js",
+   "tienda.js",
+   "transito.js",
+   "tuning.js",
+   "vida.js",
+   "yonleixton.js"
+  ],
+  "lo_modifican": [
+   "calle.js",
+   "carabineros.js",
+   "transito.js"
+  ]
+ },
+ "super.js": {
+  "lo_usan": [
+   "vista3d.js"
+  ],
+  "lo_modifican": []
+ },
+ "taco.js": {
+  "lo_usan": [],
+  "lo_modifican": []
+ },
+ "tele.js": {
+  "lo_usan": [
+   "celular.js",
+   "interiores.js"
+  ],
+  "lo_modifican": []
+ },
+ "tienda.js": {
+  "lo_usan": [
+   "casino.js",
+   "costanera_noche.js",
+   "game.js",
+   "interiores.js",
+   "super.js"
+  ],
+  "lo_modifican": [
+   "casino.js",
+   "costanera_noche.js",
+   "interiores.js",
+   "super.js"
+  ]
+ },
+ "transito.js": {
+  "lo_usan": [
+   "calle.js",
+   "carabineros.js",
+   "choques.js",
+   "combate.js",
+   "costanera_noche.js",
+   "fiscaliza.js",
+   "game.js",
+   "gente.js",
+   "ia.js",
+   "taco.js",
+   "vida.js",
+   "yonleixton.js"
+  ],
+  "lo_modifican": [
+   "carabineros.js",
+   "gente.js",
+   "ia.js",
+   "yonleixton.js"
+  ]
+ },
+ "tuning.js": {
+  "lo_usan": [
+   "arte.js",
+   "bencineras.js",
+   "casino.js",
+   "dreams.js",
+   "gente.js",
+   "pololos.js",
+   "puntos.js",
+   "taco.js",
+   "vista3d.js"
+  ],
+  "lo_modifican": [
+   "bencineras.js",
+   "casino.js",
+   "gente.js",
+   "pololos.js"
+  ]
+ },
+ "vida.js": {
+  "lo_usan": [
+   "adentro.js",
+   "armas.js",
+   "arrestoUI.js",
+   "arte.js",
+   "bencineras.js",
+   "calle.js",
+   "camiones.js",
+   "carabineros.js",
+   "carcel.js",
+   "casino.js",
+   "celular.js",
+   "choques.js",
+   "clima.js",
+   "combate.js",
+   "costanera_noche.js",
+   "curado.js",
+   "derrape.js",
+   "editor.js",
+   "fiscaliza.js",
+   "flaitemusica.js",
+   "game.js",
+   "gente.js",
+   "ia.js",
+   "interiores.js",
+   "interiores3d.js",
+   "mando.js",
+   "mapa.js",
+   "noche.js",
+   "pelea.js",
+   "policia.js",
+   "pololos.js",
+   "puntos.js",
+   "radio.js",
+   "robo.js",
+   "sonido.js",
+   "super.js",
+   "taco.js",
+   "tele.js",
+   "tienda.js",
+   "transito.js",
+   "tuning.js",
+   "vista3d.js",
+   "yonleixton.js",
+   "zonas.js"
+  ],
+  "lo_modifican": [
+   "adentro.js",
+   "armas.js",
+   "arte.js",
+   "calle.js",
+   "camiones.js",
+   "carabineros.js",
+   "carcel.js",
+   "casino.js",
+   "celular.js",
+   "choques.js",
+   "clima.js",
+   "combate.js",
+   "costanera_noche.js",
+   "derrape.js",
+   "fiscaliza.js",
+   "game.js",
+   "gente.js",
+   "ia.js",
+   "interiores.js",
+   "mando.js",
+   "mapa.js",
+   "noche.js",
+   "pelea.js",
+   "policia.js",
+   "pololos.js",
+   "puntos.js",
+   "robo.js",
+   "super.js",
+   "taco.js",
+   "tienda.js",
+   "transito.js",
+   "tuning.js",
+   "yonleixton.js"
+  ]
+ },
+ "vista3d.js": {
+  "lo_usan": [
+   "arte.js",
+   "carcel.js",
+   "casino.js",
+   "editor.js",
+   "game.js",
+   "interiores.js",
+   "pelea.js",
+   "transito.js",
+   "vida.js",
+   "zonas.js"
+  ],
+  "lo_modifican": []
+ },
+ "yonleixton.js": {
+  "lo_usan": [
+   "arrestoUI.js",
+   "ia.js",
+   "vida.js"
+  ],
+  "lo_modifican": []
+ },
+ "zonas.js": {
+  "lo_usan": [
+   "arte.js",
+   "mapa.js"
+  ],
+  "lo_modifican": []
+ }
+}
