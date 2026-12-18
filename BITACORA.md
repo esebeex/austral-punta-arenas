@@ -79,6 +79,12 @@ Para jugar, ejecuta `abrir.bat` y entra a http://127.0.0.1:8765/index.html
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
+### 2026-12-18 (viernes) · 1 commit · +9 / −1 líneas
+
+- **02:02** 💻 `0af280e` 📝 Notas — Bitácora: sesión del 18 de diciembre (subida a GitHub)
+  - Tamaño: pequeño (+9 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +9/−1
+
 ### 2026-12-17 (jueves) · 8 commits · +1586 / −116 líneas
 
 - **23:02** 💻 `17f4089` 📝 Notas — Bitácora: registro al día
