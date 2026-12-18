@@ -23,7 +23,7 @@ def de_rorro(h):
 def tipo(t):
     t = t.lower()
     if re.search(r"revert|restaurar", t): return "↩️ Revertido"
-    if re.search(r"arregl|corrig|fix|\bbug", t): return "🔧 Arreglo"
+    if re.search(r"arregl|corrig|fix|\bbug|vuelve a|ya no ", t): return "🔧 Arreglo"
     if re.search(r"rendimiento|fps|optimiz", t): return "⚡ Rendimiento"
     if re.search(r"bit[aá]cora|claude\.md|documenta|encargo|investigaci", t): return "📝 Notas"
     return "✨ Agregado"
@@ -60,7 +60,8 @@ def fichas():
         if not f.endswith(".md") or f in ("README.md", "PLANTILLA.md", "ultimo_chequeo.md"): continue
         txt = io.open(os.path.join(RAIZ, "registro", f), encoding="utf-8").read()
         tit = (re.search(r"^# (.+)$", txt, re.M) or [None, f])[1]
-        for h in set(re.findall(r"`([0-9a-f]{7})`", txt)):
+        fila = re.search(r"^\| \*\*Commits\*\* \|(.*)$", txt, re.M)  # solo los commits de la tarea, no los que nombra de pasada
+        for h in set(re.findall(r"`([0-9a-f]{7})`", fila.group(1) if fila else "")):
             out.setdefault(h, []).append((f, tit))
     return out
 

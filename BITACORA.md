@@ -175,7 +175,7 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 23 commits · +3444 / −313 líneas
+### 2026-12-18 (viernes) · 24 commits · +3448 / −314 líneas
 
 - **04:56** 💻 `9faa48a` 📝 Notas — Ficha del sistema de registro y bitácora al día
   - Tamaño: pequeño (+83 / −37 en 4 archivos)
@@ -197,12 +197,11 @@ Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC
   - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
   - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
   - Puede afectar a 7 archivos que dependen de lo tocado: `derrape.js`, `game.js`, `mando.js`, `pololos.js`, `puntos.js`, `vista3d.js`, `yonleixton.js`
-  - 📋 Ficha: [Mapa grande rediseñado](registro/2026-12-18_mapa-grande.md)
   - 📋 Ficha: [Zonas Norte / Centro / Sur y modo desarrollador (X)](registro/2026-12-18_zonas-modo-x.md)
 - **03:54** 🏠 `80df39c` 📝 Notas — Documentación ordenada: bitácora con pendientes y pruebas rápidas, README al día
   - Tamaño: pequeño (+63 / −25 en 2 archivos)
   - Archivos: `BITACORA.md` +49/−24, `README.md` +14/−1
-- **03:18** 🏠 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
+- **03:18** 🏠 `d6151a4` 🔧 Arreglo — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
   - Tamaño: pequeño (+7 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
   - Puede afectar a 9 archivos que dependen de lo tocado: `arte.js`, `bencineras.js`, `casino.js`, `dreams.js`, `gente.js`, `pololos.js`, `puntos.js`, `taco.js`, `vista3d.js`
