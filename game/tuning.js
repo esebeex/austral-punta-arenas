@@ -45,7 +45,7 @@
   function fuenteMusica() { // [distancia, es el mío]. Con los temas reales (flaitemusica.js) los autos del tráfico suenan allá
     const f = player.car || player; let best = 1e9;
     if (!(window.MUSICA_FLAITE && MUSICA_FLAITE.ok)) for (const c of cars) if (c.flaite && !c.dead && c !== player.car) { const d = Math.hypot(c.x - f.x, c.y - f.y); if (d < best) best = d; }
-    if (player.car && player.car.mod && player.car.mod.parlante && window.RADIO && RADIO.actual === "APAGADA") return [0, true];
+    // (antes: con parlante y la radio APAGADA sonaba el dembow en tu auto; se sacó porque así no había cómo apagar la música)
     return [best, false];
   }
   setInterval(() => {
