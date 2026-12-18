@@ -80,7 +80,7 @@
     flash(r ? "NOTA ENVIADA A LA IA" : "NO SE PUDO ENVIAR", r ? "#9fe07a" : "#ff6a5a"); refrescar();
   }
   addEventListener("keydown", e => {
-    if (e.code === "KeyO") { on = !on; $p.style.display = on ? "block" : "none"; $mira.style.display = on ? "block" : "none"; if (on) { refrescar(); flash("MODO EDITOR", "#4ab0ff"); } else cerrarNota(); }
+    if (e.code === "KeyO") { on = !on; window.EDITOR_ON = on; $p.style.display = on ? "block" : "none"; $mira.style.display = on ? "block" : "none"; if (on) { refrescar(); flash("MODO EDITOR", "#4ab0ff"); } else cerrarNota(); }
     if (!on || $in.style.display === "block") return;
     if (e.code === "KeyX") eliminar();
     if (e.code === "KeyG") { e.preventDefault(); abrirNota(); }

@@ -113,6 +113,12 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 - **03:18** 🔧 La radio no se podía apagar en autos con parlante (todos los flaites): con APAGADA sonaba el dembow sintético de `tuning.js`. Ahora APAGADA es silencio. Probado: APAGADA aparece en la ruedita y la emisora flaite se corta.
 - **03:53** Rorro invita a `esebeex` como colaborador; se ordenan los `.md` (bitácora, README) y todo lo del 17 y 18 de diciembre se manda a su repo en un pull request.
 
+- **04:27** Pedido: dividir el mapa en zonas grandes, como los sectores de GTA VI (después se trabaja zona por zona: caminos de peatones, semáforos).
+  - ✨ `game/zonas.js`: **Zona Norte** (amarillo), **Zona Centro** (morado) y **Zona Sur** (celeste). Límites: Río de las Minas (norte/centro) y Av. Independencia + Av. Salvador Allende (centro/sur). Los 188 barrios del mapa quedan asignados a una zona (112 / 23 / 53).
+  - ✨ Cartel grande al entrar a otra zona; la lámina de barrio dice a qué zona pertenece; capa "Zonas" en el mapa grande (se puede ocultar en CAPAS).
+  - ✨ **Tecla X = modo desarrollador**: los límites se ven como cortinas de luz en la calle (sin colisión, el jugador normal no los ve), con panel de zona, barrio, posición, distancia a cada límite, peatones y fps.
+  - 📝 Imagen para revisar: `referencias/zonas/zonas_punta_arenas.png`. Por confirmar: El Pingüino (quedó en Centro), Barrio Croata (quedó en Norte), dónde está La Chilota.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->

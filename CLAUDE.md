@@ -230,3 +230,8 @@ que frena sin que se vea nada ahí. (3) ver el gotcha de `estado: "sentado"` má
 ## Música flaite (2026-12-18)
 - `game/flaitemusica.js`: temas en `game/assets/musica_flaite/` + `lista.json`. **Los mp3 están en `.gitignore`: nunca subirlos** (derechos de autor).
 - Emisoras que se desbloquean: objeto en `RADIO.EMISORAS` con `disponible()`; radio.js las salta si devuelve false.
+
+## Zonas (2026-12-18)
+- `game/zonas.js` (`ZONAS`): Norte / Centro / Sur. Límites = listas de puntos `LIM_NORTE` (Río de las Minas) y `LIM_SUR` (Independencia + Salvador Allende), editables a mano. `ZONAS.en(x, y)`, `ZONAS.deBarrio(nombre)`, `ZONAS.listar()`; cada barrio de `MAP.barrios` recibe `b.zona`.
+- **Tecla X = modo desarrollador** (`ZONAS.dev`): todo lo que sea "de atrás" (caminos de peatones, etc.) se debe mostrar ahí, nunca al jugador normal. No se activa con el editor (O), modo foto, mapa, celular ni menús (`window.EDITOR_ON` lo pone `editor.js`).
+- Plan: trabajar por zona (primero el Centro/Plaza): caminos de peatones por vereda, cruces con semáforo, plazas con gente paseando.

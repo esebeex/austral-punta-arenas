@@ -40,9 +40,9 @@
 
   // --- pestañas (R1/L1 en el mando, 1/2/3 en el teclado), capas y cursor del mando
   const PEST = ["MAPA", "CAPAS", "MANDO"];
-  const CAPAS = [{ id: "lug", n: "Lugares de interés" }, { id: "ben", n: "⛽ Bencineras" }, { id: "tal", n: "🔧 Talleres" }, { id: "cla", n: "⭐ Casino Dreams · Plaza Muñoz Gamero" },
+  const CAPAS = [{ id: "zon", n: "🧭 Zonas (Norte · Centro · Sur)" }, { id: "lug", n: "Lugares de interés" }, { id: "ben", n: "⛽ Bencineras" }, { id: "tal", n: "🔧 Talleres" }, { id: "cla", n: "⭐ Casino Dreams · Plaza Muñoz Gamero" },
     { id: "err", n: "🌃 Corredor Errázuriz (noche)" }, { id: "fis", n: "🚧 Fiscalizaciones" }, { id: "srv", n: "🛞 Gomerías · 👕 Ropa · 🛒 Mercado · ⭐ Plaza" }, { id: "bar", n: "Barrios" }];
-  const capaOn = Object.assign({ lug: 1, ben: 1, tal: 1, cla: 1, err: 1, fis: 1, srv: 1, bar: 1 }, JSON.parse(localStorage.getItem("austral_capas") || "{}"));
+  const capaOn = Object.assign({ zon: 1, lug: 1, ben: 1, tal: 1, cla: 1, err: 1, fis: 1, srv: 1, bar: 1 }, JSON.parse(localStorage.getItem("austral_capas") || "{}"));
   let pest = 0, sel = 0, cursor = false;
   const CLAVE = (n) => /Hotel Casino Dreams Punta Arenas|^Plaza de Armas Benjamín Muñoz Gamero/.test(n);
   function panelLista(W, titulo, filas, pie) { // panel a la derecha con una lista seleccionable
@@ -123,6 +123,7 @@
       g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.fillStyle = PALM.tierra; g.fillRect(bx, by, bw, bh); g.restore();
       g.imageSmoothingEnabled = true; g.drawImage(bw < mapaBase.width * 0.55 ? baseChica() : mapaBase, bx, by, bw, bh); g.strokeStyle = "rgba(226,169,59,.35)"; g.lineWidth = 1.5; g.strokeRect(bx - 0.5, by - 0.5, bw + 1, bh + 1); }
     g.lineCap = "round"; g.lineJoin = "round"; cajas.length = 0;
+    if (capaOn.zon && window.ZONAS) ZONAS.dibujarMapa(g, X, Y, k, zm); // zonas grandes: tinte y bordes (zonas.js)
     const x0 = cx - W / 2 / k, x1 = cx + W / 2 / k, z0 = cz - H / 2 / k, z1 = cz + H / 2 / k;
     if (zm > 2.2) { // calles nítidas al acercarse
       gQuery(roadGrid, roadSt, x0, z0, x1, z1, tmp);
@@ -157,6 +158,8 @@
         g.font = `${Math.round(11 * esc)}px "Segoe UI Emoji",sans-serif`; g.fillText(POI_ICON[q.poi.c] || "•", q.x, q.y + 1); } }
     if (capaOn.fis && window.FISCALIZA && FISCALIZA.control) { const C = FISCALIZA.control, pul = 0.6 + 0.4 * Math.sin(ahora / 180); g.beginPath(); g.arc(X(C.x), Y(C.y), 14 + 6 * pul, 0, 7); g.fillStyle = `rgba(255,${C.estado === "fallo" ? 40 : 160},0,${0.25 * pul + 0.1})`; g.fill(); }
     // nombres: barrios grandes (más mientras más zoom), después los de los íconos
+    if (capaOn.zon && window.ZONAS && zm < 3.2) for (const id in ZONAS.DEF) { const d = ZONAS.DEF[id], [ex, ey] = ZONAS.etiqueta[id], sx = X(ex), sy = Y(ey), px = Math.round(30 - zm * 4);
+      cajas.push([sx, sy, d.n.length * px * 0.62, px + 6]); texto(d.n.toUpperCase(), sx, sy, d.col, 800, px, PALM.tinta, 4); } // siempre visibles: reservan su lugar
     if (capaOn.bar) { const R = rangos(), lista = barrios.filter(b => { const sx = X(b.x), sy = Y(b.y); return sx > 0 && sy > 0 && sx < W && sy < H; }).sort((a, b) => R.get(b) - R.get(a));
       const maxN = Math.round(9 * zm * zm), px2 = zm > 3 ? 13 : 11;
       g.font = fnt(600, px2); g.letterSpacing = "1.5px"; let n = 0;
