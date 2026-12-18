@@ -79,7 +79,7 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 ### 1. Zonas y mapa
 | # | Tarea | Detalle | Tokens | Tiempo |
 |---|---|---|---|---|
-| 1.6 | Barrios dentro de cada zona | Revisar los 188 nombres y agregar los que falten o se conozcan distinto (por ejemplo La Chilota, que no aparece en el mapa) | 80k | 30 min |
+| 1.6 | Barrios dentro de cada zona | Revisar los 188 nombres y agregar los que falten o se conozcan distinto (por ejemplo La Chilota, que no aparece en el mapa, y "El Pingüino" → "La Pingüino", como se dice allá) | 80k | 30 min |
 | 1.7 | Ruta del GPS dibujada sobre la calle en 3D | Hoy solo se ve en el mapa y el minimapa | 150k | 45 min |
 
 ### 2. Zona Centro
