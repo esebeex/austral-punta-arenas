@@ -41,6 +41,7 @@
  },
  "arte.js": {
   "lo_usan": [
+   "dron_dev.js",
    "game.js",
    "puntos.js",
    "vista3d.js",
@@ -226,6 +227,14 @@
   "lo_usan": [],
   "lo_modifican": []
  },
+ "dron_dev.js": {
+  "lo_usan": [
+   "caminos_dev.js",
+   "vista3d.js",
+   "zonas.js"
+  ],
+  "lo_modifican": []
+ },
  "editor.js": {
   "lo_usan": [],
   "lo_modifican": []
@@ -292,6 +301,7 @@
    "curado.js",
    "derrape.js",
    "dreams.js",
+   "dron_dev.js",
    "editor.js",
    "estacionados.js",
    "fiscaliza.js",
@@ -331,6 +341,7 @@
    "costanera_noche.js",
    "curado.js",
    "derrape.js",
+   "dron_dev.js",
    "editor.js",
    "interiores.js",
    "mapa.js",
@@ -730,6 +741,7 @@
    "caminos_dev.js",
    "carcel.js",
    "casino.js",
+   "dron_dev.js",
    "editor.js",
    "game.js",
    "interiores.js",
@@ -752,6 +764,7 @@
   "lo_usan": [
    "arte.js",
    "caminos_dev.js",
+   "dron_dev.js",
    "mapa.js"
   ],
   "lo_modifican": [
