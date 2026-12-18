@@ -126,63 +126,69 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 12 commits · +838 / −127 líneas
+### 2026-12-18 (viernes) · 14 commits · +997 / −132 líneas
 
-- **03:54** 💻 `80df39c` 📝 Notas — Documentación ordenada: bitácora con pendientes y pruebas rápidas, README al día
+- **04:27** 💻 `b6f29b6` ✨ Agregado — Zonas de Punta Arenas (Norte, Centro, Sur): cartel al entrar, capa en el mapa y modo desarrollador con la tecla X
+  - Tamaño: mediano (+155 / −4 en 8 archivos) · ⚠️ motor
+  - Archivos: `game/zonas.js` +136/−0, `game/mapa.js` +5/−2, `BITACORA.md` +6/−0, `CLAUDE.md` +5/−0, `game/arte.js` +1/−1, `game/editor.js` +1/−1 y 2 más
+- **03:54** 🏠 `32d2520` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
+- **03:54** 🏠 `80df39c` 📝 Notas — Documentación ordenada: bitácora con pendientes y pruebas rápidas, README al día
   - Tamaño: pequeño (+63 / −25 en 2 archivos)
   - Archivos: `BITACORA.md` +49/−24, `README.md` +14/−1
-- **03:18** 💻 `9534f0e` 📝 Notas — Bitácora: registro al día
+- **03:18** 🏠 `9534f0e` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
-- **03:18** 💻 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
+- **03:18** 🏠 `d6151a4` ✨ Agregado — Radio: APAGADA vuelve a apagar la música (el parlante flaite ya no la prende solo)
   - Tamaño: pequeño (+7 / −2 en 2 archivos)
   - Archivos: `BITACORA.md` +6/−1, `game/tuning.js` +1/−1
-- **03:13** 💻 `a360283` 📝 Notas — Bitácora: registro al día
+- **03:13** 🏠 `a360283` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
-- **03:13** 💻 `3f2b40a` ✨ Agregado — Música flaite: cada tema parte en un minuto al azar (servidor con pedidos por rango)
+- **03:13** 🏠 `3f2b40a` ✨ Agregado — Música flaite: cada tema parte en un minuto al azar (servidor con pedidos por rango)
   - Tamaño: pequeño (+36 / −9 en 4 archivos)
   - Archivos: `tools/servidor_juego.py` +20/−0, `game/flaitemusica.js` +9/−7, `BITACORA.md` +6/−1, `PLAN.md` +1/−1
-- **03:05** 💻 `cf8e92d` 📝 Notas — Bitácora: registro al día
+- **03:05** 🏠 `cf8e92d` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
-- **03:05** 💻 `09b20af` ✨ Agregado — Música flaite: temas saturados desde los autos flaites (sonido por distancia) y emisora Bajo Reventando que se desbloquea tuneando
+- **03:05** 🏠 `09b20af` ✨ Agregado — Música flaite: temas saturados desde los autos flaites (sonido por distancia) y emisora Bajo Reventando que se desbloquea tuneando
   - Tamaño: mediano (+163 / −4 en 9 archivos) · ⚠️ motor
   - Archivos: `game/flaitemusica.js` +85/−0, `game/assets/musica_flaite/lista.json` +50/−0, `BITACORA.md` +10/−1, `PLAN.md` +7/−0, `CLAUDE.md` +4/−0, `game/tuning.js` +2/−2 y 3 más
-- **02:54** 💻 `ed2f0a4` 📝 Notas — Bitácora: registro al día
+- **02:54** 🏠 `ed2f0a4` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
-- **02:54** 💻 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
+- **02:54** 🏠 `4db4ae6` 📝 Notas — Mapa grande rediseñado (atlas nocturno, etiquetas sin encimarse, 3D en pausa) y bitácora del 18 de diciembre
   - Tamaño: mediano (+183 / −66 en 7 archivos) · ⚠️ motor
   - Archivos: `game/mapa.js` +146/−63, `BITACORA.md` +16/−1, `PLAN.md` +11/−0, `CLAUDE.md` +7/−0, `game/game.js` +1/−1, `game/index.html` +1/−1 y 1 más
-- **02:48** 💻 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
+- **02:48** 🏠 `2e78ecb` ✨ Agregado — Protagonista Yonleixton Maikeljakson (deudas, WhatsApp, final), extranjeros con diálogos y autos argentinos de patente negra
   - Tamaño: mediano (+355 / −16 en 10 archivos) · ⚠️ motor
   - Archivos: `game/yonleixton.js` +324/−0, `game/vida.js` +5/−5, `game/arrestoUI.js` +6/−3, `game/vista3d.js` +4/−3, `game/celular.js` +5/−1, `tools/servidor_editor.py` +4/−1 y 4 más
-- **02:02** 💻 `83d82de` 📝 Notas — Bitácora: registro al día
+- **02:02** 🏠 `83d82de` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+6 / −0 en 1 archivos)
   - Archivos: `BITACORA.md` +6/−0
-- **02:02** 💻 `0af280e` 📝 Notas — Bitácora: sesión del 18 de diciembre (subida a GitHub)
+- **02:02** 🏠 `0af280e` 📝 Notas — Bitácora: sesión del 18 de diciembre (subida a GitHub)
   - Tamaño: pequeño (+9 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +9/−1
 
 ### 2026-12-17 (jueves) · 8 commits · +1586 / −116 líneas
 
-- **23:02** 💻 `17f4089` 📝 Notas — Bitácora: registro al día
+- **23:02** 🏠 `17f4089` 📝 Notas — Bitácora: registro al día
   - Tamaño: pequeño (+8 / −2 en 1 archivos)
   - Archivos: `BITACORA.md` +8/−2
-- **23:02** 💻 `4d89668` 📝 Notas — Bitácora: qué es cada .md del proyecto
+- **23:02** 🏠 `4d89668` 📝 Notas — Bitácora: qué es cada .md del proyecto
   - Tamaño: pequeño (+11 / −0 en 1 archivos)
   - Archivos: `BITACORA.md` +11/−0
-- **23:01** 💻 `57895c9` 📝 Notas — Bitácora: incluye su propio commit
+- **23:01** 🏠 `57895c9` 📝 Notas — Bitácora: incluye su propio commit
   - Tamaño: pequeño (+4 / −1 en 1 archivos)
   - Archivos: `BITACORA.md` +4/−1
-- **23:01** 💻 `796d938` 📝 Notas — Bitácora por día y hora (BITACORA.md) con registro automático desde git
+- **23:01** 🏠 `796d938` 📝 Notas — Bitácora por día y hora (BITACORA.md) con registro automático desde git
   - Tamaño: mediano (+313 / −1 en 3 archivos)
   - Archivos: `BITACORA.md` +221/−0, `tools/bitacora.py` +90/−0, `CLAUDE.md` +2/−1
-- **18:33** 💻 `d7eab9e` ✨ Agregado — Identidad artística: grabados, murales, cielo austral, modo foto y música de ambiente
+- **18:33** 🏠 `d7eab9e` ✨ Agregado — Identidad artística: grabados, murales, cielo austral, modo foto y música de ambiente
   - Tamaño: mediano (+354 / −37 en 8 archivos) · ⚠️ motor
   - Archivos: `game/arte.js` +146/−0, `game/grabado.js` +119/−0, `game/vista3d.js` +45/−21, `game/index.html` +21/−13, `PLAN.md` +10/−0, `game/game.js` +5/−3 y 2 más
-- **18:21** 💻 `808a856` ✨ Agregado — Vida nocturna: 5 locales, efecto curado y peleas en interiores
+- **18:21** 🏠 `808a856` ✨ Agregado — Vida nocturna: 5 locales, efecto curado y peleas en interiores
   - Tamaño: mediano (+731 / −50 en 20 archivos) · ⚠️ motor
   - Archivos: `game/noche.js` +225/−0, `game/adentro.js` +145/−0, `game/noche3d.js` +99/−0, `game/curado.js` +98/−0, `game/interiores.js` +32/−16, `game/interiores3d.js` +33/−12 y 14 más
 - **15:43** 🏠 `b2a4b4d` 📝 Notas — Actualiza CLAUDE.md con todo lo nuevo desde el 2026-12-10
