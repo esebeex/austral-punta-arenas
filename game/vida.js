@@ -215,7 +215,7 @@ function updateGente(dt) {
   const f = player.car || player;
   for (let k = gente.length - 1; k >= 0; k--) {
     const p = gente[k];
-    if (p !== viaje?.pasajero && p !== oferta?.pas && !p.evento && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; }
+    if (p !== viaje?.pasajero && p !== oferta?.pas && !p.evento && !(p.asustado && p.estado === "huye") && Math.hypot(p.x - f.x, p.y - f.y) > 280) { gente.splice(k, 1); continue; } // el asustado se borra solo cuando ya no lo ves (más abajo)
     // atropellos: el peatón sale disparado según la velocidad real del auto (de a poco si viene lento, lanzado si
     // viene rápido), desliza con fricción hasta pararse y recién ahí empieza a contar el tiempo tirado. Deja sangre
     // en el impacto y otra mancha donde termina de deslizar (vista3d.js, window.sangrar).
@@ -271,11 +271,11 @@ function updateGente(dt) {
     if (!p.r) { if (!anclarPeaton(p, p.x, p.y)) quitarPeaton(p); continue; }
     const sp = p.estado === "huye" ? 4.5 : p.spd;
     // Asustado de verdad (le robaste, le pegaste, vio un arma: huye de 4,5 s o más): no se calma, corre hasta perderse
-    // y desaparece cuando está a unas dos cuadras o ya no lo ves. Si lo alcanzas igual le puedes pegar (combate.js).
+    // y desaparece recién cuando ya no lo ves (dobló tras un edificio o quedó fuera de pantalla), nunca frente a tus ojos. Si lo alcanzas igual le puedes pegar (combate.js).
     if (p.estado === "huye" && !p.asustado && p.timer >= 4.5 && !p.base && !p.evento) p.asustado = true;
     if (p.estado === "huye" && p.asustado) { p.timer = Math.max(p.timer, 2);
       if ((p.vistaT = (p.vistaT || 0) - dt) <= 0) { p.vistaT = 0.5; const d = Math.hypot(p.x - f.x, p.y - f.y);
-        if (p !== viaje?.pasajero && p !== oferta?.pas && (d > 170 || (d > 70 && !aLaVista(f.x, f.y, p.x, p.y)))) { quitarPeaton(p); continue; } } }
+        if (p !== viaje?.pasajero && p !== oferta?.pas && d > 40 && (d > 600 || !loVes(p, f))) { quitarPeaton(p); continue; } } }
     if (p.estado === "huye") { p.timer -= dt; if (p.timer <= 0) { p.estado = "camina"; p.alejado = false; }
       else if (!p.alejado && p.timer > 1) { p.alejado = true; const a = puntoVereda(p.r, p.i, p.t, p.side)[2]; // arranca alejándose de ti
         if ((Math.cos(a) * (p.x - f.x) + Math.sin(a) * (p.y - f.y)) * p.dir < 0) p.dir = -p.dir; } }
@@ -678,6 +678,17 @@ function rutaPoli(desde, hasta, tope = 3000) {
   }
   const r = []; for (let n = mejor, k = 0; n !== desde && n >= 0 && k < 5000; n = rutaDe[n], k++) r.push(n);
   return r.reverse();
+}
+// ¿El jugador ve a p? En pantalla (en 3D: delante de la cámara y dentro del cuadro) y sin edificios entre medio.
+function loVes(p, f) {
+  if (view && window.VISTA3D && VISTA3D.proyectar) { const s = VISTA3D.proyectar(p.x, p.y, 1);
+    if (!s || s[0] < -40 || s[0] > innerWidth + 40 || s[1] < -40 || s[1] > innerHeight + 40) return false; }
+  // línea de vista fina: un muro de verdad entre medio (no basta con pasar cerca de una fachada), sin contar los
+  // 2 m de cada punta (el peatón corre pegado a las casas)
+  const d = Math.hypot(p.x - f.x, p.y - f.y), n = Math.ceil(d / 2);
+  for (let k = 1; k < n; k++) { const t = k / n; if (t * d < 2 || (1 - t) * d < 2) continue;
+    if (collideWorld(f.x + (p.x - f.x) * t, f.y + (p.y - f.y) * t, 0.15)) return false; }
+  return true;
 }
 function aLaVista(x0, y0, x1, y1) { // sin edificios ni agua entre medio
   const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 4));

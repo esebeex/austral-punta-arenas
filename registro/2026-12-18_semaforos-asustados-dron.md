@@ -5,7 +5,7 @@
 | **Estado** | 🔁 varios intentos |
 | **Pedido** | 2026-12-18 ~06:05 |
 | **Listo** | 2026-12-18 06:40 (hora del commit) |
-| **Commits** | `235677c` |
+| **Commits** | `235677c`, arreglo de desaparición: ver bitácora |
 | **Intentos** | 2 |
 | **Pizarra** | 2.4 (y parte de 2.2) |
 | **Chequeo** | ✅ (`python tools/chequeo.py`) |
@@ -26,7 +26,8 @@
 - **Fuera de los edificios:** si la línea de vereda cae dentro de una casa (esquinas, calles angostas), se empuja hacia
   afuera del muro.
 - **Asustados:** el que huye 4,5 s o más (robo, golpe, arma, miedo de la IA) no se calma: corre alejándose de ti, cruza
-  en rojo, y desaparece a 170 m o a 70 m si ya no lo ves. Los golpes lo alcanzan igual que antes.
+  en rojo, y desaparece recién cuando ya no lo ves (dobló tras un edificio o quedó fuera de pantalla), nunca frente a
+  tus ojos (`loVes` en `vida.js`). Los golpes lo alcanzan igual que antes.
 - **Dron (X y luego J):** vuela libre y atraviesa todo; el mundo sigue vivo; el panel y los caminos se calculan
   alrededor del dron; el modo editor (O) apunta hacia donde mira el dron.
 
@@ -49,7 +50,8 @@
 | Prueba | Esperado | Resultado |
 |---|---|---|
 | 45 peatones, mediodía, Centro, 45 s + 30 s con todos asustados | Nadie en la calzada, nadie dentro de edificios, nadie en rojo sin razón | 0 % calzada; dentro de edificios de 3,2 % a 0,17 %; cruces con semáforo: 2 en verde, 1 asustado en rojo, 0 mal; asustados nunca dentro de un edificio |
-| Asustado a 89 m del jugador | Corre alejándose y desaparece | Desapareció a los 16 s, a ~170 m |
+| Asustado a 89 m del jugador | Corre alejándose y desaparece | Desapareció a los 16 s, a ~170 m (regla vieja) |
+| 3 asustados, revisando cada 0,1 s si se ven (regla nueva) | Ninguno desaparece a la vista | 0 a la vista; 2 al dejar de verse; 1 seguía corriendo visible a 101 m |
 | Dron con W, Espacio | Se mueve el dron, no el jugador | ✅ (con teclas reales el jugador no recibe nada) |
 | Consola | Sin errores | ✅ |
 
