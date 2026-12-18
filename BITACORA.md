@@ -35,6 +35,50 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
    `good` o `bad` hasta que nombra el commit culpable. Termina con `git bisect reset`.
 5. Para deshacer un commit sin borrar la historia: `git revert <código>`.
 
+## Registro de tareas: cómo salió cada una
+Una fila por tarea: cuándo se pidió, cuándo quedó lista, si funcionó al tiro o costó, y qué se rompió.
+Las horas con **~** son aproximadas; **—** = no quedó anotado. Las de "Listo" salen del commit en git.
+
+**Resultado:** ✅ funcionó al primer intento · 🔁 funcionó después de varios intentos (en la misma sesión) ·
+🩹 quedó roto y se arregló días después · ↩️ se deshizo (no funcionó o no gustó) · ❌ roto, sin arreglar · ❓ sin confirmar
+
+| # | Pedido | Listo | Tarea | Resultado | Intentos | Qué pasó |
+|---|---|---|---|---|---|---|
+| R1 | — | 09/12 07:45 | Juego base (mundo abierto sobre el mapa real) | ❓ | — | La auditoría del 9 dic encontró 3 errores críticos y 11 importantes; no está confirmado cuáles siguen (pizarra 11.1) |
+| R2 | — | 09-10/12 | Barrios con colores de Street View | 🔁 | 2 | Un número negativo dejaba la vista 3D en negro; se arregló en la misma sesión |
+| R3 | — | 10/12 ~06:38 | Edición de `vista3d.js` | 🔁 | 2 | Un cambio automático rompió el archivo y congeló el juego; se corrigió y desde ahí se revisa la sintaxis después de cada cambio |
+| R4 | — | 10/12 20:22 | Autos nuevos, camiones, estacionados, robo | ✅ | 1 | |
+| R5 | — | 15/12 02:40 | Rendimiento en MEDIOS | ✅ | 1 | De ~27 a ~48 fps sacando la oclusión ambiental de MEDIOS |
+| R6 | — | 15/12 03:37 | Micro, interurbano y SAMU con carrocería nueva | ↩️ | 1 | Hecho a las 03:00, deshecho 37 min después: no gustó (el frente del bus no queda plano) |
+| R7 | — | 16/12 00:00 | Fachada con foto de la Catedral / María Auxiliadora | ↩️ | 5 | Panel con foto, normal al revés, volumen con torre, panel otra vez… al final se volvió a la iglesia 3D original. **No tocar sin pedido** |
+| R8 | — | 15/12 03:54 | Mimo, malabaristas, paro, incendios | 🩹 | 2 | Si espantabas al mimo no volvía nunca; arreglado el 18/12 02:48 (3 días después) |
+| R9 | — | 15/12 17:58 | Atropellos, Carabineros de a pie, sangre, juez, sonidos | ✅ | 1 | |
+| R10 | — | 15/12 23:01 | Animaciones reales (caída, golpes, forcejeo) | ✅ | 1 | |
+| R11 | — | 16/12 00:04 | Cárcel jugable | 🩹 | 2 | Presos sentados y hundidos en el piso, portón transparente, muros invisibles; arreglado el 17/12 15:35 (~39 h después) |
+| R12 | — | original | Radio APAGADA | 🩹 | 2 | En autos con parlante sonaba igual; se notó el 18/12 03:16 y se arregló a las 03:18 |
+| R13 | 17/12 17:54 | 17/12 18:21 | Vida nocturna | 🔁 | 2 | `ia.js` se caía con gente sin memoria, el HUD se congelaba adentro, E abría el menú equivocado; arreglado en la sesión |
+| R14 | 17/12 17:54 | 17/12 18:33 | Identidad artística | ✅ | 1 | |
+| R15 | 17/12 ~22:25 | 17/12 22:36 | Subir a GitHub | 🔁 | 2 | La historia local no calzaba con la de Rorro; se reordenó encima de la suya |
+| R16 | 17/12 ~22:45 | 17/12 22:59 | Mover el proyecto a `proyectos` | 🔁 | 2 | La carpeta estaba ocupada; se copió, se verificaron los 787 archivos y se borró la original |
+| R17 | 18/12 ~02:10 | 18/12 02:48 | Yonleixton, extranjeros, autos argentinos | 🔁 | 2 | La línea de deudas no aparecía en el HUD; el prontuario mostraba una edad al azar |
+| R18 | 18/12 ~02:20 | 18/12 02:54 | Mapa grande rediseñado | 🔁 | 3 | Nombres debajo de la leyenda, 26 fps (subió a 65), rosa de los vientos deforme |
+| R19 | 18/12 ~02:58 | 18/12 03:05 | Música flaite | 🔁 | 2 | Error de sintaxis en `tuning.js`, pillado antes de jugar |
+| R20 | 18/12 ~03:08 | 18/12 03:13 | Música en minuto al azar | 🔁 | 2 | El servidor no dejaba adelantar el mp3; se le agregó |
+| R21 | 18/12 ~04:05 | 18/12 04:27 | Zonas y modo desarrollador (X) | 🔁 | 3 | Cartel encima del aviso de cámara, nombre del Centro tapado, color sobre el mar |
+
+## Puntos débiles: dónde se ha roto el juego
+| Sistema | Archivos | Veces que falló | Qué pasó | Estado |
+|---|---|---|---|---|
+| Cambios automáticos a archivos grandes | `vista3d.js`, `tuning.js` | 2 | Un comentario se comió el resto de la línea y el juego no cargó | ✅ Regla: revisar la sintaxis después de cada cambio |
+| Catedral / María Auxiliadora | `vista3d.js`, `fachadas.js` | 5 | Ningún intento con foto convenció | ↩️ Iglesia original; no tocar |
+| Carrocería de buses | `carroceria.js` | 1 | El generador no hace frentes planos | ↩️ Carrocería vieja |
+| Cárcel | `carcel.js` | 3 | Errores visuales al primer día | 🩹 Arreglados; faltan detalles (pizarra 9.5) |
+| Interiores y HUD | `game.js`, `ia.js` | 2 | HUD congelado y `ia.js` caído | ✅ Arreglados |
+| Gente fija en un puesto | `gente.js`, `vida.js` | 1 | El mimo no volvía | ✅ Arreglado |
+| Audio y radio | `radio.js`, `tuning.js`, `servidor_juego.py` | 2 | La radio no se apagaba; los mp3 no adelantaban | ✅ Arreglados |
+| Rendimiento | `vista3d.js`, `mapa.js` | 3 | MEDIOS 27 fps, mapa 26 fps, ALTOS 32 fps | 🩹 MEDIOS y mapa arreglados; ❌ ALTOS sigue bajo (pizarra 11.2) |
+| Errores de la auditoría del 9 dic | varios | 14 | Pasajero invisible, auto destruido que sigue manejando, memoria 3D, puentes que cuentan como agua… | ❓ Sin revisar (pizarra 11.1) |
+
 ## Resumen por etapa
 | Fechas | Dónde | Qué se logró |
 |---|---|---|
@@ -127,8 +171,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos.
 
-### 2026-12-18 (viernes) · 18 commits · +1339 / −245 líneas
+### 2026-12-18 (viernes) · 19 commits · +1343 / −246 líneas
 
+- **04:46** 💻 `a6064bd` 📝 Notas — Bitácora: registro al día
+  - Tamaño: pequeño (+4 / −1 en 1 archivos)
+  - Archivos: `BITACORA.md` +4/−1
 - **04:46** 💻 `0f45307` 📝 Notas — Pizarra: todas las tareas del proyecto (hechas, pendientes e ideas) enlazadas a sus commits y a su documentación
   - Tamaño: mediano (+201 / −91 en 3 archivos)
   - Archivos: `PIZARRA.md` +196/−89, `BITACORA.md` +4/−1, `CLAUDE.md` +1/−1
