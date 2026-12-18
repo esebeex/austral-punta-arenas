@@ -189,7 +189,6 @@ Cada fila enlaza el cambio en GitHub (qué archivos se tocaron y cuándo) y dón
 ### 12. Orden del proyecto
 | # | Tarea | Detalle | Tokens | Tiempo |
 |---|---|---|---|---|
-| 12.1 | Mover `imagenes referencia` de Descargas | A `referencias/`, para que no quede nada en Descargas | 10k | 5 min |
 | 12.2 | Pasar los mp3 de la música flaite | Aparte, no por GitHub | — | a mano |
 
 ---

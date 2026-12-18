@@ -14,3 +14,6 @@ data/modelos/*.zip
 
 # música flaite: temas con derechos de autor, solo para jugar en este PC (no se suben al repo público)
 game/assets/musica_flaite/*.mp3
+
+# Fotos de referencia sacadas de internet: solo en el PC (derechos de autor y peso)
+referencias/fotos/

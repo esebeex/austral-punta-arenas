@@ -87,6 +87,9 @@ commit, agregar a mano la sesión (qué se pidió, qué se agregó/arregló) y c
   `Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>`. **Nunca pushear sin que el usuario lo pida
   explícitamente en ese momento** (commitear localmente sí, sin pedir permiso).
 
+## Fotos de referencia
+`referencias/fotos/` (solo local, en `.gitignore`): fotos de lugares, autos y calles para comparar al modelar. `referencias/zonas/` sí va a git.
+
 ## Investigación (Google AI Studio)
 - `para_ai_studio/` paquete y LEEME del chat de investigación en AI Studio (Gemini + búsqueda de Google).
 - `investigacion/` fichas de modelado ya investigadas (01 = calle Errázuriz). Usarlas al modelar; validar en Street View lo marcado como estimado.

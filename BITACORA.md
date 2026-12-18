@@ -9,6 +9,7 @@ Horas de Chile (UTC−3). El detalle técnico de cada sistema está en `PLAN.md`
 | Repo principal | `rorritsss/austral-punta-arenas` (GitHub de Rorro). `esebeex` es colaborador y sube por pull request |
 | Copia de Seba | `esebeex/austral-punta-arenas` (su `main` viejo del 10 dic quedó como rama `main-antiguo`) |
 | Música flaite (mp3) | Solo en el PC de Seba, en `game/assets/musica_flaite/`. No va a GitHub (derechos de autor); sin ella suena el ritmo sintético |
+| Fotos de referencia | `referencias/fotos/` (117 fotos, 43 MB). Solo en el PC de Seba, no van a GitHub (son de internet) |
 | Notas privadas del editor | `data/editor_pedidos.json`, nunca se sube |
 
 **Para jugar:** `abrir.bat` y abrir http://127.0.0.1:8765/index.html (para probar sin tocar tu partida: `index.html?prueba=1`).
@@ -170,6 +171,8 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 - **05:00** Se sube todo a GitHub (repo de Rorro y de Seba): zonas, modo X, pizarra y sistema de registro. Chequeo: TODO BIEN.
 
+- **05:25** La carpeta `imagenes referencia` se mueve de Descargas a `referencias/fotos/` (117 archivos, verificados uno por uno, y se borra de Descargas). Queda fuera de git.
+
 <!-- Para agregar una sesión nueva: copia el bloque de arriba con la fecha nueva y escribe qué se pidió y qué se hizo. -->
 
 <!-- AUTO:INICIO -->
@@ -177,8 +180,11 @@ Abre el juego con `?prueba=1` (perfil aparte) y en la consola del navegador (F12
 
 Hora de Chile. **Origen**: 🏠 PC de Rorro (está en su GitHub) · 💻 este PC. **⚠️ motor** = tocó archivos centrales (`game.js`, `vista3d.js`, `map.js`, `fisica.js`, `index.html`): si algo se rompe, sospechar primero de esos. **Puede afectar a**: archivos que usan o modifican lo que se tocó (según `CONEXIONES.md` de hoy): si algo se rompe después de ese commit, revisar esos. **📋 Ficha**: cómo se hizo, conectó y probó.
 
-### 2026-12-18 (viernes) · 26 commits · +3458 / −321 líneas
+### 2026-12-18 (viernes) · 27 commits · +3470 / −332 líneas
 
+- **05:20** 🏠 `7f7938d` ✨ Agregado — Pizarra: zonas ya están en GitHub
+  - Tamaño: pequeño (+12 / −11 en 3 archivos)
+  - Archivos: `BITACORA.md` +10/−8, `PIZARRA.md` +1/−2, `registro/ultimo_chequeo.md` +1/−1
 - **04:57** 🏠 `e061d2c` 🔧 Arreglo — Bitácora: enlaza solo la ficha de cada tarea y reconoce mejor los arreglos
   - Tamaño: pequeño (+6 / −6 en 3 archivos)
   - Archivos: `BITACORA.md` +2/−3, `tools/bitacora.py` +3/−2, `registro/ultimo_chequeo.md` +1/−1
